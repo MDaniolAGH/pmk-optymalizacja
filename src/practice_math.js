@@ -1,6 +1,7 @@
 /* =====================================================================
    Numerics for the page "Optymalizacja w praktyce" (no DOM): fit with parameter uncertainties,
    ridge regression, mini-batch SGD by epochs, multi-start on a multimodal cost, classifier evaluation.
+   Measured data: ACTES (practice_data.js) and WISDM (ml_data.js).
    ===================================================================== */
 const PM = (() => {
   const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
@@ -28,11 +29,14 @@ const PM = (() => {
   /* ---------- 1. exponential recovery: y(t) = yinf + (y0 - yinf) exp(-t / tau), parameters p = (tau, yinf) ---------- */
   const HR = { y0: 172, tau: 70, yinf: 104 };
   const hrModel = (p, t, y0 = HR.y0) => p[1] + (y0 - p[1]) * Math.exp(-t / p[0]);
-  function hrData(g, T, sigma) {   // one sample per second with independent Gaussian noise
+  function hrData(g, T, sigma, tr = HR) {   // simulated record: one sample per second with independent Gaussian noise
     const t = [], y = [];
-    for (let k = 0; k <= T; k++) { t.push(k); y.push(hrModel([HR.tau, HR.yinf], k) + sigma * g.n()); }
+    for (let k = 0; k <= T; k++) { t.push(k); y.push(hrModel([tr.tau, tr.yinf], k, tr.y0) + sigma * g.n()); }
     return { t, y };
   }
+  /* measured record: heart rate of every beat after the end of a graded exercise test (ACTES data), cut after T seconds */
+  function recSlice(id, T = Infinity) { const r = ACTES.recovery[id], t = [], y = []; for (let i = 0; i < r.t.length && r.t[i] <= T; i++) { t.push(r.t[i]); y.push(r.hr[i]); } return { t, y, y0: r.y0, full: r.t[r.t.length - 1] }; }
+  const lag1 = r => { const m = mean(r); let a = 0, b = 0; for (let i = 0; i < r.length; i++) { b += (r[i] - m) ** 2; if (i) a += (r[i] - m) * (r[i - 1] - m); } return a / b; };
   /* Levenberg-Marquardt fit; covariance = s^2 (J^T J)^-1 with s^2 = RSS / (n - 2), the convention of scipy's curve_fit */
   function hrFit(t, y, p0 = [50, 110], y0 = HR.y0) {
     const n = t.length;
@@ -51,7 +55,7 @@ const PM = (() => {
     const det = cur.a11 * cur.a22 - cur.a12 * cur.a12, s2 = cur.rss / (n - 2);
     const cov = [[s2 * cur.a22 / det, -s2 * cur.a12 / det], [-s2 * cur.a12 / det, s2 * cur.a11 / det]];
     const se = [Math.sqrt(cov[0][0]), Math.sqrt(cov[1][1])];
-    return { p, rss: cur.rss, s: Math.sqrt(s2), cov, se, rho: cov[0][1] / (se[0] * se[1]), iters: it, n };
+    return { p, rss: cur.rss, s: Math.sqrt(s2), cov, se, rho: cov[0][1] / (se[0] * se[1]), iters: it, n, res: t.map((v, i) => p[1] + (y0 - p[1]) * Math.exp(-v / p[0]) - y[i]) };
   }
 
   /* ---------- 2. ridge regression ---------- */
@@ -59,36 +63,7 @@ const PM = (() => {
   function standardiser(X) { const d = X[0].length, mu = [], sd = []; for (let j = 0; j < d; j++) { const c = col(X, j); mu.push(mean(c)); sd.push(sdev(c)); } return R_ => R_.map(r => r.map((v, j) => (v - mu[j]) / sd[j])); }
   function ridge(G, b, lam) { return M.solve(G.map((r, i) => r.map((v, j) => (i === j ? v + lam : v))), b); }
   const kappa = (ev, lam) => (ev[ev.length - 1] + lam) / (ev[0] + lam);
-  /* two nearly collinear features (heart rate, cadence) -> energy expenditure; n calibration minutes */
-  const EE2 = { w: [1.5, 1.0], b: 11, rho: 0.97, sigma: 1 };
-  function ee2Data(g, n) {
-    const raw = [], y = [];
-    for (let i = 0; i < n; i++) { const u = g.n(), z2 = EE2.rho * u + Math.sqrt(1 - EE2.rho ** 2) * g.n(); raw.push([u, z2]); y.push(EE2.b + EE2.w[0] * u + EE2.w[1] * z2 + EE2.sigma * g.n()); }
-    const Z = standardiser(raw)(raw), ym = mean(y), yc = y.map(v => v - ym), G = gram(Z), b = xty(Z, yc);
-    return { Z, y, ym, yc, G, b, ev: eigSym(G), n, cost: (w, lam) => { let s = 0; for (let i = 0; i < n; i++) s += (Z[i][0] * w[0] + Z[i][1] * w[1] - yc[i]) ** 2; return s + lam * (w[0] * w[0] + w[1] * w[1]); } };
-  }
-  /* twelve watch features driven by three hidden factors, so that many of them measure almost the same thing */
-  const EE12 = { d: 12, sigma: 1, b: 11 };
-  function ee12Data(seed, ntr, nva = 300, nte = 300) {
-    const g = M.rng(seed), d = EE12.d, load = Array.from({ length: d }, (_, j) => { const k = j % 3, r = [0.25 * g.n(), 0.25 * g.n(), 0.25 * g.n()]; r[k] += 1; return r; });
-    const draw = n => { const X = [], y = []; for (let i = 0; i < n; i++) { const u = [g.n(), g.n(), g.n()]; X.push(load.map(l => M.dot(l, u) + 0.3 * g.n())); y.push(EE12.b + 2 * u[0] + 0.8 * u[1] + EE12.sigma * g.n()); } return { X, y }; };
-    const tr = draw(ntr), va = draw(nva), te = draw(nte), S = standardiser(tr.X), ym = mean(tr.y);
-    const Ztr = S(tr.X), Zva = S(va.X), Zte = S(te.X), G = gram(Ztr), b = xty(Ztr, tr.y.map(v => v - ym)), ev = eigSym(G);
-    const at = lam => { const w = ridge(G, b, lam), pr = Z => mv(Z, w).map(v => v + ym); return { w, norm: M.norm(w), tr: rmse(pr(Ztr), tr.y), va: rmse(pr(Zva), va.y), te: rmse(pr(Zte), te.y), kappa: kappa(ev, lam) }; };
-    return { ntr, ev, at };
-  }
-
   /* ---------- 3. mini-batch SGD by epochs: linear model, mean squared error ---------- */
-  function sgdData(seed, n = 400, d = 5) {
-    const g = M.rng(seed), wt = [11, 2.0, 0.8, -0.6, 0.4, 0.2], raw = [];
-    for (let i = 0; i < n; i++) raw.push(Array.from({ length: d }, () => g.n()));
-    const Z = standardiser(raw)(raw), X = Z.map(r => [1, ...r]), y = X.map(r => M.dot(r, wt) + g.n());
-    const ord = y.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]).map(v => v[1]);   // rows in the order of rising energy expenditure, as recorded in a test with increasing load
-    const Xs = ord.map(i => X[i]), ys = ord.map(i => y[i]);
-    const wstar = M.solve(gram(Xs), xty(Xs, ys)), loss = w => { let s = 0; for (let i = 0; i < n; i++) s += (M.dot(Xs[i], w) - ys[i]) ** 2; return s / n; };
-    const grad = (w, idx) => { const gr = new Array(d + 1).fill(0); for (const i of idx) { const e = 2 * (M.dot(Xs[i], w) - ys[i]) / idx.length; for (let j = 0; j <= d; j++) gr[j] += e * Xs[i][j]; } return gr; };
-    return { n, d, X: Xs, y: ys, wstar, lstar: loss(wstar), loss, grad };
-  }
   const shuffled = (n, g) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(g.u() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const batches = (order, B) => { const out = []; for (let i = 0; i < order.length; i += B) out.push(order.slice(i, i + B)); return out; };
   /* whole run, used for the comparison curves and the tests: loss on the full data after each epoch */
@@ -144,6 +119,34 @@ const PM = (() => {
     return { pts, thr, auc };
   }
 
-  return { mean, sdev, rmse, eigSym, HR, hrModel, hrData, hrFit, standardiser, ridge, kappa, gram, xty, EE2, ee2Data, EE12, ee12Data,
-    sgdData, shuffled, batches, sgdRun, freqProblem, sigmoid, logistic, confusion, roc };
+  /* ---------- the same three tasks on measured data: graded exercise tests (ACTES), oxygen uptake in l/min ---------- */
+  const person = id => ACTES.people.find(q => q.id === id);
+  const rowsOf = id => { const b = ACTES.breaths[id], q = person(id); return b.t.map((t, i) => ({ id, t, hr: b.hr[i] / 10, p: b.p[i], w: q.w, h: q.h, y: b.v[i] / 1000 })); };
+  /* two nearly collinear features of one athlete: heart rate and power */
+  function pairProblem(rows, idx) {
+    const R_ = idx ? idx.map(i => rows[i]) : rows, raw = R_.map(r => [r.hr, r.p]), y = R_.map(r => r.y), Z = standardiser(raw)(raw), ym = mean(y), yc = y.map(v => v - ym), G = gram(Z), b = xty(Z, yc);
+    return { n: R_.length, G, b, ev: eigSym(G), yy: yc.reduce((a, v) => a + v * v, 0), r: G[0][1] / R_.length };
+  }
+  const sample = (n, k, g) => shuffled(n, g).slice(0, k);
+  /* twelve features built from heart rate, power, time, body mass and height; athletes are split into three groups */
+  const FEAT12 = ['tętno', 'moc', 'czas', 'masa ciała', 'wzrost', 'tętno²', 'moc²', 'tętno × moc', 'moc / masa', 'tętno × masa', 'moc × wzrost', 'tętno × czas'];
+  const feat12 = r => [r.hr, r.p, r.t, r.w, r.h, r.hr * r.hr, r.p * r.p, r.hr * r.p, r.p / r.w, r.hr * r.w, r.p * r.h, r.hr * r.t];
+  function vo2Split(seed, ntr) {
+    const g = M.rng(seed), ids = shuffled(ACTES.people.length, g).map(i => ACTES.people[i].id), grp = k => ids.slice(6 * k, 6 * k + 6).flatMap(rowsOf);
+    const pool = grp(0), tr = sample(pool.length, ntr, M.rng(seed + 100)).map(i => pool[i]), va = grp(1), te = grp(2);
+    const S = standardiser(tr.map(feat12)), Zof = R_ => S(R_.map(feat12)), ym = mean(tr.map(r => r.y));
+    const Ztr = Zof(tr), Zva = Zof(va), Zte = Zof(te), G = gram(Ztr), b = xty(Ztr, tr.map(r => r.y - ym)), ev = eigSym(G);
+    const at = lam => { const w = ridge(G, b, lam), pr = Z => mv(Z, w).map(v => v + ym); return { w, norm: M.norm(w), tr: rmse(pr(Ztr), tr.map(r => r.y)), va: rmse(pr(Zva), va.map(r => r.y)), te: rmse(pr(Zte), te.map(r => r.y)), kappa: kappa(ev, lam) }; };
+    return { ntr, ev, at, groups: [0, 1, 2].map(k => ids.slice(6 * k, 6 * k + 6)), sizes: [tr.length, va.length, te.length] };
+  }
+  /* all breaths of all athletes in the order of recording: athlete after athlete, each with rising load */
+  function vo2Sgd() {
+    const rows = ACTES.people.flatMap(q => rowsOf(q.id)), n = rows.length, raw = rows.map(r => [r.hr, r.p, r.t, r.w, r.h]), d = 5, Z = standardiser(raw)(raw), X = Z.map(r => [1, ...r]), y = rows.map(r => r.y);
+    const wstar = M.solve(gram(X), xty(X, y)), loss = w => { let s = 0; for (let i = 0; i < n; i++) { let e = -y[i]; const x = X[i]; for (let j = 0; j <= d; j++) e += x[j] * w[j]; s += e * e; } return s / n; };
+    const grad = (w, idx) => { const gr = new Array(d + 1).fill(0), m = idx.length; for (let k = 0; k < m; k++) { const x = X[idx[k]]; let e = -y[idx[k]]; for (let j = 0; j <= d; j++) e += x[j] * w[j]; e *= 2 / m; for (let j = 0; j <= d; j++) gr[j] += e * x[j]; } return gr; };
+    return { n, d, X, y, who: rows.map(r => r.id), wstar, lstar: loss(wstar), loss, grad, names: ['tętno', 'moc', 'czas', 'masa ciała', 'wzrost'] };
+  }
+
+  return { recSlice, lag1, rowsOf, pairProblem, sample, FEAT12, vo2Split, vo2Sgd, mean, sdev, rmse, eigSym, HR, hrModel, hrData, hrFit, standardiser, ridge, kappa, gram, xty,
+    shuffled, batches, sgdRun, freqProblem, sigmoid, logistic, confusion, roc };
 })();

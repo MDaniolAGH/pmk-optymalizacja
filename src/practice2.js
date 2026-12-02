@@ -1,144 +1,6 @@
 /* =====================================================================
-   Page "Optymalizacja w praktyce", parts 3-5 (see practice.js for the overview, the glossary and the questions).
+   Page "Optymalizacja w praktyce", parts 4-5 on the smartwatch data (see practice.js for the overview).
    ===================================================================== */
-
-/* =====================================================================
-   Part 3: mini-batch SGD by epochs
-   ===================================================================== */
-function PrSgd() {
-  const P = PM.sgdData(5), N = P.n, MAXE = 40, LO = 1e-5, SPEED = { 1: 1600, 16: 50, 64: 14, 400: 4 };
-  const S = { B: 16, lr: 0.05, shuffle: true, seed: 1 }, ghosts = [];
-  let Q = null;   // the current run
-  const root = el('div', 'intro'); root.dataset.ctx = 'pr-sgd';
-  prHead(root, 3, PRACTICE.parts[2].title);
-  const story = el('div', 'intro-top');
-  story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Model wydatku energetycznego ma teraz pięć cech i wyraz wolny, czyli sześć wag, a danych uczących jest ${N}: po jednym wierszu na minutę biegu. Koszt to średni kwadrat reszt, $f(\mathbf{w})=\frac{1}{n}\sum_i(\hat{y}_i-y_i)^2$.
-
-**Po co porcje.** Zwykła metoda spadku gradientu oblicza gradient ze wszystkich próbek i dopiero wtedy wykonuje jeden krok. Dla milionów próbek jeden krok trwałby bardzo długo. Stochastyczny spadek gradientu (stochastic gradient descent, SGD) w każdym kroku używa tylko małej porcji danych (mini-batch) o rozmiarze $B$:
-
-$$\mathbf{w}\leftarrow\mathbf{w}-\alpha\,\nabla f_B(\mathbf{w})$$
-
-gdzie $f_B$ to koszt obliczony tylko dla próbek z bieżącej porcji.
-
-**Trzy pojęcia.** [[bsize|Porcja]] to próbki użyte w jednym kroku. [[epoch|Epoka]] (epoch) to jedno przejście przez wszystkie dane, czyli $n/B$ kroków. Tasowanie (shuffling) to losowa zmiana kolejności próbek przed każdą epoką, dzięki której porcje są za każdym razem inne.
-
-**Punkt odniesienia.** Dla modelu liniowego minimum można obliczyć wprost z układu równań normalnych. Wykres pokazuje więc nadwyżkę kosztu nad tym minimum, $f-f^{*}$. Dla sieci neuronowej takiego wzoru nie ma i zostaje wyłącznie metoda iteracyjna.`)}</div>
-    <div class="card intro-data"><h3 class="card-h">Jedna epoka</h3>
-      <ol class="algo pr-algo"><li><span>Potasuj kolejność próbek.</span></li><li><span>Podziel próbki na porcje po ${K('B')}.</span></li><li><span><b>Dla każdej porcji:</b></span></li><li class="in1"><span>oblicz koszt porcji i jego gradient,</span></li><li class="in1"><span>przesuń wagi: ${K(R`\mathbf{w}\leftarrow\mathbf{w}-\alpha\,\nabla f_B(\mathbf{w})`)}.</span></li><li><span>Zapisz koszt na całym zbiorze danych.</span></li></ol>
-      <p class="note">Gradient kosztu porcji oblicza w programie mechanizm automatycznego różniczkowania. Dane są symulowane (szum pomiaru 1 kcal/min) i zapisane w kolejności rosnącego wydatku energetycznego, jak w teście wysiłkowym o stopniowo zwiększanym obciążeniu.</p></div>`;
-  const algo = [...story.querySelectorAll('.pr-algo li')];
-
-  const lab = el('div', 'lab'), side = el('aside', 'lab-side'), main = el('div', 'lab-main');
-  const bC = Chips({ label: R`Rozmiar porcji $B$`, aria: 'rozmiar porcji', value: 16, options: [{ v: 1, label: '1' }, { v: 16, label: '16' }, { v: 64, label: '64' }, { v: N, label: `${N} (wszystkie)` }] });
-  const aS = Slider({ label: R`Współczynnik uczenia $\alpha$`, aria: 'współczynnik uczenia alfa', min: 0.005, max: 0.6, step: 0.005, value: 0.05 });
-  const shC = Chips({ label: 'Tasowanie przed każdą epoką', aria: 'tasowanie', value: true, options: [{ v: true, label: 'tak' }, { v: false, label: 'nie' }] });
-  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Ustawienia uczenia</h3>'; c1.append(bC.el, aS.el, shC.el);
-  const bStep = Btn('Krok', '', () => { runner.stop(); step(); draw(); }), bEp = Btn('Epoka', '', () => { runner.stop(); const e = Q.epoch; let g = 0; while (Q.epoch === e && step() && g++ < N); draw(); });
-  const bRun = Btn('▶ Uruchom', 'pri', () => { if (over()) reset(); runner.toggle(); }), bReset = Btn('Od nowa', '', () => reset());
-  const bCmp = Btn('Porównaj trzy rozmiary porcji', 'sm', () => compare());
-  const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Przebieg</h3>'; const row = el('div', 'btns'); row.append(bStep, bEp, bRun, bReset); c2.append(row, bCmp);
-  c2.append(el('small', 'fix3', `Uczenie trwa najwyżej ${MAXE} epok. Po każdej zmianie ustawień zaczyna się od zerowych wag, a poprzedni przebieg zostaje na wykresie kosztu jako szara linia.`));
-  side.append(c1, c2);
-
-  const status = el('p', 'status'); status.setAttribute('role', 'status');
-  const tapeCard = el('section', 'card');
-  tapeCard.innerHTML = `<div class="plot-t">Dane uczące w kolejności użycia <small>jeden kwadrat to jedna próbka</small></div><div class="tape" role="img" aria-label="Próbki danych uczących w kolejności, w jakiej trafiają do kolejnych porcji"></div>
-    ${legend([['sq', 'rgba(0,105,60,.18)', 'mały wydatek energetyczny'], ['sq', C.green, 'duży wydatek'], ['ring', C.black, 'porcja użyta w ostatnim kroku'], ['sq', C.line2, 'porcje już użyte w tej epoce']])}
-    <p class="note">Próbki czyta się wierszami, od lewej do prawej. Kolejne porcje to kolejne grupy po ${K('B')} kwadratów.</p>`;
-  const tape = tapeCard.querySelector('.tape'), cells = [];
-  for (let k = 0; k < N; k++) { const c = el('i'); tape.append(c); cells.push(c); }
-  const shade = i => `rgba(0,105,60,${(0.1 + 0.9 * i / (N - 1)).toFixed(3)})`;
-  const pL = new Plot({ xlabel: R`\text{epoka}`, ylabel: R`f-f^{*}`, ylog: true, aria: 'Nadwyżka kosztu nad minimum w funkcji numeru epoki' });
-  const pY = new Plot({ xlabel: R`y\ \text{zmierzone [kcal/min]}`, ylabel: R`\hat{y}`, aria: 'Przewidywania modelu w funkcji wartości zmierzonych' });
-  const lCard = plotCard('Koszt na całym zbiorze <small>skala logarytmiczna</small>', pL, legend([['line', C.green, 'bieżący przebieg, po każdym kroku'], ['dot', C.green, 'po każdej epoce'], ['dash', C.ink3, 'poprzednie przebiegi']]));
-  const yCard = plotCard('Przewidywania modelu', pY, legend([['dot', C.ink3, 'próbki uczące'], ['line', C.green, 'przewidywanie równe pomiarowi'], ['ring', C.black, 'porcja użyta w ostatnim kroku']]));
-  yCard.append(el('p', 'note', 'Uczenie zaczyna się od zerowych wag, więc na początku wszystkie przewidywania są równe zeru. Dobrze nauczony model układa punkty wzdłuż zielonej linii.'));
-  const plots = el('div', 'plots'); plots.append(lCard, yCard);
-  const stats = Stats([['e', 'Ukończone epoki', 'epoch'], ['k', 'Krok w bieżącej epoce', 'bsize'], ['s', 'Przetworzone próbki', null], ['f', R`Koszt $f(\mathbf{w})$`, 'f'], ['x', R`Nadwyżka $f-f^{*}$`, 'fstar'], ['d', 'Odległość wag od rozwiązania dokładnego', 'norm']]);
-  const chal = Challenge('praktyka-porcje', R`Ustaw porcję $64$ i dobierz współczynnik uczenia tak, aby po trzech epokach nadwyżka kosztu $f-f^{*}$ była mniejsza niż $0.05$. Zbyt krótki krok nie zdąży dojść do minimum, a zbyt długi zostawi za duży szum.`);
-  main.append(status, tapeCard, plots, stats.el, chal.el); lab.append(side, main);
-
-  const over = () => Q.dead || Q.epoch >= MAXE;
-  const tag = (B, lr, sh) => `B = ${B}, α = ${num(lr, 3)}` + (sh ? '' : ', bez tasowania');
-  function newEpoch() { Q.order = S.shuffle ? PM.shuffled(N, Q.g) : Array.from({ length: N }, (_, i) => i); Q.bat = PM.batches(Q.order, S.B); Q.bi = 0; Q.fresh = true; }
-  function reset(keep = true) {
-    runner.stop();
-    if (keep && Q && Q.ep.length > 1) { ghosts.push({ pts: Q.ep, label: tag(Q.B, Q.lr, Q.sh) }); while (ghosts.length > 3) ghosts.shift(); }
-    Q = { w: new Array(P.d + 1).fill(0), epoch: 0, g: M.rng(40 + S.seed), hist: [], ep: [], seen: 0, last: null, dead: false, B: S.B, lr: S.lr, sh: S.shuffle, done: false };
-    const e0 = P.loss(Q.w) - P.lstar; Q.hist.push([0, e0]); Q.ep.push([0, e0]); newEpoch();
-    status.className = 'status'; status.textContent = `Wagi wyzerowano. ${S.B === N ? `Jedna epoka to jeden krok, który korzysta ze wszystkich ${N} próbek` : `Jedna epoka to ${plN(Q.bat.length, 'krok', 'kroki', 'kroków')} po ${S.B} ${S.B === 1 ? 'próbce' : 'próbek'}`}. Wykonaj krok, całą epokę albo uruchom uczenie.`;
-    draw();
-  }
-  function step() {
-    if (over()) return false;
-    if (Q.bi >= Q.bat.length) newEpoch();
-    const idx = Q.bat[Q.bi], gr = P.grad(Q.w, idx); Q.w = Q.w.map((v, j) => v - S.lr * gr[j]); Q.bi++; Q.seen += idx.length; Q.last = idx; Q.fresh = false;
-    const L = P.loss(Q.w), ex = L - P.lstar; Q.done = Q.bi >= Q.bat.length;
-    if (!Number.isFinite(L) || L > 1e9) { Q.dead = true; status.className = 'status bad'; status.textContent = 'Koszt rośnie bez ograniczeń: współczynnik uczenia jest za duży dla tak małej porcji. Zmniejsz go albo zwiększ porcję.'; return false; }
-    Q.hist.push([Q.epoch + Q.bi / Q.bat.length, ex]);
-    if (Q.done) { Q.epoch++; Q.ep.push([Q.epoch, ex]); }
-    status.className = 'status';
-    status.textContent = Q.epoch >= MAXE ? `Wykonano ${MAXE} epok. Nadwyżka kosztu nad minimum: ${num(ex, 3)}.` : Q.done ? `Koniec epoki ${Q.epoch}: każda próbka została użyta dokładnie raz. Przed następną epoką próbki ${S.shuffle ? 'zostaną potasowane na nowo' : 'pozostaną w tej samej kolejności'}.`
-      : S.B === N ? 'Gradient ze wszystkich próbek: jeden krok to cała epoka.' : `Krok ${Q.bi} z ${Q.bat.length} w epoce ${Q.epoch + 1}: gradient obliczono tylko z zaznaczonej porcji.`;
-    return !over();
-  }
-  function compare() {
-    runner.stop(); ghosts.length = 0;
-    for (const B of [1, 16, N]) { const r = PM.sgdRun(P, { batch: B, lr: S.lr, epochs: MAXE, shuffle: S.shuffle, seed: 40 + S.seed }); ghosts.push({ pts: r.hist.map((v, k) => [k, v - P.lstar]), label: tag(B, S.lr, S.shuffle) }); }
-    reset(false); status.textContent = `Narysowano trzy pełne przebiegi po ${MAXE} epok dla porcji o rozmiarze 1, 16 i ${N}, z bieżącym współczynnikiem uczenia.`;
-  }
-  const YS = P.y.map((v, i) => [v, i]);
-  function draw() {
-    const B = S.B, cur = Q.fresh ? -1 : Q.bi - 1;
-    for (let k = 0; k < N; k++) { const c = cells[k], b = Math.floor(k / B); c.style.background = shade(Q.order[k]); c.className = b === cur ? 'cur' : b < cur ? 'done' : ''; }
-    algo.forEach((li, i) => li.classList.toggle('on', Q.fresh ? i < 2 : Q.done ? i === 5 : i === 3 || i === 4));
-    pL.setView(0, MAXE, LO, 1e3);
-    pL.draw = q => {
-      ghosts.forEach((g, i) => { const pts = g.pts.map(p => [p[0], Math.max(p[1], LO)]).filter(p => Number.isFinite(p[1])); q.path(pts, { color: C.ink3, width: 1.6, dash: [6, 4] }); const e = pts[Math.min(pts.length - 1, [34, 22, 10][i % 3])]; q.label(e[0], e[1], [[g.label, 'u']], { align: 'center', dy: -12, size: 13.5, color: C.ink2 }); });
-      q.path(Q.hist.map(p => [p[0], Math.max(p[1], LO)]), { color: C.green, width: B === 1 ? 1 : 1.8, alpha: B === 1 ? 0.75 : 1 });
-      q.dots(Q.ep.map(p => [p[0], Math.max(p[1], LO)]), { color: C.green, r: 3.4 });
-    };
-    pL.render();
-    const pred = P.X.map(r => M.dot(r, Q.w));
-    pY.setView(3, 19, -1, 19);
-    pY.draw = q => { q.seg(3, 3, 19, 19, { color: C.green, width: 2 }); q.dots(YS.map(([v, i]) => [v, pred[i]]), { color: C.ink3, r: 2.2, alpha: 0.6 });
-      if (Q.last && Q.last.length <= 64) q.dots(Q.last.map(i => [P.y[i], pred[i]]), { fill: null, stroke: C.black, color: C.black, r: 5, lw: 1.6 }); };
-    pY.render();
-    const L = P.loss(Q.w), dist = M.norm(M.sub(Q.w, P.wstar));
-    stats.set({ e: `${Q.epoch} z ${MAXE}`, k: `${Q.done ? Q.bat.length : Q.bi} z ${Q.bat.length}`, s: `${Q.seen}`, f: Number.isFinite(L) ? num(L, 4) : '∞', x: Q.dead ? { t: 'rozbieżność', c: 'bad' } : num(L - P.lstar, 3), d: Number.isFinite(dist) ? num(dist, 3) : '∞' });
-    bStep.disabled = bEp.disabled = over();
-    const e3 = Q.ep[3]; chal.set(Q.B === 64 && !!e3 && e3[1] < 0.05, `porcja ${Q.B}${Q.B === 64 ? '' : ' (ustaw 64)'}, współczynnik uczenia ${num(Q.lr, 3)}, ${e3 ? 'nadwyżka po trzech epokach ' + num(e3[1], 3) : 'ukończone epoki: ' + Q.epoch + ' z 3'}.`);
-  }
-  const runner = Runner(step, () => SPEED[S.B] || 20, on => { bRun.textContent = on ? '❚❚ Pauza' : '▶ Uruchom'; });
-  runner.onframe = draw;
-  bC.onchange = v => { S.B = v; reset(); }; aS.oninput = v => { S.lr = v; reset(); }; shC.onchange = v => { S.shuffle = v; reset(); };
-  root._live = () => ({ bsize: `$B=${S.B}$, czyli ${plN(Q.bat.length, 'krok', 'kroki', 'kroków')} w epoce`, alpha: `$\\alpha=${tn(S.lr, 3)}$`, nsamp: `$n=${N}$`, epoch: `ukończono ${Q.epoch} z ${MAXE}`, f: `$f(\\mathbf{w})=${tn(P.loss(Q.w), 4)}$`,
-    fstar: `$f^{*}=${tn(P.lstar, 4)}$; nadwyżka $f-f^{*}=${tn(P.loss(Q.w) - P.lstar, 3)}$`, wvec: `$\\mathbf{w}=${tv(Q.w, 3)}$; rozwiązanie dokładne: $${tv(P.wstar, 3)}$`, norm: `odległość od rozwiązania dokładnego: $${tn(M.norm(M.sub(Q.w, P.wstar)), 3)}$` });
-
-  const set = (B, lr, sh, go) => { runner.stop(); bC.set(B, false); aS.set(lr, false); shC.set(sh, false); S.B = B; S.lr = lr; S.shuffle = sh; reset(); if (go) runner.start(); };
-  const run = (B, lr, sh = true) => PM.sgdRun(P, { batch: B, lr, epochs: MAXE, shuffle: sh, seed: 41 }).hist.map(v => v - P.lstar), tail = h => h.slice(-15).reduce((a, b) => a + b, 0) / 15;
-  const h1 = run(1, 0.05), h16 = run(16, 0.05), hN = run(N, 0.05), h1s = run(1, 0.01), hN2 = run(N, 0.2), h16n = run(16, 0.05, false), ex = v => tn(v, 2);
-  const missions = Missions('praktyka-porcje', [
-    { t: 'Jedna epoka od środka', q: R`Ustaw porcję $16$ i kilka razy naciśnij „Krok”, a potem „Epoka”. Obserwuj pasek danych. **Zastanów się:** ile kroków składa się na jedną epokę? Co zmienia się na pasku po jej zakończeniu?`,
-      acts: [['Porcja 16, od nowa', () => set(16, 0.05, true)]],
-      a: R`Epoka to $${N}/16=25$ kroków: każdy korzysta z kolejnych $16$ próbek, aż wszystkie zostaną użyte dokładnie raz. Przed następną epoką próbki są tasowane, więc te same dane trafiają do innych porcji. Już po pierwszych kilku krokach przewidywania przesuwają się w stronę zielonej linii, choć model widział dopiero kilkadziesiąt próbek.` },
-    { t: 'Ta sama praca, inna liczba kroków', q: R`Uruchom uczenie dla porcji obejmującej wszystkie dane, a potem dla porcji $16$, z tym samym współczynnikiem uczenia $\alpha=0.05$. **Zastanów się:** po ilu epokach każdy z przebiegów zbliża się do minimum? Przecież jedna epoka wymaga w obu przypadkach tyle samo obliczeń.`,
-      acts: [[`Porcja ${N}`, () => set(N, 0.05, true, true)], ['Porcja 16', () => set(16, 0.05, true, true)]],
-      a: R`Przy pełnej porcji jedna epoka to jeden krok: po $10$ epokach nadwyżka kosztu wynosi jeszcze $${ex(hN[10])}$, a po $${MAXE}$ epokach $${ex(hN[MAXE])}$. Przy porcji $16$ jedna epoka to $25$ kroków i już po dwóch epokach nadwyżka spada do $${ex(h16[2])}$. Gradient z $16$ próbek jest mniej dokładny, ale wystarcza, by wskazać dobry kierunek, a kroków jest dwadzieścia pięć razy więcej. Dlatego dla dużych zbiorów danych uczenie porcjami jest po prostu szybsze.` },
-    { t: 'Szum porcji', q: R`Porównaj końcowe fragmenty krzywych dla porcji $1$, $16$ i pełnej. **Zastanów się:** dlaczego przy małej porcji koszt przestaje maleć i „drga”? Jak wpływa na to współczynnik uczenia?`,
-      acts: [['Porównaj trzy rozmiary porcji', () => { set(16, 0.05, true); compare(); }], [R`Porcja 1, $\alpha=0.01$`, () => set(1, 0.01, true, true)]],
-      a: R`W minimum gradient całego zbioru jest równy zeru, ale gradient pojedynczej porcji nie: każda porcja „ciągnie” wagi w swoją stronę. Punkt nie zatrzymuje się, tylko krąży wokół minimum. Średnia nadwyżka kosztu w ostatnich epokach wynosi około $${ex(tail(h1))}$ dla porcji $1$ i około $${ex(tail(h16))}$ dla porcji $16$; pełna porcja schodzi gładko, ale powoli. Zmniejszenie współczynnika uczenia do $0.01$ zacieśnia krążenie: dla porcji $1$ nadwyżka spada do około $${ex(tail(h1s))}$. W praktyce zaczyna się od większego współczynnika uczenia i zmniejsza się go w trakcie uczenia.` },
-    { t: 'Za długi krok', q: R`Ustaw $\alpha=0.2$ i uruchom uczenie dla pełnej porcji, a potem dla porcji $1$. **Zastanów się:** dlaczego krok, który przyspiesza zwykłą metodę spadku gradientu, może zepsuć uczenie pojedynczymi próbkami?`,
-      acts: [[`Porcja ${N}, $\\alpha=0.2$`, () => set(N, 0.2, true, true)], [R`Porcja 1, $\alpha=0.2$`, () => set(1, 0.2, true, true)], [R`Porcja 16, $\alpha=0.2$`, () => set(16, 0.2, true, true)]],
-      a: R`Dla pełnej porcji $\alpha=0.2$ jest bezpieczne i bardzo skuteczne: po $20$ epokach nadwyżka wynosi $${ex(hN2[20])}$. Dla porcji $1$ koszt rośnie bez ograniczeń. Granica stabilności zależy od krzywizny funkcji, którą minimalizuje dany krok, a koszt pojedynczej próbki bywa znacznie bardziej stromy niż koszt uśredniony po całym zbiorze. Im mniejsza porcja, tym mniejszy musi być współczynnik uczenia.` },
-    { t: 'Dane bez tasowania', q: R`Dane są zapisane w kolejności rosnącego wydatku energetycznego. Wyłącz tasowanie i uruchom uczenie z porcją $16$. Obserwuj pasek danych i wykres przewidywań w trakcie epoki. **Zastanów się:** co łączy próbki w jednej porcji i dlaczego szkodzi to uczeniu?`,
-      acts: [['Porcja 16, bez tasowania', () => set(16, 0.05, false, true)], ['Porcja 16, z tasowaniem', () => set(16, 0.05, true, true)]],
-      a: R`Bez tasowania każda porcja zawiera próbki o prawie tym samym wydatku energetycznym: najpierw same spokojne minuty, na końcu same intensywne. Taka porcja nie mówi nic o zależności od cech, więc model dopasowuje się kolejno do każdego wąskiego zakresu i zapomina poprzedni. Chmura przewidywań kołysze się w trakcie każdej epoki, a nadwyżka kosztu zatrzymuje się na poziomie około $${ex(h16n[MAXE])}$ zamiast $${ex(tail(h16))}$. Tasowanie sprawia, że każda porcja jest małym, losowym obrazem całego zbioru. To jedna linia programu, o której najłatwiej zapomnieć.` },
-  ]);
-  root.append(story, lab, el('h3', 'h-sec', 'Misje: najpierw spróbuj przewidzieć, potem poeksperymentuj'), missions);
-  reset(false);
-  return { el: root };
-}
 
 /* =====================================================================
    Part 4: many minima and multi-start (real smartwatch signal)
@@ -149,7 +11,7 @@ function PrMulti() {
   const S = { who: 0, act: 'jog', T: 5, m: 1, seed: 1, starts: [1.6], manual: true };
   let P = prob(S.who, S.act, S.T), RES = null;
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-multi';
-  prHead(root, 4, PRACTICE.parts[3].title);
+  prHead(root, 4, PRACTICE.parts[3].title); prLinks(root, 'minima');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Zegarek ma wyznaczyć rytm biegu: częstotliwość, z jaką powtarza się wstrząs przy każdym kroku. Do kilku sekund sygnału akcelerometru dopasowujemy sinusoidę
 
@@ -261,7 +123,7 @@ function PrClf() {
   const S = { mi: 0, lam: 0, thr: 0.5 };
   const NP = YT.filter(Boolean).length, NN = YT.length - NP;
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-clf';
-  prHead(root, 5, PRACTICE.parts[4].title);
+  prHead(root, 5, PRACTICE.parts[4].title); prLinks(root, 'klasyfikator');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Zegarek ma sam włączać zapis treningu, gdy wykryje bieg. Klasyfikator ze strony o uczeniu maszynowym dla każdego 5-sekundowego okna oblicza wynik liniowy $z$ (wyraz wolny plus cechy pomnożone przez wagi) i zamienia go na prawdopodobieństwo biegu $p=\sigma(z)$. Zegarek zgłasza bieg, gdy $p$ osiąga próg decyzji $p_{\text{próg}}$.
 

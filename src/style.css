@@ -518,3 +518,32 @@ table.cm { border-collapse: separate; border-spacing: 6px; width: 100%; min-widt
 .chal-s { margin: 0; min-height: 4.4em; padding: 9px 12px; border-radius: 7px; background: var(--grey-t); border: 1px solid var(--line); color: var(--ink2); }
 .chal-s.ok { background: var(--green-t); border-color: var(--green-t2); color: var(--ink); } .chal-s b { font-weight: 600; } .chal-s.ok b { color: var(--green-d); }
 @media (max-width: 980px) { .chal-in { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- links between topics and the map page ---------- */
+.maplink { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font: 15.5px/1.4 var(--sans); color: var(--ink2); margin: -8px 0 14px; }
+.pr-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 28px; padding: 12px 18px; }
+.pr-links ul, .tmap-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font: 15px/1.4 var(--sans); }
+.pr-links li, .tmap-side li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.pr-links li a { font-weight: 600; text-decoration: none; justify-self: start; } .pr-links li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pr-links li b, .tmap-side li b { font: 600 12px/1.5 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--green-d); }
+.pr-links li span, .tmap-side li span { color: var(--ink2); }
+.pr-maplink { font: 600 14.5px var(--sans); margin: 10px 0 0; } .pr-maplink a { text-decoration: none; }
+.tmap { display: grid; gap: 16px; } .tmap > .prose { max-width: 60em; }
+.tmap-grid { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+.tmap-scroll { overflow-x: auto; } .tmap-scroll svg { display: block; width: 100%; min-width: 860px; height: auto; }
+line.tm-e { stroke: var(--line2); stroke-width: 1.6; } #tm-a path { fill: context-stroke; }
+line.tm-e.on { stroke: var(--green); stroke-width: 2.8; }
+.tm-l { display: none; font: 600 14.5px var(--sans); fill: var(--green-d); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 6px; stroke-linejoin: round; pointer-events: none; } .tm-l.on { display: block; }
+.tm-n { cursor: pointer; } .tm-n rect { fill: var(--paper); stroke: var(--line2); stroke-width: 1.5; }
+.tm-n.pr rect { fill: var(--green-t); stroke: var(--green-t2); }
+.tm-n text { text-anchor: middle; font-family: var(--sans); pointer-events: none; } .tm-n .t1 { font-size: 17px; font-weight: 600; fill: var(--ink); } .tm-n .t2 { font-size: 14px; fill: var(--ink2); } .tm-n .ok { font-size: 14px; font-weight: 600; fill: var(--green); }
+.tm-n:hover rect { stroke: var(--green); } .tm-n:focus-visible { outline: none; } .tm-n:focus-visible rect { stroke: #2F7FD1; stroke-width: 3; }
+.tm-n.on rect { fill: var(--green); stroke: var(--green-d); } .tm-n.on .t1, .tm-n.on .t2, .tm-n.on .ok { fill: #fff; }
+.tm-n.near rect { stroke: var(--green); stroke-width: 2.4; } .tm-n.far { opacity: .62; }
+.tmap-side { display: grid; gap: 8px; align-content: start; position: sticky; top: 62px; font: 15.5px/1.45 var(--sans); }
+.tmap-side .tmap-t { font: 600 21px/1.25 var(--serif); } .tmap-side p { margin: 0; } .tmap-side .btn.pri { justify-self: start; } .tmap-side h4 { margin: 8px 0 0; }
+.tmap-side li .btn.link { justify-self: start; padding: 0; font-weight: 600; text-decoration: none; }
+.tapec { position: relative; width: 100%; margin-bottom: 4px; } .tapec canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ctl.off, .btns.off { opacity: .4; pointer-events: none; }
+.pr-feats { margin: 0; color: var(--ink2); }
+@media (max-width: 980px) { .pr-links, .tmap-grid { grid-template-columns: minmax(0, 1fr); } .tmap-side { position: static; } }

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Menu, routing (#topic, #topic-lab, #topic-test, #porownanie, #kod, #bledy, #ml, #praktyka-<part>) and page chrome
+   Menu, routing (#topic, #topic-lab, #topic-test, #porownanie, #kod, #bledy, #ml, #praktyka-<part>, #mapa) and page chrome
    ===================================================================== */
 (function () {
   const app = document.getElementById('app');
@@ -70,6 +70,7 @@
           </ol>
         </div>
       </section>
+      <p class="maplink"><a class="btn sm" href="#mapa">Mapa powiązań</a><span>Zobacz na jednym rysunku, jak tematy budują jeden na drugim i które pojęcie łączy każdą parę.</span></p>
       <div class="idea"><b>Wspólna idea:</b> lokalnie zastąp funkcję prostszym modelem i przejdź do jego minimum.
         <span>model liniowy <i>→</i> metoda spadku gradientu</span><span>model kwadratowy <i>→</i> metoda Newtona</span><span>${tex(R`$H\approx J^{\top}J$`)} <i>→</i> metoda Gaussa–Newtona</span></div>
       <section class="topics"><article class="topic">
@@ -150,14 +151,24 @@
     return { m, p, i };
   }
 
+  function mapPage() {   // rebuilt on every visit, so that the progress marks are current
+    const m = el('main'); m.dataset.ctx = 'mapa';
+    const head = el('div');
+    head.innerHTML = `<div class="thead xhead"><h1>Mapa powiązań: jak tematy budują jeden na drugim</h1><div class="crumb"><a href="#menu">← Wszystkie tematy</a><span class="tag">Orientacja</span></div></div>`;
+    const pager = el('nav', 'pager'); pager.setAttribute('aria-label', 'Dalej');
+    pager.innerHTML = `<a class="btn" href="#menu">← Wszystkie tematy</a><a class="btn pri" href="#${PRACTICE.id}">${PRACTICE.title} →</a>`;
+    m.append(head, MapPage().el, pager);
+    return m;
+  }
+
   function route() {
     stopAll();
     const h = decodeURIComponent(location.hash.slice(1)), suf = (h.match(/-(lab|test)$/) || [])[1], id = h.replace(/-(lab|test)$/, ''), t = TOPICS.find(x => x.id === id), x = [INTRO, ...EXTRA].find(e => e.id === h);
     const pr = h === PRACTICE.id || h.startsWith(PRACTICE.id + '-') ? practice(h.slice(PRACTICE.id.length + 1)) : null;
-    const page = t ? topic(t, suf || 'walk') : x ? extra(x) : pr ? pr.m : menu();
+    const page = t ? topic(t, suf || 'walk') : x ? extra(x) : pr ? pr.m : h === 'mapa' ? mapPage() : menu();
     const foot = el('footer', '', 'Materiały do przedmiotu Podstawy Metod Komputerowych w Obliczeniach Inżynierskich, AGH. Strona działa bez połączenia z internetem. Obliczenia są wykonywane w przeglądarce w arytmetyce podwójnej precyzji; zaokrąglane są wyłącznie wyświetlane liczby.');
     app.replaceChildren(bar(t ? t.id : x ? x.id : ''), page, foot);
-    document.title = (t ? `${t.n}. ${t.title} | ` : x ? `${x.title} | ` : pr ? `${pr.p.title} | ` : '') + 'PMK | Optymalizacja';
+    document.title = (t ? `${t.n}. ${t.title} | ` : x ? `${x.title} | ` : pr ? `${pr.p.title} | ` : h === 'mapa' ? 'Mapa powiązań | ' : '') + 'PMK | Optymalizacja';
     window.scrollTo(0, 0);
   }
 
