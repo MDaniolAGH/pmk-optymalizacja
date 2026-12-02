@@ -25,6 +25,12 @@ w Pythonie?” (spadek gradientu od opisu do programu, wykonanie wiersz po wiers
 (rozpoznawanie typowych błędów implementacji po kształcie trajektorii) oraz „Jak zegarek uczy się
 odróżniać marsz od biegu?” (regresja logistyczna i stochastyczny spadek gradientu na prawdziwych danych).
 
+Strona „Optymalizacja w praktyce” (`#praktyka`) w pięciu częściach, każda z opisem sytuacji, eksperymentem,
+wyzwaniem sprawdzanym na bieżąco i misjami: niepewność dopasowanych parametrów (macierz kowariancji), regularyzacja
+grzbietowa i wybór jej siły na danych walidacyjnych, stochastyczny spadek gradientu na porcjach danych (porcja, epoka,
+tasowanie), minima lokalne i strategia wielu startów oraz ocena klasyfikatora (próg decyzji, macierz pomyłek, krzywa ROC,
+pole AUC). Zamyka ją jedenaście pytań kontrolnych.
+
 Każdy symbol na stronie można kliknąć, aby zobaczyć objaśnienie: co oznacza, jak się go oblicza,
 dlaczego jest ważny i jaką ma w danej chwili wartość. Postęp nauki jest zapisywany wyłącznie
 w przeglądarce użytkownika (`localStorage`); strona niczego nie wysyła.
@@ -50,6 +56,8 @@ npm run build    # składa index.html
 | `src/code.js` | strona „Jak zapisać algorytm w Pythonie?”: spadek gradientu od opisu do programu |
 | `src/intro.js` | wstęp „Zanim zaczniesz”: jak szybko tętno wraca do normy po biegu |
 | `src/ml.js`, `src/ml_data.js` | strona o uczeniu maszynowym i jej dane (cechy obliczone ze zbioru WISDM) |
+| `src/practice_math.js` | obliczenia strony „Optymalizacja w praktyce” (bez interfejsu) |
+| `src/practice.js`, `src/practice2.js` | strona „Optymalizacja w praktyce”: części, pytania i hasła słownika |
 | `src/extras.js` | pytania „Sprawdź się”, strony „Porównaj metody” i „Znajdź błąd” |
 | `src/main.js` | strona główna i nawigacja |
 | `src/style.css` | wygląd |
@@ -57,7 +65,7 @@ npm run build    # składa index.html
 ## Dane i biblioteki
 
 - Dane z akcelerometru zegarka (strona o uczeniu maszynowym): Weiss, G. (2019). *WISDM Smartphone and Smartwatch Activity and Biometrics Dataset*. UCI Machine Learning Repository. https://doi.org/10.24432/C5HK59. Licencja CC BY 4.0. W repozytorium znajdują się cechy obliczone z surowych zapisów (odchylenie standardowe, rozstęp, częstotliwość dominująca i średnia modułu przyspieszenia w oknach 5 s; marsz i trucht, po 9 okien na osobę i czynność) oraz cztery 20-sekundowe fragmenty surowego sygnału dwóch osób, bez identyfikatorów osób.
-- Dane we wstępie (powrót tętna po biegu) są syntetyczne.
+- Dane we wstępie (powrót tętna po biegu) są syntetyczne. Syntetyczne są też dane w częściach 1–3 strony „Optymalizacja w praktyce” (tętno po biegu, wydatek energetyczny); części 4 i 5 korzystają z danych WISDM opisanych wyżej.
 - Dane teofiliny: zbiór `Theoph` (Boeckmann, Sheiner, Beal), rozpowszechniany z językiem R, domena publiczna.
 - [KaTeX](https://katex.org) 0.16.11, licencja MIT.
 - Fonty Source Serif 4 i Source Sans 3, licencja SIL Open Font License 1.1.

@@ -499,6 +499,39 @@ details.why[open] { flex-basis: 100%; }
 .mission { grid-template-columns: minmax(0, 1fr); } .mission > *, .mission details > div { min-width: 0; }
 .code.out .cl { white-space: pre-wrap; width: auto; overflow-wrap: anywhere; padding: 0 12px 0 11px; } .code.out .cl::before { display: none; }
 
+/* ---------- page "Optymalizacja w praktyce" ---------- */
+.pr-h { font: 600 clamp(22px, 2.3vw, 28px)/1.25 var(--serif); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin-bottom: -4px; }
+.pr-h i { font: 600 12.5px var(--sans); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--green-d); }
+.pr-lead { font: 16.5px/1.5 var(--sans); color: var(--ink2); margin: -4px 0 10px; max-width: 60em; }
+@media (min-width: 1180px) { .extras.six { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tabs.many a small { font-weight: 600; font-size: 12px; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; background: var(--grey-t); color: var(--ink2); }
+.tabs.many a.on small { background: var(--green); color: #fff; }
+@media (max-width: 1100px) { .tabs.many { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } .tabs.many::-webkit-scrollbar { display: none; } .tabs.many a { white-space: nowrap; } }
+.pr-tools td, .pr-tools th { text-align: left; white-space: normal; vertical-align: top; } .pr-tools td:first-child { white-space: nowrap; }
+.pr-res-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; align-items: start; } .pr-res .dm { min-height: 3.4em; }
+.lab-side .card > .btn { justify-self: start; }
+.tape { display: grid; grid-template-columns: repeat(40, minmax(0, 1fr)); gap: 2px; margin-bottom: 4px; }
+.tape i { aspect-ratio: 1; border-radius: 2px; outline: 0 solid var(--black); }
+.tape i.done { filter: grayscale(1); opacity: .38; }
+.tape i.cur { outline-width: 2px; position: relative; z-index: 1; }
+table.cm { border-collapse: separate; border-spacing: 6px; width: 100%; min-width: 440px; font: 15px/1.3 var(--sans); table-layout: fixed; }
+.cm th { font-weight: 600; color: var(--ink2); text-align: left; padding: 4px 6px; } .cm thead th { text-align: center; }
+.cm td { border-radius: 7px; padding: 10px 12px; text-align: center; border: 1px solid var(--line); }
+.cm td b { display: block; font: 600 26px/1.1 var(--sans); font-variant-numeric: tabular-nums; } .cm td span { color: var(--ink2); font-size: 14px; }
+.cm td.ok { background: var(--green-t); border-color: var(--green-t2); } .cm td.err { background: var(--red-t); border-color: var(--red-t2); }
+.pr-wl { margin: 4px 0 0; display: grid; gap: 2px; font: 14.5px/1.35 var(--sans); } .pr-wl div { display: flex; justify-content: space-between; gap: 10px; } .pr-wl dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pr-sig-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 28px; align-items: start; } .pr-sig-in .prose { max-width: none; } .pr-sig-demo { display: grid; gap: 12px; }
+.pr-zt td, .pr-zt th { text-align: right; } .pr-zt td:first-child, .pr-zt th:first-child { text-align: left; } .pr-zt td { height: 3.3em; vertical-align: middle; } .pr-zt td.bad { color: var(--red); font-weight: 600; }
+.pr-algo { margin-bottom: 10px; }
+@media (max-width: 980px) { .pr-res-in, .pr-sig-in { grid-template-columns: minmax(0, 1fr); } }
+.pr-wt { font: 600 15px/1.35 var(--sans); }
+.lab-side .ctl-row { grid-template-columns: minmax(0, 1fr) 84px; }
+.chal { border-style: dashed; border-color: var(--line2); }
+.chal-in { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px 24px; align-items: start; font: 15.5px/1.45 var(--sans); }
+.chal-s { margin: 0; min-height: 4.4em; padding: 9px 12px; border-radius: 7px; background: var(--grey-t); border: 1px solid var(--line); color: var(--ink2); }
+.chal-s.ok { background: var(--green-t); border-color: var(--green-t2); color: var(--ink); } .chal-s b { font-weight: 600; } .chal-s.ok b { color: var(--green-d); }
+@media (max-width: 980px) { .chal-in { grid-template-columns: minmax(0, 1fr); } }
+
 </style>
 </head>
 <body>
@@ -4620,7 +4653,989 @@ $$f(w,\ b)=-\frac{1}{n}\sum_{i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]$$
 
 
 /* =====================================================================
-   Menu, routing (#topic, #topic-lab, #topic-test, #porownanie, #kod, #bledy, #ml) and page chrome
+   Numerics for the page "Optymalizacja w praktyce" (no DOM): fit with parameter uncertainties,
+   ridge regression, mini-batch SGD by epochs, multi-start on a multimodal cost, classifier evaluation.
+   ===================================================================== */
+const PM = (() => {
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const sdev = a => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length); };
+  const col = (X, j) => X.map(r => r[j]);
+  const gram = X => M.JtJ(X), xty = (X, y) => M.Jtr(X, y);
+  const mv = (X, w) => X.map(r => M.dot(r, w));
+  const rmse = (a, b) => Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.length);
+  /* eigenvalues of a symmetric matrix, ascending (cyclic Jacobi rotations) */
+  function eigSym(A0) {
+    const n = A0.length, A = A0.map(r => [...r]);
+    for (let sweep = 0; sweep < 60; sweep++) {
+      let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] ** 2;
+      if (off < 1e-22) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+        if (Math.abs(A[p][q]) < 1e-300) continue;
+        const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        for (let k = 0; k < n; k++) { const a = A[k][p], b = A[k][q]; A[k][p] = c * a - s * b; A[k][q] = s * a + c * b; }
+        for (let k = 0; k < n; k++) { const a = A[p][k], b = A[q][k]; A[p][k] = c * a - s * b; A[q][k] = s * a + c * b; }
+      }
+    }
+    return A.map((r, i) => r[i]).sort((a, b) => a - b);
+  }
+
+  /* ---------- 1. exponential recovery: y(t) = yinf + (y0 - yinf) exp(-t / tau), parameters p = (tau, yinf) ---------- */
+  const HR = { y0: 172, tau: 70, yinf: 104 };
+  const hrModel = (p, t, y0 = HR.y0) => p[1] + (y0 - p[1]) * Math.exp(-t / p[0]);
+  function hrData(g, T, sigma) {   // one sample per second with independent Gaussian noise
+    const t = [], y = [];
+    for (let k = 0; k <= T; k++) { t.push(k); y.push(hrModel([HR.tau, HR.yinf], k) + sigma * g.n()); }
+    return { t, y };
+  }
+  /* Levenberg-Marquardt fit; covariance = s^2 (J^T J)^-1 with s^2 = RSS / (n - 2), the convention of scipy's curve_fit */
+  function hrFit(t, y, p0 = [50, 110], y0 = HR.y0) {
+    const n = t.length;
+    const parts = p => { let a11 = 0, a12 = 0, a22 = 0, b1 = 0, b2 = 0, rss = 0;
+      for (let i = 0; i < n; i++) { const e = Math.exp(-t[i] / p[0]), r = p[1] + (y0 - p[1]) * e - y[i], j1 = (y0 - p[1]) * e * t[i] / (p[0] * p[0]), j2 = 1 - e;
+        a11 += j1 * j1; a12 += j1 * j2; a22 += j2 * j2; b1 -= j1 * r; b2 -= j2 * r; rss += r * r; }
+      return { a11, a12, a22, b1, b2, rss }; };
+    let p = [...p0], cur = parts(p), mu = 1e-3, it = 0;
+    for (; it < 200; it++) {
+      const d = M.solve([[cur.a11 * (1 + mu), cur.a12], [cur.a12, cur.a22 * (1 + mu)]], [cur.b1, cur.b2]);
+      if (!d) { mu *= 10; continue; }
+      const q = [Math.min(5000, Math.max(2, p[0] + d[0])), p[1] + d[1]], nx = parts(q);
+      if (nx.rss <= cur.rss) { const small = Math.hypot(d[0] / p[0], d[1] / 100) < 1e-10; p = q; cur = nx; mu = Math.max(mu / 10, 1e-12); if (small) break; }
+      else { mu *= 10; if (mu > 1e12) break; }
+    }
+    const det = cur.a11 * cur.a22 - cur.a12 * cur.a12, s2 = cur.rss / (n - 2);
+    const cov = [[s2 * cur.a22 / det, -s2 * cur.a12 / det], [-s2 * cur.a12 / det, s2 * cur.a11 / det]];
+    const se = [Math.sqrt(cov[0][0]), Math.sqrt(cov[1][1])];
+    return { p, rss: cur.rss, s: Math.sqrt(s2), cov, se, rho: cov[0][1] / (se[0] * se[1]), iters: it, n };
+  }
+
+  /* ---------- 2. ridge regression ---------- */
+  /* standardise the columns with the statistics of the training rows; the intercept is the training mean of y and is not penalised */
+  function standardiser(X) { const d = X[0].length, mu = [], sd = []; for (let j = 0; j < d; j++) { const c = col(X, j); mu.push(mean(c)); sd.push(sdev(c)); } return R_ => R_.map(r => r.map((v, j) => (v - mu[j]) / sd[j])); }
+  function ridge(G, b, lam) { return M.solve(G.map((r, i) => r.map((v, j) => (i === j ? v + lam : v))), b); }
+  const kappa = (ev, lam) => (ev[ev.length - 1] + lam) / (ev[0] + lam);
+  /* two nearly collinear features (heart rate, cadence) -> energy expenditure; n calibration minutes */
+  const EE2 = { w: [1.5, 1.0], b: 11, rho: 0.97, sigma: 1 };
+  function ee2Data(g, n) {
+    const raw = [], y = [];
+    for (let i = 0; i < n; i++) { const u = g.n(), z2 = EE2.rho * u + Math.sqrt(1 - EE2.rho ** 2) * g.n(); raw.push([u, z2]); y.push(EE2.b + EE2.w[0] * u + EE2.w[1] * z2 + EE2.sigma * g.n()); }
+    const Z = standardiser(raw)(raw), ym = mean(y), yc = y.map(v => v - ym), G = gram(Z), b = xty(Z, yc);
+    return { Z, y, ym, yc, G, b, ev: eigSym(G), n, cost: (w, lam) => { let s = 0; for (let i = 0; i < n; i++) s += (Z[i][0] * w[0] + Z[i][1] * w[1] - yc[i]) ** 2; return s + lam * (w[0] * w[0] + w[1] * w[1]); } };
+  }
+  /* twelve watch features driven by three hidden factors, so that many of them measure almost the same thing */
+  const EE12 = { d: 12, sigma: 1, b: 11 };
+  function ee12Data(seed, ntr, nva = 300, nte = 300) {
+    const g = M.rng(seed), d = EE12.d, load = Array.from({ length: d }, (_, j) => { const k = j % 3, r = [0.25 * g.n(), 0.25 * g.n(), 0.25 * g.n()]; r[k] += 1; return r; });
+    const draw = n => { const X = [], y = []; for (let i = 0; i < n; i++) { const u = [g.n(), g.n(), g.n()]; X.push(load.map(l => M.dot(l, u) + 0.3 * g.n())); y.push(EE12.b + 2 * u[0] + 0.8 * u[1] + EE12.sigma * g.n()); } return { X, y }; };
+    const tr = draw(ntr), va = draw(nva), te = draw(nte), S = standardiser(tr.X), ym = mean(tr.y);
+    const Ztr = S(tr.X), Zva = S(va.X), Zte = S(te.X), G = gram(Ztr), b = xty(Ztr, tr.y.map(v => v - ym)), ev = eigSym(G);
+    const at = lam => { const w = ridge(G, b, lam), pr = Z => mv(Z, w).map(v => v + ym); return { w, norm: M.norm(w), tr: rmse(pr(Ztr), tr.y), va: rmse(pr(Zva), va.y), te: rmse(pr(Zte), te.y), kappa: kappa(ev, lam) }; };
+    return { ntr, ev, at };
+  }
+
+  /* ---------- 3. mini-batch SGD by epochs: linear model, mean squared error ---------- */
+  function sgdData(seed, n = 400, d = 5) {
+    const g = M.rng(seed), wt = [11, 2.0, 0.8, -0.6, 0.4, 0.2], raw = [];
+    for (let i = 0; i < n; i++) raw.push(Array.from({ length: d }, () => g.n()));
+    const Z = standardiser(raw)(raw), X = Z.map(r => [1, ...r]), y = X.map(r => M.dot(r, wt) + g.n());
+    const ord = y.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]).map(v => v[1]);   // rows in the order of rising energy expenditure, as recorded in a test with increasing load
+    const Xs = ord.map(i => X[i]), ys = ord.map(i => y[i]);
+    const wstar = M.solve(gram(Xs), xty(Xs, ys)), loss = w => { let s = 0; for (let i = 0; i < n; i++) s += (M.dot(Xs[i], w) - ys[i]) ** 2; return s / n; };
+    const grad = (w, idx) => { const gr = new Array(d + 1).fill(0); for (const i of idx) { const e = 2 * (M.dot(Xs[i], w) - ys[i]) / idx.length; for (let j = 0; j <= d; j++) gr[j] += e * Xs[i][j]; } return gr; };
+    return { n, d, X: Xs, y: ys, wstar, lstar: loss(wstar), loss, grad };
+  }
+  const shuffled = (n, g) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(g.u() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const batches = (order, B) => { const out = []; for (let i = 0; i < order.length; i += B) out.push(order.slice(i, i + B)); return out; };
+  /* whole run, used for the comparison curves and the tests: loss on the full data after each epoch */
+  function sgdRun(P, o) {
+    const g = M.rng(o.seed || 1), B = o.batch || P.n; let w = new Array(P.d + 1).fill(0); const hist = [P.loss(w)];
+    for (let e = 0; e < o.epochs; e++) {
+      const order = o.shuffle === false ? Array.from({ length: P.n }, (_, i) => i) : shuffled(P.n, g);
+      for (const idx of batches(order, B)) { const gr = P.grad(w, idx); w = w.map((v, j) => v - o.lr * gr[j]); }
+      const L = P.loss(w); hist.push(Number.isFinite(L) ? L : Infinity); if (!Number.isFinite(L)) break;
+    }
+    return { w, hist };
+  }
+
+  /* ---------- 4. cost of a sinusoid fit as a function of its frequency (amplitudes and offset solved exactly) ---------- */
+  function freqProblem(t, y, lo = 0.5, hi = 5, N = 1800) {
+    const n = t.length;
+    const fit = x => { const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], b = [0, 0, 0];
+      for (let i = 0; i < n; i++) { const v = [1, Math.cos(2 * Math.PI * x * t[i]), Math.sin(2 * Math.PI * x * t[i])]; for (let p = 0; p < 3; p++) { b[p] += v[p] * y[i]; for (let q = 0; q < 3; q++) A[p][q] += v[p] * v[q]; } }
+      return M.solve(A, b) || [mean(y), 0, 0]; };
+    const cost = x => { const c = fit(x); let s = 0; for (let i = 0; i < n; i++) { const e = y[i] - c[0] - c[1] * Math.cos(2 * Math.PI * x * t[i]) - c[2] * Math.sin(2 * Math.PI * x * t[i]); s += e * e; } return s / n; };
+    const xs = Array.from({ length: N + 1 }, (_, i) => lo + (hi - lo) * i / N), fs = xs.map(cost);
+    /* every grid point rolls downhill to the bottom of its valley (a valley may end at a bound) */
+    const sink = new Int32Array(N + 1);
+    for (let i = 0; i <= N; i++) { let j = i; for (;;) { const l = j > 0 ? fs[j - 1] : Infinity, r = j < N ? fs[j + 1] : Infinity; if (l < fs[j] && l <= r) j--; else if (r < fs[j]) j++; else break; } sink[i] = j; }
+    const mins = [...new Set(sink)].sort((a, b) => a - b).map(j => ({ j, x: xs[j], f: fs[j], share: 0, lo: Infinity, hi: -Infinity }));
+    const by = new Map(mins.map(m => [m.j, m]));
+    for (let i = 0; i <= N; i++) { const m = by.get(sink[i]); m.share += 1 / (N + 1); m.lo = Math.min(m.lo, xs[i]); m.hi = Math.max(m.hi, xs[i]); }
+    const best = mins.reduce((a, b) => (b.f < a.f ? b : a));
+    const local = x0 => by.get(sink[Math.max(0, Math.min(N, Math.round((x0 - lo) / (hi - lo) * N)))]);   // result of a local optimiser started at x0
+    return { lo, hi, xs, fs, mins, best, local, fit, cost, n };
+  }
+
+  /* ---------- 5. logistic regression with an L2 penalty (Newton's method) and its evaluation ---------- */
+  const sigmoid = z => (z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z)));   // never raises e to a large positive power
+  function logistic(TR, cols, lam) {   // rows: [...features, label]; cost = mean cross-entropy + lam * ||w without intercept||^2
+    const li = TR[0].length - 1, S = standardiser(TR.map(r => cols.map(k => r[k]))), X = R_ => S(R_.map(r => cols.map(k => r[k]))).map(r => [1, ...r]);
+    const Xtr = X(TR), y = TR.map(r => r[li]), d = cols.length + 1, n = TR.length; let w = new Array(d).fill(0);
+    for (let it = 0; it < 100; it++) {
+      const H = Array.from({ length: d }, () => new Array(d).fill(0)), g = new Array(d).fill(0);
+      for (let i = 0; i < n; i++) { const x = Xtr[i], p = sigmoid(M.dot(w, x)), q = p * (1 - p); for (let a = 0; a < d; a++) { g[a] += (p - y[i]) * x[a] / n; for (let b = 0; b < d; b++) H[a][b] += q * x[a] * x[b] / n; } }
+      for (let a = 1; a < d; a++) { g[a] += 2 * lam * w[a]; H[a][a] += 2 * lam; }
+      for (let a = 0; a < d; a++) H[a][a] += 1e-9;
+      const s = M.solve(H, g.map(v => -v)); if (!s) break;
+      const len = M.norm(s), cap = len > 5 ? 5 / len : 1; w = w.map((v, a) => v + cap * s[a]); if (len < 1e-9) break;
+    }
+    return { w, score: R_ => X(R_).map(x => M.dot(w, x)), prob: R_ => X(R_).map(x => sigmoid(M.dot(w, x))) };
+  }
+  function confusion(p, y, thr) { let tp = 0, fp = 0, fn = 0, tn = 0; for (let i = 0; i < p.length; i++) { const pos = p[i] >= thr; if (y[i]) pos ? tp++ : fn++; else pos ? fp++ : tn++; } return { tp, fp, fn, tn, tpr: tp / (tp + fn), fpr: fp / (fp + tn), acc: (tp + tn) / p.length, prec: tp + fp ? tp / (tp + fp) : NaN }; }
+  function roc(p, y) {   // points (FPR, TPR) for the threshold moving from above 1 down to 0; ties are taken together
+    const ord = p.map((v, i) => i).sort((a, b) => p[b] - p[a]), P = y.filter(Boolean).length, N = y.length - P, pts = [[0, 0]], thr = [Infinity]; let tp = 0, fp = 0;
+    for (let k = 0; k < ord.length; k++) { y[ord[k]] ? tp++ : fp++; if (k + 1 === ord.length || p[ord[k + 1]] !== p[ord[k]]) { pts.push([fp / N, tp / P]); thr.push(p[ord[k]]); } }
+    let auc = 0; for (let k = 1; k < pts.length; k++) auc += (pts[k][0] - pts[k - 1][0]) * (pts[k][1] + pts[k - 1][1]) / 2;
+    return { pts, thr, auc };
+  }
+
+  return { mean, sdev, rmse, eigSym, HR, hrModel, hrData, hrFit, standardiser, ridge, kappa, gram, xty, EE2, ee2Data, EE12, ee12Data,
+    sgdData, shuffled, batches, sgdRun, freqProblem, sigmoid, logistic, confusion, roc };
+})();
+
+
+/* =====================================================================
+   Page "Optymalizacja w praktyce" (#praktyka, #praktyka-<part>): what comes after writing one's own optimisers.
+   Five parts, each with a story, an experiment and missions, and a closing set of questions:
+     1 niepewnosc     ready-made solvers and the uncertainty of fitted parameters
+     2 regularyzacja  ridge regression: collinear features, conditioning, the U-shaped validation error
+     3 porcje         mini-batch SGD by epochs: batch, epoch, shuffling            (practice2.js)
+     4 minima         local and global minima, multi-start, box bounds              (practice2.js)
+     5 klasyfikator   decision threshold, confusion matrix, ROC and AUC             (practice2.js)
+   This file also holds the glossary entries and the symbol tagging the page adds. Numerics: practice_math.js.
+   ===================================================================== */
+
+/* ---------- symbols of this page ---------- */
+G_ATOM.unshift([/\\sigma_\{(?:\\tau|y)\}/y, 'perr'], [/X\^\{\\top\}X/y, 'XtX'], [/\\mathbf\{w\}/y, 'wvec'], [/\\mathbf\{y\}/y, 'yvec'], [/p_\{\\text\{próg\}\}/y, 'thr']);
+Object.assign(G_CW, { '\\Sigma': 'pcov', '\\mu': 'eigval' });
+Object.assign(G_LET, { X: 'xmat', B: 'bsize' });
+['perr', 'XtX', 'thr'].forEach(k => G_OWN.add(k));
+Object.assign(GLOSS_CTX, {
+  'pr-fit': { time: 'tsec', ndim: 'nmeas', rho: 'corr' },
+  'pr-ridge': { lambda: 'ridgelam', ndim: 'nsamp', wgt: 'wcoef', bias: 'icept' },
+  'pr-sgd': { ndim: 'nsamp', wgt: 'wcoef', bias: 'icept' },
+  'pr-multi': { xscal: 'freqx', accel: 'amp', bias: 'amp', time: 'twin', mcurv: 'nstart', prob: 'phit', ndim: 'nmeas' },
+  'pr-clf': { sigma: 'sigmoid', zfeat: 'zlin', ymeas: 'ylabel', ndim: 'nsamp', lambda: 'ridgelam', wgt: 'wcoef', bias: 'icept' },
+  'pr-quiz': { lambda: 'ridgelam', mcurv: 'nstart', prob: 'phit', ndim: 'nsamp', zfeat: 'zlin' },
+});
+Object.assign(GLOSS, {
+  pcov: { s: R`\Sigma`, t: 'Macierz kowariancji parametrów (covariance matrix)',
+    what: R`Kwadratowa tablica liczb, która opisuje niepewność dopasowanych parametrów. Na przekątnej stoją wariancje, czyli kwadraty niepewności poszczególnych parametrów, a poza przekątną kowariancje: informacja o tym, czy błędy dwóch parametrów są ze sobą powiązane.`,
+    how: [R`Dopasuj model i oblicz jakobian reszt $J$ w punkcie rozwiązania.`, R`Oszacuj wariancję szumu: sumę kwadratów reszt podziel przez liczbę pomiarów pomniejszoną o liczbę parametrów.`, R`Pomnóż tę wariancję przez macierz odwrotną do $J^{\top}J$.`, R`W Pythonie macierz tę zwraca funkcja <code>curve_fit</code> jako drugi wynik (<code>pcov</code>).`],
+    why: R`Bez niej dopasowany parametr jest liczbą bez informacji o wiarygodności. Pierwiastki z przekątnej to niepewności, które podaje się w raporcie razem z wynikiem. Macierz jest wiarygodna tylko wtedy, gdy model jest poprawny, a błędy pomiarów są niezależne i mają jednakowy rozrzut.` },
+  perr: { s: R`\sigma_{\tau}`, t: 'Niepewność parametru, błąd standardowy (standard error)',
+    what: R`Typowa wielkość, o jaką oszacowany parametr różniłby się od wartości prawdziwej, gdyby pomiar powtarzać w tych samych warunkach. Indeks dolny wskazuje parametr, którego niepewność dotyczy.`,
+    how: [R`Weź odpowiedni element przekątnej macierzy kowariancji $\Sigma$.`, R`Wyciągnij z niego pierwiastek kwadratowy. W Pythonie: <code>np.sqrt(np.diag(pcov))</code>.`],
+    why: R`Pozwala ocenić, czy różnica między dwoma wynikami jest rzeczywista. Wynik zapisuje się jako wartość plus minus niepewność. W około dwóch trzecich powtórzeń taki przedział obejmuje wartość prawdziwą, a przedział dwukrotnie szerszy obejmuje ją w około $95\%$ powtórzeń.` },
+  corr: { s: R`\rho`, t: 'Współczynnik korelacji oszacowań',
+    what: R`Liczba od $-1$ do $1$, która mówi, czy błędy dwóch parametrów idą w parze. Wartość bliska $-1$ oznacza, że zawyżeniu jednego parametru towarzyszy zaniżenie drugiego.`,
+    how: [R`Weź element macierzy kowariancji leżący poza przekątną.`, R`Podziel go przez iloczyn niepewności obu parametrów.`],
+    why: R`Silna korelacja oznacza, że dane słabo rozróżniają wpływ obu parametrów: jeden może zastąpić drugi. Na mapie kosztu odpowiada jej wydłużona, ukośna dolina, a w układzie równań duży wskaźnik uwarunkowania.` },
+  xmat: { s: R`X`, t: 'Macierz cech',
+    what: R`Tablica danych wejściowych modelu: każdy wiersz to jedna próbka (jeden pomiar), a każda kolumna to jedna cecha. W algebrze liniowej tę samą macierz oznacza się często literą $A$.`,
+    how: [R`Ułóż wartości cech wszystkich próbek w wiersze.`, R`Każdą kolumnę standaryzuj: odejmij jej średnią i podziel przez odchylenie standardowe, obliczone na danych uczących.`],
+    why: R`Iloczyn $X\mathbf{w}$ daje przewidywania modelu liniowego dla wszystkich próbek naraz. Od tego, jak bardzo kolumny są do siebie podobne, zależy uwarunkowanie zadania.` },
+  XtX: { s: R`X^{\top}X`, t: 'Macierz układu równań normalnych',
+    what: R`Kwadratowa, symetryczna macierz o wymiarze równym liczbie cech. Dla cech po standaryzacji jej elementy to korelacje między cechami pomnożone przez liczbę próbek.`,
+    how: [R`Pomnóż transpozycję macierzy cech przez samą macierz cech.`, R`W regularyzacji grzbietowej do każdego elementu przekątnej dodaj $\lambda$.`],
+    why: R`Jej wartości własne to krzywizny funkcji kosztu w kolejnych kierunkach. Gdy dwie cechy są prawie jednakowe, jedna z wartości własnych jest bliska zeru: macierz jest źle uwarunkowana, a rozwiązanie niestabilne.` },
+  wvec: { s: R`\mathbf{w}`, t: 'Wektor wag modelu',
+    what: R`Wszystkie wagi modelu zebrane w jeden wektor: po jednej wadze dla każdej cechy.`,
+    how: [R`Wyznacza się go przez minimalizację funkcji kosztu: wprost z układu równań normalnych albo krok po kroku metodą spadku gradientu.`],
+    why: R`Jest tym, czego szukamy. Zastępuje punkt $\mathbf{x}$ z wcześniejszych tematów: jeden wektor wag to jeden punkt mapy kosztu, czyli jeden konkretny model.` },
+  yvec: { s: R`\mathbf{y}`, t: 'Wektor wartości zmierzonych',
+    what: R`Wartości, które model ma przewidywać, zebrane w jeden wektor: po jednej dla każdej próbki.`,
+    how: [R`Są to dane: wyniki pomiarów odniesienia.`],
+    why: R`Różnica $X\mathbf{w}-\mathbf{y}$ to wektor reszt. Jego norma mierzy błąd dopasowania.` },
+  wcoef: { s: R`w_j`, t: 'Waga cechy (współczynnik regresji)',
+    what: R`Liczba, przez którą model mnoży jedną cechę. Dla cech po standaryzacji mówi, o ile zmienia się przewidywanie, gdy cecha wzrośnie o jedno odchylenie standardowe.`,
+    how: [R`Jest wynikiem dopasowania, czyli minimalizacji funkcji kosztu.`, R`Regularyzacja zmniejsza wagi tym mocniej, im większy jest współczynnik $\lambda$.`],
+    why: R`Wagi pozwalają odczytać, które cechy model uznał za istotne. Gdy cechy są współliniowe, wagi stają się duże, mają przeciwne znaki i przestają cokolwiek znaczyć, choć przewidywania pozostają poprawne.` },
+  icept: { s: R`b`, t: 'Wyraz wolny (intercept)',
+    what: R`Stały składnik modelu: przewidywanie dla próbki, której wszystkie cechy po standaryzacji są równe zeru, czyli dla próbki przeciętnej.`,
+    how: [R`Gdy cechy są standaryzowane, wyraz wolny jest równy średniej wartości zmierzonej w danych uczących.`, R`W macierzy cech odpowiada mu kolumna jedynek.`],
+    why: R`Wyrazu wolnego nie obejmuje się karą regularyzacji. Kara ma zmniejszać wpływ cech, a nie przesuwać wszystkie przewidywania w stronę zera.` },
+  ridgelam: { s: R`\lambda`, t: 'Współczynnik regularyzacji',
+    what: R`Nieujemna liczba, która ustala siłę kary za duże wagi. Dla $\lambda=0$ kary nie ma i otrzymujemy zwykłą metodę najmniejszych kwadratów.`,
+    how: [R`Nie wynika z minimalizacji kosztu na danych uczących: jest hiperparametrem (hyperparameter), który wybiera się z zewnątrz.`, R`Dopasuj model dla kilkunastu wartości $\lambda$ rozłożonych równomiernie w skali logarytmicznej.`, R`Wybierz tę, dla której błąd na danych walidacyjnych jest najmniejszy.`],
+    why: R`Zbyt małe $\lambda$ pozwala modelowi dopasować się do szumu (nadmierne dopasowanie), a zbyt duże tłumi także prawdziwe zależności (niedopasowanie). W układzie równań $\lambda$ dodaje się do przekątnej macierzy, co zmniejsza jej wskaźnik uwarunkowania.` },
+  eigval: { s: R`\mu`, t: 'Wartość własna macierzy',
+    what: R`Dla symetrycznej macierzy $X^{\top}X$ wartości własne to krzywizny funkcji kosztu wzdłuż głównych osi doliny. Największą oznaczamy $\mu_{\max}$, a najmniejszą $\mu_{\min}$.`,
+    how: [R`W Pythonie: <code>np.linalg.eigvalsh</code>.`, R`Po dodaniu $\lambda$ do przekątnej każda wartość własna rośnie dokładnie o $\lambda$.`],
+    why: R`Iloraz największej i najmniejszej wartości własnej to wskaźnik uwarunkowania. Wartość własna bliska zeru oznacza kierunek, w którym koszt prawie się nie zmienia, więc dane nie wyznaczają w nim rozwiązania.` },
+  rmsev: { s: R`\text{RMSE}`, t: 'Błąd średniokwadratowy (root-mean-square error, RMSE)',
+    what: R`Typowa wielkość błędu przewidywania, w tych samych jednostkach co wielkość przewidywana.`,
+    how: [R`Dla każdej próbki oblicz różnicę między przewidywaniem a wartością zmierzoną.`, R`Różnice podnieś do kwadratu i oblicz ich średnią.`, R`Wyciągnij pierwiastek kwadratowy.`],
+    why: R`Obliczony na danych uczących mówi tylko, jak dobrze model odtwarza to, co już widział. O jakości modelu świadczy błąd na danych, których nie użyto do dopasowania: walidacyjnych i testowych.` },
+  bsize: { s: R`B`, t: 'Rozmiar porcji danych (batch size)',
+    what: R`Liczba próbek, z których obliczany jest gradient w jednym kroku. Dla $B=1$ każdy krok korzysta z jednej próbki, a dla $B=n$ ze wszystkich, jak w zwykłej metodzie spadku gradientu.`,
+    how: [R`Wybiera się go z góry, zwykle jako potęgę dwójki: 16, 32, 64.`, R`Jedna epoka składa się z $n/B$ kroków, zaokrąglonych w górę.`],
+    why: R`Mała porcja to tani, ale niedokładny gradient: wiele szybkich kroków i koszt, który na końcu „drga” wokół minimum. Duża porcja to dokładny gradient i gładki przebieg, ale mało kroków przy tej samej liczbie obliczeń.` },
+  epoch: { s: R`\text{epoka}`, t: 'Epoka (epoch)',
+    what: R`Jedno pełne przejście przez wszystkie dane uczące: każda próbka zostaje użyta dokładnie raz.`,
+    how: [R`Potasuj kolejność próbek.`, R`Podziel je na kolejne porcje po $B$ próbek.`, R`Dla każdej porcji wykonaj jeden krok spadku gradientu.`],
+    why: R`Jest naturalną jednostką nakładu obliczeń: jedna epoka kosztuje tyle samo niezależnie od rozmiaru porcji, bo zawsze przetwarza wszystkie próbki. Dlatego przebiegi uczenia porównuje się na wykresach kosztu w funkcji numeru epoki.` },
+  freqx: { s: R`x`, t: 'Częstotliwość dopasowywanej sinusoidy',
+    what: R`Niewiadoma zadania: liczba powtórzeń rytmu sygnału na sekundę, w hercach. Pomnożona przez $60$ daje liczbę powtórzeń na minutę; dla biegu jest to liczba kroków na minutę, czyli kadencja.`,
+    how: [R`Dla wybranej częstotliwości wyznacz najlepsze amplitudy i poziom sinusoidy.`, R`Oblicz koszt takiego dopasowania.`, R`Szukaj częstotliwości o najmniejszym koszcie.`],
+    why: R`Występuje wewnątrz funkcji cosinus i sinus, dlatego koszt jako funkcja częstotliwości ma wiele dolin. To typowy przykład zadania, w którym metoda lokalna nie wystarcza.` },
+  amp: { s: R`a,\ b,\ c`, t: 'Amplitudy i poziom sinusoidy',
+    what: R`Trzy pozostałe parametry modelu: $c$ to średni poziom sygnału, a $a$ i $b$ to amplitudy składowej cosinusowej i sinusowej. Razem ustalają wysokość i przesunięcie sinusoidy.`,
+    how: [R`Dla ustalonej częstotliwości model zależy od nich liniowo.`, R`Najlepsze wartości wynikają więc wprost z układu równań normalnych, bez iteracji.`],
+    why: R`Dzięki temu z czterech niewiadomych zostaje jedna i koszt można narysować jako zwykły wykres funkcji jednej zmiennej.` },
+  twin: { s: R`t`, t: 'Czas w oknie pomiarowym',
+    what: R`Czas liczony od początku analizowanego fragmentu sygnału, w sekundach.`,
+    how: [R`Czujnik zapisuje 20 próbek na sekundę, więc kolejne chwile różnią się o $0.05$ s.`],
+    why: R`Im dłuższe okno, tym dokładniej da się wyznaczyć częstotliwość, ale tym węższe stają się doliny funkcji kosztu.` },
+  nstart: { s: R`m`, t: 'Liczba startów',
+    what: R`Liczba losowych punktów początkowych, z których uruchamiany jest optymalizator lokalny.`,
+    how: [R`Wylosuj $m$ punktów równomiernie w dozwolonym przedziale.`, R`Z każdego uruchom optymalizację lokalną.`, R`Z otrzymanych wyników wybierz ten o najmniejszym koszcie.`],
+    why: R`Każdy dodatkowy start zwiększa szansę trafienia w dolinę z minimum globalnym, ale kosztuje jedną pełną optymalizację. Pewności, że znaleziono minimum globalne, nie daje żadna skończona liczba startów.` },
+  phit: { s: R`p`, t: 'Szansa trafienia jednym startem',
+    what: R`Prawdopodobieństwo, że losowo wybrany punkt startowy leży w dolinie, która prowadzi do minimum globalnego. Tę dolinę nazywa się basenem przyciągania (basin of attraction) minimum.`,
+    how: [R`Dla funkcji jednej zmiennej: podziel szerokość doliny minimum globalnego przez szerokość całego przedziału poszukiwań.`, R`Szansa, że trafi choć jeden z $m$ niezależnych startów, wynosi $1-(1-p)^m$.`],
+    why: R`W prawdziwym zadaniu tej wartości nie znamy, bo nie wiemy, gdzie leży minimum globalne. Tutaj funkcję da się narysować, więc można sprawdzić, ile startów daje rozsądną pewność.` },
+  zlin: { s: R`z`, t: 'Wynik liniowy modelu',
+    what: R`Liczba obliczona z cech przed zastosowaniem funkcji logistycznej: wyraz wolny plus suma cech pomnożonych przez wagi. Może przyjąć dowolną wartość rzeczywistą.`,
+    how: [R`Każdą cechę po standaryzacji pomnóż przez jej wagę.`, R`Zsumuj iloczyny i dodaj wyraz wolny.`],
+    why: R`Znak wyniku liniowego rozstrzyga o klasie przy progu $0.5$, a jego wielkość o pewności modelu. Dla dużych wartości bezwzględnych naiwny wzór na funkcję logistyczną zawodzi numerycznie.` },
+  thr: { s: R`p_{\text{próg}}`, t: 'Próg decyzji (decision threshold)',
+    what: R`Wartość prawdopodobieństwa, od której model zgłasza klasę dodatnią, tutaj bieg.`,
+    how: [R`Wybiera się go po zakończeniu uczenia: nie zmienia modelu, tylko sposób korzystania z jego wyników.`, R`Obniżenie progu zwiększa czułość i liczbę fałszywych alarmów, a podwyższenie zmniejsza jedno i drugie.`],
+    why: R`Właściwa wartość zależy od tego, który błąd jest w danym zastosowaniu kosztowniejszy. Wartość $0.5$ jest tylko punktem wyjścia.` },
+  confm: { s: R`\text{TP},\ \text{FP},\ \text{FN},\ \text{TN}`, t: 'Macierz pomyłek (confusion matrix)',
+    what: R`Cztery liczby, które rozdzielają wszystkie próbki według tego, jaka była prawda i co zgłosił model: trafienia (true positives, TP), fałszywe alarmy (false positives, FP), przeoczenia (false negatives, FN) i poprawne odrzucenia (true negatives, TN).`,
+    how: [R`Dla każdej próbki porównaj prawdopodobieństwo z progiem decyzji.`, R`Policz próbki w każdej z czterech kombinacji prawdy i decyzji.`],
+    why: R`Pokazuje, jakie błędy popełnia model, a nie tylko ile. Z tych czterech liczb oblicza się wszystkie pozostałe miary: trafność, czułość, swoistość i precyzję.` },
+  tpr: { s: R`\text{TPR}`, t: 'Czułość (sensitivity, true positive rate)',
+    what: R`Odsetek próbek klasy dodatniej, które model poprawnie wykrył. Tutaj: jaka część okien biegu została rozpoznana jako bieg.`,
+    how: [R`Podziel liczbę trafień przez liczbę wszystkich próbek klasy dodatniej: $\text{TP}/(\text{TP}+\text{FN})$.`],
+    why: R`W badaniach przesiewowych to najważniejsza miara: niska czułość oznacza przeoczone przypadki choroby. Czułość równą $1$ łatwo uzyskać, zgłaszając zawsze klasę dodatnią, dlatego ocenia się ją razem z odsetkiem fałszywych alarmów.` },
+  fpr: { s: R`\text{FPR}`, t: 'Odsetek fałszywych alarmów (false positive rate)',
+    what: R`Odsetek próbek klasy ujemnej, które model błędnie zgłosił jako dodatnie. Tutaj: jaka część okien marszu została uznana za bieg. Dopełnienie do jedności nazywa się swoistością (specificity).`,
+    how: [R`Podziel liczbę fałszywych alarmów przez liczbę wszystkich próbek klasy ujemnej: $\text{FP}/(\text{FP}+\text{TN})$.`],
+    why: R`Jest osią poziomą krzywej ROC. Każdy fałszywy alarm ma swój koszt: niepotrzebne badanie, niepokój pacjenta albo zapis treningu, którego nie było.` },
+  auc: { s: R`\text{AUC}`, t: 'Pole pod krzywą ROC (area under the curve)',
+    what: R`Jedna liczba, która podsumowuje jakość klasyfikatora dla wszystkich progów decyzji naraz. Jest równa prawdopodobieństwu, że losowo wybrana próbka klasy dodatniej dostanie od modelu wyższy wynik niż losowo wybrana próbka klasy ujemnej.`,
+    how: [R`Przesuwaj próg od $1$ do $0$ i dla każdej wartości zaznacz punkt o współrzędnych: odsetek fałszywych alarmów, czułość.`, R`Połącz punkty: to krzywa ROC (receiver operating characteristic).`, R`Oblicz pole pod nią. W Pythonie: <code>sklearn.metrics.roc_auc_score</code>.`],
+    why: R`Wartość $1$ oznacza idealne rozdzielenie klas, a $0.5$ model nie lepszy od rzutu monetą. Nie zależy od wybranego progu ani od proporcji klas, dlatego służy do porównywania modeli i do wyboru hiperparametrów.` },
+});
+
+/* ---------- parts of the page (main.js builds the menu, the tabs and the routes from this list) ---------- */
+const PRACTICE = { id: 'praktyka', title: 'Optymalizacja w praktyce', tag: 'Kolejny krok',
+  lead: 'Własny optymalizator to dopiero początek. Pięć zagadnień, które decydują o tym, czy dopasowany model nadaje się do użytku.',
+  parts: [
+    { id: 'niepewnosc', tab: 'Niepewność', title: 'Na ile można ufać dopasowanym parametrom?', make: () => PrFit(),
+      menu: 'Gotowe funkcje dopasowujące i to, czego własny optymalizator nie podaje: niepewność każdego parametru odczytana z macierzy kowariancji.' },
+    { id: 'regularyzacja', tab: 'Regularyzacja', title: 'Co zrobić, gdy cechy mierzą prawie to samo?', make: () => PrRidge(),
+      menu: 'Współliniowe cechy, długa dolina kosztu i wagi bez znaczenia. Kara za duże wagi poprawia uwarunkowanie, a jej siłę wybiera się na danych walidacyjnych.' },
+    { id: 'porcje', tab: 'Porcje danych', title: 'Jak uczyć model, gdy danych jest dużo?', make: () => PrSgd(),
+      menu: 'Stochastyczny spadek gradientu od środka: porcja, epoka i tasowanie. Dlaczego koszt „drga” i co się dzieje, gdy danych się nie potasuje.' },
+    { id: 'minima', tab: 'Wiele minimów', title: 'Skąd wiadomo, że to najgłębsza dolina?', make: () => PrMulti(),
+      menu: 'Kadencja biegu wyznaczana z prawdziwego sygnału zegarka: funkcja kosztu z kilkunastoma dolinami, optymalizator lokalny i strategia wielu startów.' },
+    { id: 'klasyfikator', tab: 'Klasyfikator', title: 'Jak ocenić klasyfikator?', make: () => PrClf(),
+      menu: 'Próg decyzji, fałszywe alarmy i przeoczenia, macierz pomyłek, krzywa ROC i pole AUC. Do tego funkcja logistyczna odporna na przepełnienie.' },
+    { id: 'pytania', tab: 'Sprawdź się', title: 'Sprawdź się', make: () => { const q = QuizPage('praktyka'); q.el.dataset.ctx = 'pr-quiz'; return q; },
+      menu: 'Jedenaście pytań z natychmiastową odpowiedzią, obejmujących wszystkie pięć części.' },
+  ] };
+
+QUIZ.praktyka = [
+  { q: R`Funkcja dopasowująca zwróciła macierz kowariancji $\Sigma=\begin{bmatrix}4&-1\\-1&0.25\end{bmatrix}$. Oblicz niepewność (błąd standardowy) pierwszego parametru.`, num: 2, tol: 1e-3,
+    why: R`Niepewność to pierwiastek z elementu przekątnej: $\sqrt{4}=2$. Niepewność drugiego parametru wynosi $\sqrt{0.25}=0.5$, a element poza przekątną mówi, że błędy obu parametrów są ujemnie skorelowane.` },
+  { q: R`Stałą czasową wyznaczono dwukrotnie: $70\pm 18$ s przed cyklem treningów i $64\pm 18$ s po nim. Jaki wniosek jest uzasadniony?`, opts: ['Stała czasowa zmalała o 6 s, więc wydolność się poprawiła.', 'Różnica jest znacznie mniejsza od niepewności, więc z tych pomiarów nie wynika żadna zmiana.', 'Pomiary są błędne, bo niepewność jest taka sama.', 'Stała czasowa wzrosła.'], ok: 1,
+    why: R`Różnica wynosi $6$ s, a niepewność różnicy około $\sqrt{18^2+18^2}\approx 25$ s. Taki wynik równie dobrze mógł powstać przypadkiem. Potrzebny jest dłuższy zapis albo więcej powtórzeń.` },
+  { q: R`Największa wartość własna macierzy $X^{\top}X$ wynosi $\mu_{\max}=100$, a najmniejsza $\mu_{\min}=0.01$. Oblicz wskaźnik uwarunkowania macierzy $X^{\top}X+\lambda I$ dla $\lambda=1$.`, num: 100, tol: 1e-3,
+    why: R`Każda wartość własna rośnie o $\lambda$: $\kappa=\dfrac{100+1}{0.01+1}=\dfrac{101}{1.01}=100$. Bez regularyzacji było $100/0.01=10\,000$, czyli sto razy więcej.` },
+  { q: R`Co dzieje się z wagami regresji grzbietowej, gdy współczynnik $\lambda$ rośnie bez ograniczeń?`, opts: ['Dążą do zera i model przewiduje dla każdej próbki tę samą wartość średnią.', 'Dążą do rozwiązania metody najmniejszych kwadratów.', 'Rosną bez ograniczeń.', 'Nie zmieniają się, zmienia się tylko wyraz wolny.'], ok: 0,
+    why: R`Kara dominuje nad błędem dopasowania, więc najtaniej jest wyzerować wagi. Zostaje sam wyraz wolny, którego kara nie obejmuje. To niedopasowanie (underfitting): model jest zbyt prosty.` },
+  { q: R`Dla bardzo małego $\lambda$ błąd na danych uczących jest mały, a na walidacyjnych duży. Jak nazywa się ta sytuacja i co należy zrobić?`, opts: ['Niedopasowanie: zmniejszyć $\\lambda$.', 'Nadmierne dopasowanie: zwiększyć $\\lambda$.', 'Złe uwarunkowanie: zwiększyć współczynnik uczenia.', 'Prawidłowe dopasowanie: nic nie zmieniać.'], ok: 1,
+    why: R`Model dopasował się do szumu danych uczących, więc na nowych danych zawodzi. To nadmierne dopasowanie (overfitting). Większa kara zmniejsza wagi i zwykle obniża błąd walidacyjny, aż do pewnej wartości $\lambda$, po której zaczyna on znowu rosnąć.` },
+  { q: R`Zbiór uczący ma $n=1000$ próbek, a porcja $B=50$. Ile kroków spadku gradientu zostanie wykonanych w trzech epokach?`, num: 60, tol: 1e-3,
+    why: R`Jedna epoka to $1000/50=20$ kroków, więc trzy epoki to $60$ kroków. Dla porcji obejmującej cały zbiór byłyby to tylko $3$ kroki.` },
+  { q: R`Dlaczego koszt uczenia z porcjami po jednej próbce „drga”, zamiast gładko maleć?`, opts: ['Bo współczynnik uczenia zmienia się losowo.', 'Bo gradient z jednej próbki jest tylko przybliżeniem gradientu z całego zbioru i w minimum nie jest równy zeru.', 'Bo funkcja kosztu przestaje być wypukła.', 'Bo błędy zaokrągleń są większe dla małych porcji.'], ok: 1,
+    why: R`Gradient z porcji wskazuje przeciętnie we właściwą stronę, ale w każdym kroku nieco inną. Nawet w minimum kosztu całego zbioru pojedyncza próbka „ciągnie” wagi w swoją stronę, więc punkt krąży wokół minimum. Rozrzut maleje, gdy rośnie porcja albo maleje współczynnik uczenia.` },
+  { q: R`Jeden losowy start trafia do doliny minimum globalnego z prawdopodobieństwem $p=0.2$. Oblicz prawdopodobieństwo, że uda się to przynajmniej jednemu z $m=10$ niezależnych startów.`, num: 1 - 0.8 ** 10, tol: 0.01,
+    why: R`Wszystkie starty zawodzą z prawdopodobieństwem $(1-p)^m=0.8^{10}\approx 0.107$, więc przynajmniej jeden trafia z prawdopodobieństwem $1-0.107\approx 0.893$.` },
+  { q: R`Optymalizator lokalny zakończył pracę w punkcie, w którym gradient jest równy zeru. Co z tego wynika?`, opts: ['Znaleziono minimum globalne.', 'Znaleziono punkt stacjonarny: może to być minimum lokalne, a o tym, czy jest najlepsze, gradient nic nie mówi.', 'Funkcja kosztu jest wypukła.', 'Punkt startowy był dobrze wybrany.'], ok: 1,
+    why: R`Zerowy gradient mają wszystkie dna dolin, niezależnie od ich głębokości. Aby porównać doliny, trzeba porównać wartości funkcji kosztu w ich minimach, a do tego potrzeba kilku startów.` },
+  { q: R`Klasyfikator wykrył $40$ z $50$ rzeczywistych przypadków choroby. Oblicz jego czułość.`, num: 0.8, tol: 1e-3,
+    why: R`Czułość to $\text{TP}/(\text{TP}+\text{FN})=40/(40+10)=0.8$. Dziesięć przeoczonych przypadków to wyniki fałszywie ujemne.` },
+  { q: R`Co oznacza pole pod krzywą ROC równe $0.5$?`, opts: ['Model myli się w połowie przypadków klasy dodatniej.', 'Model nie rozróżnia klas lepiej niż losowe zgadywanie.', 'Próg decyzji ustawiono na $0.5$.', 'Model jest idealny dla połowy progów.'], ok: 1,
+    why: R`Pole $0.5$ odpowiada przekątnej wykresu: wynik modelu nie niesie informacji o klasie. Pole $1$ oznacza, że istnieje próg bezbłędnie rozdzielający klasy.` },
+];
+
+function PracticePage(part) { const p = PRACTICE.parts.find(x => x.id === part) || PRACTICE.parts[0]; return p.make(); }
+const prHead = (root, n, title) => root.append(el('h2', 'pr-h', `<i>Część ${n}</i>${title}`));
+/* a goal checked live against the state of the experiment; reaching it once is remembered */
+function Challenge(id, text) {
+  const c = el('section', 'card chal'); c.innerHTML = `<h3 class="card-h">Wyzwanie</h3><div class="chal-in"><div class="chal-q">${md(text)}</div><p class="chal-s" role="status"></p></div>`;
+  const s = c.querySelector('.chal-s'); let was = Store.get('ch:' + id, false);
+  return { el: c, set(ok, msg) { if (ok && !was) { was = true; Store.set('ch:' + id, true); } s.className = 'chal-s' + (ok ? ' ok' : ''); s.innerHTML = (ok ? '<b>✓ Cel osiągnięty.</b> ' : was ? '<b>Cel był już raz osiągnięty.</b> Teraz: ' : '<b>Jeszcze nie.</b> ') + msg; } };
+}
+/* Polish plural: 1 start, 2 starty, 5 startów */
+const plN = (n, one, few, many) => `${n} ${n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14)) ? few : many}`;
+const pct = v => (100 * v).toFixed(1).replace(/\.0$/, '') + '%';
+
+/* =====================================================================
+   Part 1: ready-made solvers and the uncertainty of fitted parameters
+   ===================================================================== */
+function PrFit() {
+  const VIEW = { 300: [62, 78, 101.5, 106.5], 120: [40, 110, 84, 116], 60: [10, 170, 40, 140] }, NREP = 200, TRUE = [PM.HR.tau, PM.HR.yinf];
+  const S = { T: 300, sigma: 3, seed: 1, d: null, F: null, reps: null, cov: null, probe: null };
+  const root = el('div', 'intro'); root.dataset.ctx = 'pr-fit';
+  prHead(root, 1, PRACTICE.parts[0].title);
+  const story = el('div', 'intro-top');
+  story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** We wstępie do pomiarów tętna po biegu dopasowaliśmy krzywą $\hat{y}(t)=y_{\infty}+(y_0-y_{\infty})\,e^{-t/\tau}$ i odczytaliśmy stałą czasową $\tau$. Biegaczka powtarza pomiar po sześciu tygodniach treningu i dostaje nieco mniejszą wartość.
+
+**Pytanie.** Czy to poprawa, czy przypadek? Każdy pomiar zawiera szum, więc powtórzony w tych samych warunkach dałby trochę inny wynik. Trzeba wiedzieć, o ile inny: to jest niepewność oszacowania.
+
+**Narzędzie.** W codziennej pracy nie pisze się własnego optymalizatora: używa się sprawdzonych funkcji bibliotecznych. Funkcja dopasowująca krzywą zwraca dwa wyniki. Pierwszy to parametry. Drugi to macierz kowariancji parametrów (covariance matrix):
+
+$$\Sigma=\hat\sigma^2\,(J^{\top}J)^{-1},\qquad \hat\sigma^2=\frac{1}{n-2}\sum_i r_i^2$$
+
+Tutaj $J$ to jakobian reszt w punkcie rozwiązania, ten sam, z którego korzysta metoda Gaussa–Newtona, a $\hat\sigma$ to rozrzut reszt. Liczba $2$ w mianowniku to liczba dopasowanych parametrów.
+
+**Niepewność.** Pierwiastek z elementu przekątnej to niepewność parametru, nazywana błędem standardowym (standard error): $\sigma_{\tau}=\sqrt{\Sigma_{00}}$ oraz $\sigma_{y}=\sqrt{\Sigma_{11}}$. Wynik zapisuje się jako $\tau\pm\sigma_{\tau}$.`)}</div>
+    <div class="card intro-data"><h3 class="card-h">Trzy gotowe narzędzia z modułu <code>scipy.optimize</code></h3>
+      <div class="tblw"><table class="tbl pr-tools"><thead><tr><th>Funkcja</th><th>Co podajesz</th><th>Co dostajesz</th></tr></thead><tbody>
+        <tr><td><code>minimize</code></td><td>dowolną funkcję kosztu, która zwraca jedną liczbę, oraz punkt startowy</td><td>punkt minimum i wartość kosztu</td></tr>
+        <tr><td><code>least_squares</code></td><td>funkcję, która zwraca wektor reszt, oraz punkt startowy</td><td>parametry, reszty i jakobian</td></tr>
+        <tr><td><code>curve_fit</code></td><td>wzór modelu, dane pomiarowe i punkt startowy</td><td>parametry i ich macierz kowariancji</td></tr></tbody></table></div>
+      <p class="note">W środku działają metody z poprzednich tematów w dopracowanej postaci. <code>minimize</code> używa domyślnie metody quasi-newtonowskiej (BFGS, a przy ograniczeniach na parametry L-BFGS-B): zamiast obliczać hesjan, buduje jego przybliżenie z kolejnych gradientów. Dwie pozostałe funkcje rozwiązują zadanie najmniejszych kwadratów odmianami metody Gaussa–Newtona z tłumieniem (temat 6): metodą Levenberga–Marquardta albo metodą obszaru zaufania (trust region).</p></div>`;
+
+  // ---------- the experiment
+  const lab = el('div', 'lab'), side = el('aside', 'lab-side'), main = el('div', 'lab-main');
+  const dur = Chips({ label: 'Długość zapisu', aria: 'długość zapisu', value: 300, options: [{ v: 300, label: '5 minut' }, { v: 120, label: '2 minuty' }, { v: 60, label: '1 minuta' }] });
+  const sS = Slider({ label: R`Szum pomiaru $\sigma$ [ud./min]`, aria: 'odchylenie standardowe szumu', min: 1, max: 6, step: 0.5, value: 3 });
+  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Pomiar</h3>'; c1.append(dur.el, sS.el);
+  c1.append(el('small', 'fix3', 'Jeden pomiar na sekundę. Dane są symulowane: prawdziwe wartości parametrów wynoszą 70 s i 104 ud./min, dzięki czemu można sprawdzić, jak często dopasowanie trafia.'));
+  const bNew = Btn('Nowy pomiar', 'pri', () => { S.seed++; measure(); }), bRep = Btn(`Powtórz ${NREP} razy`, '', () => repeat()), bClr = Btn('Usuń powtórzenia', 'link', () => { S.reps = null; S.cov = null; draw(); });
+  const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Powtarzanie pomiaru</h3>'; const row = el('div', 'btns'); row.append(bNew, bRep, bClr); c2.append(row);
+  c2.append(el('small', 'fix3', 'W rzeczywistości pomiar wykonuje się raz. Symulacja pozwala powtórzyć go wiele razy i zobaczyć rozrzut wyników, który niepewność ma przewidywać.'));
+  side.append(c1, c2);
+  const status = el('p', 'status'); status.setAttribute('role', 'status');
+  const pD = new Plot({ xlabel: R`t\ [\text{s}]`, ylabel: R`y\ [\text{ud./min}]`, aria: 'Pomiary tętna po biegu i dopasowana krzywa' });
+  const pP = new Plot({ xlabel: R`\tau\ [\text{s}]`, ylabel: R`y_{\infty}`, aria: 'Oszacowania parametrów na płaszczyźnie: stała czasowa i poziom końcowy' });
+  const dCard = plotCard('Dane i dopasowana krzywa', pD, legend([['dot', C.black, 'pomiary'], ['line', C.green, R`dopasowany model $\hat{y}(t)$`], ['dash', C.red, 'krzywa dla wskazanych parametrów'], ['line', C.ghost, 'krzywe z powtórzonych pomiarów'], ['dash', C.ink3, 'koniec zapisu']]));
+  dCard.append(el('p', 'note', 'Gdy zapis jest krótszy niż 5 minut, krzywe narysowano także poza nim: widać, jak pewne jest przewidywanie dalszego przebiegu.'));
+  const pCard = plotCard('Oszacowania parametrów <small>kliknij, aby zobaczyć krzywą dla wskazanej pary</small>', pP,
+    legend([['dot', C.green, 'wynik bieżącego pomiaru'], ['line', C.green, R`obszar niepewności $1\sigma$`], ['dash', C.green, R`obszar $2\sigma$`], ['dot', C.ink3, 'wyniki powtórzeń'], ['star', C.black, 'wartości prawdziwe'], ['ring', C.red, 'wskazane parametry']]));
+  pCard.append(el('p', 'note', 'Elipsy obliczono z macierzy kowariancji jednego, bieżącego pomiaru. Krzyż pokazuje przedziały: stała czasowa plus minus jej niepewność i poziom końcowy plus minus jego niepewność. Zakres osi zależy od długości zapisu.'));
+  const plots = el('div', 'plots'); plots.append(dCard, pCard);
+  const stats = Stats([['tau', R`Stała czasowa $\tau\pm\sigma_{\tau}$`, 'perr'], ['yinf', R`Poziom końcowy $y_{\infty}\pm\sigma_{y}$`, 'perr'], ['rho', R`Korelacja oszacowań $\rho$`, 'corr'], ['s', R`Rozrzut reszt $\hat\sigma$`, 'sigma'], ['c1', 'Trafienia przedziału ±1σ w powtórzeniach', null], ['c2', 'Trafienia przedziału ±2σ w powtórzeniach', null]]);
+  const chal = Challenge('praktyka-niepewnosc', R`Biegaczka chce skrócić pomiar do najwyżej 2 minut, a mimo to znać stałą czasową z niepewnością nie większą niż $2$ s. Dobierz długość zapisu i szum czujnika, przy których to się udaje.`);
+  const res = el('section', 'card pr-res');
+  main.append(status, plots, stats.el, chal.el, res);
+  lab.append(side, main);
+
+  const fit = (seed, T, sigma) => { const d = PM.hrData(M.rng(seed), T, sigma); return { d, F: PM.hrFit(d.t, d.y) }; };
+  function measure() { const r = fit(1000 + S.seed, S.T, S.sigma); S.d = r.d; S.F = r.F; S.probe = null; status.textContent = 'Wykonano jeden pomiar i dopasowano model. Niepewności obliczono z macierzy kowariancji tego jednego dopasowania.'; draw(); }
+  function repeat() {
+    const g = M.rng(7000 + S.seed); S.reps = [];
+    for (let k = 0; k < NREP; k++) { const d = PM.hrData(g, S.T, S.sigma), F = PM.hrFit(d.t, d.y); S.reps.push(F); }
+    const hit = k => S.reps.filter(F => Math.abs(F.p[0] - TRUE[0]) <= k * F.se[0]).length / NREP;
+    S.cov = [hit(1), hit(2)];
+    status.textContent = `Pomiar powtórzono ${NREP} razy, za każdym razem z nowym szumem. Rozrzut stałej czasowej w powtórzeniach: ${num(PM.sdev(S.reps.map(F => F.p[0])), 3)} s; niepewność obliczona z jednego pomiaru: ${num(S.F.se[0], 3)} s.`;
+    draw();
+  }
+  const ellipse = (F, k) => { const l11 = Math.sqrt(F.cov[0][0]), l21 = F.cov[0][1] / l11, l22 = Math.sqrt(Math.max(0, F.cov[1][1] - l21 * l21)); return Array.from({ length: 73 }, (_, i) => { const a = i * Math.PI / 36; return [F.p[0] + k * l11 * Math.cos(a), F.p[1] + k * (l21 * Math.cos(a) + l22 * Math.sin(a))]; }); };
+  function draw() {
+    const F = S.F, pts = S.d.t.map((t, i) => [t, S.d.y[i]]);
+    pD.setView(0, 300, 85, 185);
+    pD.draw = q => {
+      if (S.reps) S.reps.slice(0, 40).forEach(r => q.fn(t => PM.hrModel(r.p, t), { color: C.ghost, width: 1, alpha: 0.55, n: 60 }));
+      q.dots(pts, { color: C.black, r: 2, alpha: 0.6 });
+      if (S.T < 300) q.vline(S.T, { dash: [5, 4], color: C.ink3 });
+      if (S.probe) q.fn(t => PM.hrModel(S.probe, t), { color: C.red, width: 2, dash: [6, 4], n: 200 });
+      q.fn(t => PM.hrModel(F.p, t), { color: C.green, width: 2.8, n: 200 });
+    };
+    pD.render();
+    pP.setView(...VIEW[S.T]);
+    pP.draw = q => {
+      if (S.reps) q.dots(S.reps.map(r => r.p), { color: C.ink3, r: 2.2, alpha: 0.5 });
+      q.path(ellipse(F, 2), { color: C.green, width: 1.6, dash: [6, 4] }); q.path(ellipse(F, 1), { color: C.green, width: 2.4 });
+      q.seg(F.p[0] - F.se[0], F.p[1], F.p[0] + F.se[0], F.p[1], { color: C.green, width: 1.4 }); q.seg(F.p[0], F.p[1] - F.se[1], F.p[0], F.p[1] + F.se[1], { color: C.green, width: 1.4 });
+      q.star(TRUE[0], TRUE[1]); q.dots([F.p], { color: C.green, r: 5.5, stroke: '#fff', lw: 1.5 });
+      if (S.probe) q.dots([S.probe], { fill: null, stroke: C.red, color: C.red, r: 6, lw: 2.2 });
+    };
+    pP.render();
+    stats.set({ tau: `${num(F.p[0], 4)} ± ${num(F.se[0], 2)} s`, yinf: `${num(F.p[1], 4)} ± ${num(F.se[1], 2)}`, rho: num(F.rho, 3), s: num(F.s, 3) + ' ud./min',
+      c1: S.cov ? pct(S.cov[0]) : '—', c2: S.cov ? pct(S.cov[1]) : '—' });
+    res.innerHTML = `<h3 class="card-h">To samo w Pythonie</h3><div class="pr-res-in"><div>${pyBlock(['import numpy as np', 'from scipy.optimize import curve_fit', '', 'def model(t, tau, y_inf):', '    return y_inf + (172 - y_inf) * np.exp(-t / tau)', '', 'popt, pcov = curve_fit(model, t, y, p0=[50, 110])', 'perr = np.sqrt(np.diag(pcov))'], { label: 'Dopasowanie krzywej funkcją curve_fit' })}</div>
+      <div><div class="dm">${K(R`\Sigma=` + tm(F.cov, 3), true)}</div><div class="dm">${K(al(R`\sigma_{\tau}`, R`\sqrt{${tn(F.cov[0][0], 3)}}`, tn(F.se[0], 3)), true)}</div>
+      <p class="note">Macierz kowariancji i niepewność dla danych z wykresu, obliczone na tej stronie tym samym wzorem, którego używa <code>curve_fit</code>. Punkt startowy <code>p0</code> jest potrzebny, bo zadanie jest nieliniowe: zły start może zaprowadzić metodę do innego rozwiązania albo ją zatrzymać.</p></div></div>`;
+    bClr.disabled = !S.reps;
+    chal.set(S.T <= 120 && F.se[0] <= 2, `zapis ${{ 60: '1 minuta', 120: '2 minuty', 300: '5 minut (za długi)' }[S.T]}, szum ${num(S.sigma, 2)} ud./min, niepewność stałej czasowej ${num(F.se[0], 3)} s.`);
+  }
+  const rmsOf = p => Math.sqrt(S.d.t.reduce((s, t, i) => s + (PM.hrModel(p, t) - S.d.y[i]) ** 2, 0) / S.d.t.length);
+  pP.pickable((x, y) => { S.probe = [Math.max(3, x), y]; draw(); status.textContent = `Wskazano parametry ${num(S.probe[0], 3)} s i ${num(S.probe[1], 4)} ud./min: typowa reszta tej krzywej to ${num(rmsOf(S.probe), 3)} ud./min, a krzywej najlepiej dopasowanej ${num(rmsOf(S.F.p), 3)} ud./min.`; });
+  dur.onchange = v => { S.T = v; S.reps = null; S.cov = null; measure(); };
+  sS.oninput = v => { S.sigma = v; S.reps = null; S.cov = null; measure(); };
+  root._live = () => { const F = S.F; return { tau: `$\\tau=${tn(F.p[0], 4)}$ s`, yinf: `$y_{\\infty}=${tn(F.p[1], 4)}$ ud./min`, y0: `$y_0=${PM.HR.y0}$ ud./min`, nmeas: `$n=${F.n}$`,
+    perr: `$\\sigma_{\\tau}=${tn(F.se[0], 3)}$ s, $\\sigma_{y}=${tn(F.se[1], 3)}$ ud./min`, corr: `$\\rho=${tn(F.rho, 3)}$`, sigma: `szum dodany do danych: $${tn(S.sigma, 2)}$ ud./min; rozrzut reszt po dopasowaniu: $${tn(F.s, 3)}$ ud./min`, pcov: `$\\Sigma=${tm(F.cov, 3)}$` }; };
+
+  const set = (T, s) => { dur.set(T, false); sS.set(s, false); S.T = T; S.sigma = s; S.reps = null; S.cov = null; measure(); };
+  const A = fit(1001, 300, 3).F, B1 = fit(1001, 60, 3).F, C6 = fit(1001, 300, 6).F, dse = Math.hypot(A.se[0], A.se[0]);
+  const missions = Missions('praktyka-niepewnosc', [
+    { t: 'Co znaczy „plus minus”', q: R`Ustaw zapis 5-minutowy i szum $3$ ud./min, a potem powtórz pomiar ${NREP} razy. **Zastanów się:** w jakiej części powtórzeń przedział $\tau\pm\sigma_{\tau}$ obejmie prawdziwą wartość $70$ s? A przedział dwa razy szerszy?`,
+      acts: [[`5 minut, szum 3, ${NREP} powtórzeń`, () => { set(300, 3); repeat(); }]],
+      a: R`W około dwóch trzecich powtórzeń (dokładnie w $68\%$ dla błędów o rozkładzie normalnym), a dla przedziału $\pm 2\sigma_{\tau}$ w około $95\%$. Niepewność obliczona z jednego pomiaru przewiduje więc rozrzut wielu pomiarów: chmura punktów ma ten sam kształt i rozmiar co elipsy. Elipsy są przesunięte względem gwiazdki, bo bieżący pomiar sam jest jednym z losowych wyników. Zapis „$\tau=${tn(A.p[0], 3)}\pm${tn(A.se[0], 2)}$ s” nie znaczy, że prawdziwa wartość na pewno leży w tym przedziale.` },
+    { t: 'Skąd bierze się niepewność', q: R`Zmieniaj szum pomiaru przy tej samej długości zapisu. **Zastanów się:** jak zmienia się niepewność stałej czasowej, gdy szum rośnie dwukrotnie? Czy zmienia się kształt elipsy?`,
+      acts: [['Szum 3', () => set(300, 3)], ['Szum 6', () => set(300, 6)]],
+      a: R`Niepewność jest proporcjonalna do szumu: dla szumu $3$ ud./min wynosi około $${tn(A.se[0], 2)}$ s, a dla $6$ ud./min około $${tn(C6.se[0], 2)}$ s. Wynika to ze wzoru $\Sigma=\hat\sigma^2\,(J^{\top}J)^{-1}$: rozrzut reszt skaluje całą macierz. Kształt i nachylenie elipsy pozostają takie same, bo zależą od jakobianu, czyli od modelu i od chwil pomiaru, a nie od szumu.` },
+    { t: 'Które krzywe są prawie równie dobre', q: R`Klikaj na wykresie oszacowań: najpierw wewnątrz elipsy, wzdłuż jej dłuższej osi, a potem tuż obok niej, w poprzek. Czerwona krzywa na wykresie danych odpowiada wskazanej parze parametrów. **Zastanów się:** dlaczego elipsa jest wydłużona właśnie w tym kierunku?`,
+      acts: [['5 minut, szum 3', () => set(300, 3)]],
+      a: R`Punkty wzdłuż dłuższej osi elipsy dają krzywe, które prawie pokrywają się z najlepszą: typowa reszta rośnie najwyżej o setne części uderzenia na minutę. Dłuższą stałą czasową kompensuje tam niższy poziom końcowy. Podobne przesunięcie na wykresie w poprzek elipsy wyraźnie odsuwa krzywą od pomiarów. Elipsa niepewności to zbiór par parametrów, których dane nie potrafią odróżnić od najlepszej, czyli przekrój doliny kosztu tuż nad jej dnem.` },
+    { t: 'Krótszy zapis', q: R`Skróć zapis do 1 minuty i powtórz pomiar ${NREP} razy. Liczba pomiarów maleje pięciokrotnie. **Zastanów się:** czy niepewność też rośnie kilkukrotnie? Co dzieje się z krzywymi po zakończeniu zapisu?`,
+      acts: [[`1 minuta, ${NREP} powtórzeń`, () => { set(60, 3); repeat(); }], [`2 minuty, ${NREP} powtórzeń`, () => { set(120, 3); repeat(); }]],
+      a: R`Rośnie kilkunastokrotnie: z około $${tn(A.se[0], 2)}$ s do około $${tn(B1.se[0], 2)}$ s. W pierwszej minucie tętno jeszcze nie zbliża się do poziomu końcowego, więc dane nie mówią, gdzie ten poziom leży. Krzywa o dłuższej stałej czasowej i niższym poziomie końcowym pasuje do nich prawie tak samo dobrze jak krzywa o krótszej stałej i wyższym poziomie. Widać to na trzy sposoby: korelacja jest bliska $-1$ (tutaj $${tn(B1.rho, 3)}$), elipsa jest długa i ukośna, a krzywe z powtórzeń rozchodzą się zaraz za końcem zapisu. To ta sama wydłużona dolina kosztu, którą pokazywał wstęp. O niepewności decyduje nie tylko liczba pomiarów, lecz także to, czy obejmują one fragment przebiegu, w którym parametr ma wpływ.` },
+    { t: 'Poprawa czy przypadek', q: R`Przed cyklem treningów dopasowanie dało $\tau=70.1\pm${tn(A.se[0], 2)}$ s, a po nim $64.0\pm${tn(A.se[0], 2)}$ s (zapisy 5-minutowe). **Zastanów się:** czy różnica jest większa, niż można oczekiwać po samym szumie? Jak zmieniłby się wniosek dla zapisów 1-minutowych?`,
+      a: R`Różnica wynosi $6.1$ s. Niepewność różnicy dwóch niezależnych wyników to $\sqrt{\sigma_1^2+\sigma_2^2}=\sqrt{${tn(A.se[0], 2)}^2+${tn(A.se[0], 2)}^2}\approx${tn(dse, 2)}$ s, więc różnica jest około $${tn(6.1 / dse, 2)}$ razy większa od swojej niepewności. Tak duża różnica rzadko powstaje przypadkiem: poprawa jest wiarygodna. Dla zapisów 1-minutowych niepewność każdego wyniku to kilkanaście sekund i ta sama różnica niczego by nie dowodziła.` },
+  ]);
+  const warn = el('div', '', box('warn', 'Kiedy niepewność jest zbyt optymistyczna', R`Wzór na macierz kowariancji zakłada, że model jest poprawny, a błędy kolejnych pomiarów są niezależne i mają jednakowy rozrzut. Prawdziwy zapis tętna tych warunków nie spełnia: tętno waha się powoli, więc sąsiednie pomiary mylą się w tę samą stronę. Trzysta takich pomiarów niesie mniej informacji niż trzysta niezależnych, a obliczona niepewność jest wtedy zaniżona. Wynik „plus minus” warto traktować jako dolne oszacowanie i, gdy to możliwe, sprawdzić go powtórzeniem pomiaru.`));
+  root.append(story, lab, el('h3', 'h-sec', 'Misje: najpierw spróbuj przewidzieć, potem poeksperymentuj'), missions, warn);
+  measure();
+  return { el: root };
+}
+
+/* =====================================================================
+   Part 2: ridge regression
+   ===================================================================== */
+function PrRidge() {
+  const N = 40, VIEW = [-1.6, 4.4, -1.6, 4.4], NREP = 200, LMIN = 1e-3, LMAX = 1e4;
+  const S = { seed: 3, D: null, lam: LMIN, reps: null };
+  const root = el('div', 'intro'); root.dataset.ctx = 'pr-ridge';
+  prHead(root, 2, PRACTICE.parts[1].title);
+  const story = el('div', 'intro-top');
+  story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Zegarek ma szacować wydatek energetyczny podczas biegu, w kilokaloriach na minutę. Wartości odniesienia zmierzono w laboratorium w ${N} jednominutowych odcinkach. Zegarek zapisał w tym czasie dwie cechy: tętno $z_1$ i kadencję $z_2$ (obie po standaryzacji). Model jest liniowy: $\hat{y}=b+w_1 z_1+w_2 z_2$.
+
+**Kłopot.** Im szybszy bieg, tym wyższe i tętno, i kadencja. Cechy są prawie współliniowe (collinear): niosą niemal tę samą informację. Dane dobrze wyznaczają sumę wag, ale prawie nic nie mówią o tym, jak rozdzielić ją między $w_1$ i $w_2$. Mapa kosztu ma długą, płaską dolinę, a jej minimum przesuwa się daleko przy drobnej zmianie danych.
+
+**Rozwiązanie.** Do kosztu dodaje się karę za duże wagi. To regularyzacja grzbietowa (ridge regression), nazywana też karą $L_2$:
+
+$$f(\mathbf{w})=\lVert X\mathbf{w}-\mathbf{y}\rVert^2+\lambda\,\lVert\mathbf{w}\rVert^2$$
+
+Przyrównanie gradientu do zera daje układ równań normalnych, w którym do przekątnej macierzy dodano $\lambda$:
+
+$$(X^{\top}X+\lambda I)\,\mathbf{w}=X^{\top}\mathbf{y}$$
+
+**Uwarunkowanie.** Wartości własne macierzy $X^{\top}X$ to krzywizny doliny. Dodanie $\lambda$ zwiększa każdą z nich o $\lambda$, więc wskaźnik uwarunkowania maleje:
+
+$$\kappa(X^{\top}X+\lambda I)=\frac{\mu_{\max}+\lambda}{\mu_{\min}+\lambda}$$
+
+Dla $\lambda>0$ układ ma rozwiązanie nawet wtedy, gdy dwie cechy są identyczne.`)}</div>
+    <div class="card intro-data"><h3 class="card-h">Dane kalibracyjne</h3>
+      <dl class="kvs"><div class="kv"><dt>Odcinki pomiarowe</dt><dd>${N}, po 1 minucie</dd></div><div class="kv"><dt>Cechy</dt><dd>tętno, kadencja</dd></div><div class="kv"><dt>Korelacja cech</dt><dd class="pr-r">—</dd></div><div class="kv"><dt>Wielkość przewidywana</dt><dd>wydatek energetyczny [kcal/min]</dd></div></dl>
+      <p class="note">Dane są symulowane. Wygenerowano je z modelu o wagach $w_1=${PM.EE2.w[0]}$ i $w_2=${PM.EE2.w[1]}$, do którego dodano szum o odchyleniu standardowym ${PM.EE2.sigma} kcal/min. Dzięki temu wiadomo, jakie wagi są prawdziwe.</p>
+      <p class="note"><strong>Wyraz wolny.</strong> Kara obejmuje tylko wagi cech. Wyrazu wolnego $b$ się nie karze: po standaryzacji cech jest on równy średniemu wydatkowi energetycznemu i nie zależy od $\lambda$. W macierzy kary odpowiada temu zero w miejscu kolumny jedynek.</p></div>`;
+  story.querySelectorAll('.note').forEach(n => { n.innerHTML = mdi(n.innerHTML); });
+
+  // ---------- experiment A: two features, the cost map
+  const labA = el('div', 'lab'), sideA = el('aside', 'lab-side'), mainA = el('div', 'lab-main');
+  const lS = Slider({ label: R`Współczynnik regularyzacji $\lambda$`, aria: 'współczynnik regularyzacji lambda', min: LMIN, max: LMAX, value: LMIN, log: true, sig: 3 });
+  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Siła kary</h3>'; c1.append(lS.el);
+  c1.append(el('small', 'fix3', 'Skala suwaka jest logarytmiczna. Najmniejsza wartość, 0.001, praktycznie oznacza brak regularyzacji, czyli zwykłą metodę najmniejszych kwadratów.'));
+  const bNew = Btn('Nowa kalibracja', 'pri', () => { S.seed++; S.reps = null; calib(); }), bRep = Btn(`Powtórz ${NREP} razy`, '', () => repeat()), bClr = Btn('Usuń powtórzenia', 'link', () => { S.reps = null; drawA(); });
+  const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Powtarzanie kalibracji</h3>'; const row = el('div', 'btns'); row.append(bNew, bRep, bClr); c2.append(row);
+  c2.append(el('small', 'fix3', `Każda kalibracja to ${N} nowych odcinków z tym samym, prawdziwym związkiem między cechami a wydatkiem energetycznym.`));
+  sideA.append(c1, c2);
+  const statusA = el('p', 'status'); statusA.setAttribute('role', 'status');
+  const pM = new Plot({ xlabel: 'w_1', ylabel: 'w_2', equal: true, aria: 'Mapa kosztu z karą w funkcji dwóch wag' });
+  const pK = new Plot({ xlabel: R`\lambda`, ylabel: R`\kappa`, xlog: true, ylog: true, aria: 'Wskaźnik uwarunkowania w funkcji współczynnika regularyzacji' });
+  const mCard = plotCard('Mapa kosztu z karą <small>jeden punkt to jedna para wag</small>', pM,
+    legend([['star', C.black, 'minimum dla bieżącego λ'], ['line', C.green, 'droga minimum, gdy λ rośnie'], ['ring', C.red, 'wagi prawdziwe'], ['dot', C.ink3, 'powtórzenia bez kary'], ['dot', C.green, 'powtórzenia z karą']]));
+  mCard.append(el('p', 'note', 'Krzyżyk oznacza punkt zerowy, do którego kara przyciąga wagi. Poziomice narysowano dla bieżącej kalibracji i bieżącego λ.'));
+  const kCard = plotCard(R`Wskaźnik uwarunkowania macierzy $X^{\top}X+\lambda I$ <small>kliknij, aby ustawić λ</small>`, pK, legend([['line', C.green, R`$\kappa$ w funkcji $\lambda$`], ['dot', C.black, 'bieżące λ']]));
+  kCard.append(el('p', 'note', 'Obie osie są logarytmiczne. Wskaźnik maleje do 1: poziomice stają się okręgami.'));
+  const plotsA = el('div', 'plots'); plotsA.append(mCard, kCard);
+  const statsA = Stats([['w1', R`Waga tętna $w_1$`, 'wcoef'], ['w2', R`Waga kadencji $w_2$`, 'wcoef'], ['nw', R`Norma wag $\lVert\mathbf{w}\rVert$`, 'norm'], ['k', R`Wskaźnik uwarunkowania $\kappa$`, 'kappa'], ['e', 'Błąd na danych kalibracyjnych', 'rmsev'], ['sd', R`Rozrzut $w_1$: bez kary | z karą`, null]]);
+  mainA.append(statusA, plotsA, statsA.el); labA.append(sideA, mainA);
+
+  const sol = (D, lam) => PM.ridge(D.G, D.b, lam);
+  function calib() { S.D = PM.ee2Data(M.rng(S.seed), N); story.querySelector('.pr-r').textContent = num(S.D.G[0][1] / N, 3); statusA.textContent = 'Wykonano jedną kalibrację. Przesuwaj suwak i obserwuj, jak zmienia się kształt doliny oraz położenie minimum.'; drawA(); }
+  function repeat() { const g = M.rng(500 + S.seed); S.reps = Array.from({ length: NREP }, () => PM.ee2Data(g, N)); statusA.textContent = `Kalibrację powtórzono ${NREP} razy. Szare punkty to minima bez kary, zielone to minima z karą o bieżącej wartości λ.`; drawA(); }
+  function drawA() {
+    const D = S.D, lam = S.lam, w = sol(D, lam), yy = D.yc.reduce((s, v) => s + v * v, 0);
+    const F = p => (D.G[0][0] + lam) * p[0] * p[0] + 2 * D.G[0][1] * p[0] * p[1] + (D.G[1][1] + lam) * p[1] * p[1] - 2 * (D.b[0] * p[0] + D.b[1] * p[1]) + yy;
+    const fmin = F(w), top = Math.max(...[[VIEW[0], VIEW[2]], [VIEW[1], VIEW[2]], [VIEW[0], VIEW[3]], [VIEW[1], VIEW[3]]].map(F)), levels = Array.from({ length: 12 }, (_, j) => fmin + (top - fmin) * ((j + 1) / 13) ** 2.3);
+    const path = Array.from({ length: 141 }, (_, i) => sol(D, 10 ** (-3 + 7 * i / 140)));
+    pM.setView(...VIEW);
+    pM.draw = q => {
+      q.contour(`ridge|${S.seed}|${lam}`, F, levels, { n: 90 });
+      if (S.reps) { q.dots(S.reps.map(R_ => sol(R_, LMIN)), { color: C.ink3, r: 2, alpha: 0.5 }); q.dots(S.reps.map(R_ => sol(R_, lam)), { color: C.green, r: 2, alpha: 0.55 }); }
+      q.path(path, { color: C.green, width: 2.2 }); q.dots([[0, 0]], { shape: 'x', color: C.ink2, r: 5 });
+      q.dots([PM.EE2.w], { fill: null, stroke: C.red, color: C.red, r: 6, lw: 2.2 }); q.star(w[0], w[1]);
+    };
+    pM.render();
+    pK.setView(LMIN, LMAX, 0.8, 200);
+    pK.draw = q => { q.fn(l => PM.kappa(D.ev, l), { color: C.green, width: 2.6, n: 160 }); q.vline(lam, { dash: [5, 4] }); q.dots([[lam, PM.kappa(D.ev, lam)]], { color: C.black, r: 5.5, stroke: '#fff', lw: 1.5 }); };
+    pK.render();
+    const sd = l => num(PM.sdev(S.reps.map(R_ => sol(R_, l)[0])), 2);
+    statsA.set({ w1: num(w[0], 3), w2: num(w[1], 3), nw: num(M.norm(w), 3), k: num(PM.kappa(D.ev, lam), 3), e: num(Math.sqrt((F(w) - lam * (w[0] ** 2 + w[1] ** 2)) / N), 3) + ' kcal/min', sd: S.reps ? `${sd(LMIN)} | ${sd(lam)}` : '—' });
+    bClr.disabled = !S.reps;
+  }
+  lS.oninput = v => { S.lam = v; drawA(); };
+  pK.pickable(x => lS.set(Math.max(LMIN, Math.min(LMAX, x))));
+
+  // ---------- experiment B: twelve features, validation curve
+  const SEED12 = 1, P12 = {}, LAMS = Array.from({ length: 57 }, (_, i) => 10 ** (-3 + i / 8));
+  const prep = n => P12[n] || (P12[n] = (() => { const D = PM.ee12Data(SEED12, n), rows = LAMS.map(l => D.at(l)); let bi = 0; rows.forEach((r, i) => { if (r.va < rows[bi].va) bi = i; }); return { D, rows, best: LAMS[bi] }; })());
+  const T = { n: 40, lam: 0.01 };
+  const labB = el('div', 'lab'), sideB = el('aside', 'lab-side'), mainB = el('div', 'lab-main');
+  const nC = Chips({ label: 'Liczba odcinków uczących', aria: 'liczba odcinków uczących', value: 40, options: [{ v: 20, label: '20' }, { v: 40, label: '40' }, { v: 200, label: '200' }] });
+  const l2 = Slider({ label: R`Współczynnik regularyzacji $\lambda$`, aria: 'współczynnik regularyzacji lambda dla dwunastu cech', min: LMIN, max: LMAX, value: T.lam, log: true, sig: 3 });
+  const bBest = Btn('Ustaw najlepsze λ', 'sm', () => { l2.set(prep(T.n).best); });
+  const c3 = el('section', 'card'); c3.innerHTML = '<h3 class="card-h">Model z dwunastoma cechami</h3>'; c3.append(nC.el, l2.el, bBest);
+  c3.append(el('small', 'fix3', 'Dane dzieli się na trzy części. Na uczących dopasowuje się wagi, na walidacyjnych wybiera się λ, a testowe służą wyłącznie do końcowej oceny.'));
+  sideB.append(c3);
+  const pW = new Plot({ xlabel: R`\lambda`, ylabel: 'w_j', xlog: true, aria: 'Wagi dwunastu cech w funkcji współczynnika regularyzacji' });
+  const pE = new Plot({ xlabel: R`\lambda`, ylabel: R`\text{RMSE [kcal/min]}`, xlog: true, aria: 'Błąd na danych uczących i walidacyjnych w funkcji współczynnika regularyzacji' });
+  const wCard = plotCard('Ścieżka wag <small>jedna linia to waga jednej cechy</small>', pW, legend([['line', C.ink2, 'wagi dwunastu cech'], ['dash', C.ink3, 'bieżące λ']]));
+  const eCard = plotCard('Błąd przewidywania <small>kliknij, aby ustawić λ</small>', pE, legend([['line', C.ink3, 'dane uczące'], ['line', C.red, 'dane walidacyjne'], ['dash', C.ink3, 'bieżące λ'], ['dash', C.green, 'najmniejszy błąd walidacyjny']]));
+  eCard.append(el('p', 'note', 'Pozioma linia kropkowana to poziom szumu pomiarowego, 1 kcal/min: mniejszego błędu na nowych danych nie osiągnie żaden model.'));
+  const plotsB = el('div', 'plots'); plotsB.append(wCard, eCard);
+  const statsB = Stats([['tr', 'Błąd: dane uczące', 'rmsev'], ['va', 'Błąd: dane walidacyjne', 'rmsev'], ['te', 'Błąd: dane testowe', 'rmsev'], ['nw', R`Norma wag $\lVert\mathbf{w}\rVert$`, 'norm'], ['k', R`Wskaźnik uwarunkowania $\kappa$`, 'kappa'], ['b', 'λ o najmniejszym błędzie walidacyjnym', null]]);
+  const chal = Challenge('praktyka-regularyzacja', R`Laboratorium zdążyło zmierzyć tylko $20$ odcinków. Ustaw liczbę odcinków uczących na $20$ i dobierz $\lambda$ tak, aby błąd walidacyjny był najwyżej o $2\%$ większy od najmniejszego osiągalnego. Nie używaj przycisku „Ustaw najlepsze λ”.`);
+  mainB.append(plotsB, statsB.el, chal.el); labB.append(sideB, mainB);
+  const COLS = () => [C.green, C.red, C.black, C.ink3, C.greenD, C.ghost];
+  function drawB() {
+    const P = prep(T.n), cur = P.D.at(T.lam), cols = COLS();
+    pW.setView(LMIN, LMAX, -3.2, 3.2);
+    pW.draw = q => { q.hline(0, { color: C.line2 }); for (let j = 0; j < 12; j++) q.path(P.rows.map((r, i) => [LAMS[i], r.w[j]]), { color: cols[j % cols.length], width: 1.5, dash: j >= 6 ? [5, 3] : [] }); q.vline(T.lam, { dash: [5, 4] }); };
+    pW.render();
+    pE.setView(LMIN, LMAX, 0, 2.6);
+    pE.draw = q => { q.hline(PM.EE12.sigma, { dash: [2, 4], color: C.ink3 }); q.vline(P.best, { dash: [5, 4], color: C.green, width: 1.6 }); q.vline(T.lam, { dash: [5, 4] });
+      q.path(P.rows.map((r, i) => [LAMS[i], r.tr]), { color: C.ink3, width: 2.2 }); q.path(P.rows.map((r, i) => [LAMS[i], r.va]), { color: C.red, width: 2.6 });
+      q.dots([[T.lam, cur.tr]], { color: C.ink3, r: 4.5, stroke: '#fff', lw: 1.5 }); q.dots([[T.lam, cur.va]], { color: C.red, r: 5, stroke: '#fff', lw: 1.5 }); };
+    pE.render();
+    const bva = P.D.at(P.best).va; chal.set(T.n === 20 && cur.va <= 1.02 * bva, `${T.n} odcinków uczących${T.n === 20 ? '' : ' (ustaw 20)'}, błąd walidacyjny ${num(cur.va, 4)} kcal/min, cel: najwyżej ${num(1.02 * prep(20).D.at(prep(20).best).va, 4)} kcal/min.`);
+    statsB.set({ tr: num(cur.tr, 3) + ' kcal/min', va: num(cur.va, 3) + ' kcal/min', te: num(cur.te, 3) + ' kcal/min', nw: num(cur.norm, 3), k: num(cur.kappa, 3), b: num(P.best, 3) });
+  }
+  nC.onchange = v => { T.n = v; drawB(); }; l2.oninput = v => { T.lam = v; drawB(); };
+  pE.pickable(x => l2.set(Math.max(LMIN, Math.min(LMAX, x))));
+  root._live = () => { const w = sol(S.D, S.lam), cur = prep(T.n).D.at(T.lam); return {
+    ridgelam: `dwie cechy: $\\lambda=${tn(S.lam, 3)}$; dwanaście cech: $\\lambda=${tn(T.lam, 3)}$`, wcoef: `dwie cechy: $w_1=${tn(w[0], 3)}$, $w_2=${tn(w[1], 3)}$`, wvec: `dwie cechy: $\\mathbf{w}=${tv(w, 3)}$`,
+    kappa: `dwie cechy: $\\kappa=${tn(PM.kappa(S.D.ev, S.lam), 3)}$; dwanaście cech: $\\kappa=${tn(cur.kappa, 3)}$`, eigval: `dwie cechy: $\\mu_{\\min}=${tn(S.D.ev[0], 3)}$, $\\mu_{\\max}=${tn(S.D.ev[1], 3)}$`,
+    norm: `dwie cechy: $\\lVert\\mathbf{w}\\rVert=${tn(M.norm(w), 3)}$; dwanaście cech: $${tn(cur.norm, 3)}$`, rmsev: `dwanaście cech: dane uczące $${tn(cur.tr, 3)}$, walidacyjne $${tn(cur.va, 3)}$, testowe $${tn(cur.te, 3)}$ kcal/min`, nsamp: `$n=${N}$ odcinków przy dwóch cechach; $n=${T.n}$ przy dwunastu` }; };
+
+  const D0 = PM.ee2Data(M.rng(3), N), w0 = sol(D0, LMIN), w10 = sol(D0, 10), setA = l => { S.seed = 3; S.reps = null; lS.set(l, false); S.lam = l; calib(); };
+  const p40 = prep(40), p20 = prep(20), p200 = prep(200), at = (P, l) => P.D.at(l);
+  const missions = Missions('praktyka-regularyzacja', [
+    { t: 'Długa dolina', q: R`Zacznij od najmniejszego $\lambda$. Obejrzyj mapę kosztu i odczytaj wagi. **Zastanów się:** dlaczego dolina biegnie ukośnie? Czy wagi, które daje minimum, mają sens fizyczny?`,
+      acts: [['Bez kary', () => setA(LMIN)]],
+      a: R`Wzdłuż doliny suma wag prawie się nie zmienia: zwiększenie $w_1$ można skompensować zmniejszeniem $w_2$, bo obie cechy rosną razem. Minimum wypada w $(${tn(w0[0], 3)},\ ${tn(w0[1], 3)})$, choć dane wygenerowano z wagami $(${PM.EE2.w[0]},\ ${PM.EE2.w[1]})$. Model przypisał niemal cały wpływ tętnu, a kadencji wagę ujemną, czyli „im szybsze kroki, tym mniejszy wydatek”. Przewidywania takiego modelu są poprawne, ale jego wag nie wolno interpretować. Wskaźnik uwarunkowania wynosi $${tn(PM.kappa(D0.ev, 0), 3)}$.` },
+    { t: 'Kara zaokrągla dolinę', q: R`Zwiększaj $\lambda$ i obserwuj poziomice, gwiazdkę oraz wykres wskaźnika uwarunkowania. **Zastanów się:** dokąd przesuwa się minimum? Co stanie się z wagami dla bardzo dużego $\lambda$?`,
+      acts: [[R`$\lambda=1$`, () => setA(1)], [R`$\lambda=10$`, () => setA(10)], [R`$\lambda=1000$`, () => setA(1000)]],
+      a: R`Kara dodaje do kosztu „miskę” o środku w zerze. Dolina staje się krótsza i bardziej okrągła, a minimum przesuwa się po zielonej linii: najpierw w poprzek dawnej doliny, w stronę wag jednakowych, a potem prosto do zera. Dla $\lambda=10$ wagi wynoszą $(${tn(w10[0], 3)},\ ${tn(w10[1], 3)})$, a wskaźnik uwarunkowania spada do $${tn(PM.kappa(D0.ev, 10), 3)}$. Dla bardzo dużego $\lambda$ wagi znikają i model przewiduje dla każdego odcinka średni wydatek: to już niedopasowanie (underfitting).` },
+    { t: 'Powtórzona kalibracja', q: R`Powtórz kalibrację ${NREP} razy, najpierw dla $\lambda=10$. Szare punkty to rozwiązania bez kary, zielone z karą. **Zastanów się:** która chmura jest bardziej rozrzucona? Czy zielona chmura leży wokół prawdziwych wag?`,
+      acts: [[R`$\lambda=10$, ${NREP} powtórzeń`, () => { setA(10); repeat(); }], [R`$\lambda=100$, ${NREP} powtórzeń`, () => { setA(100); repeat(); }]],
+      a: R`Bez kary wyniki układają się w długi pas wzdłuż doliny: każda kalibracja daje inne wagi, często z ujemną wagą jednej cechy. Z karą chmura jest kilkukrotnie ciaśniejsza, ale jej środek nie leży dokładnie w prawdziwych wagach, tylko jest przesunięty w stronę zera, tym bardziej, im większe $\lambda$. To cena regularyzacji: mniejszy rozrzut (wariancja) w zamian za systematyczne przesunięcie (obciążenie, bias). Dobre $\lambda$ to takie, przy którym suma obu błędów jest najmniejsza.` },
+    { t: 'Dwanaście cech i krzywa w kształcie litery U', q: R`W drugim eksperymencie zegarek dostarcza dwunastu cech, z których wiele mierzy prawie to samo, a odcinków uczących jest $40$. Przesuwaj $\lambda$ od najmniejszej do największej wartości. **Zastanów się:** dlaczego błąd na danych uczących stale rośnie, a błąd walidacyjny najpierw maleje, a potem rośnie?`,
+      acts: [['Bez kary', () => { nC.set(40); l2.set(LMIN); }], ['Najmniejszy błąd walidacyjny', () => { nC.set(40); l2.set(p40.best); }], ['Bardzo silna kara', () => { nC.set(40); l2.set(LMAX); }]],
+      a: R`Kara zawsze pogarsza dopasowanie do danych uczących, bo odciąga wagi od ich minimum. Bez kary model wykorzystuje swobodę dwunastu wag, aby dopasować się także do szumu: błąd uczący wynosi $${tn(at(p40, LMIN).tr, 3)}$, czyli mniej niż poziom szumu, a walidacyjny aż $${tn(at(p40, LMIN).va, 3)}$ kcal/min. To nadmierne dopasowanie (overfitting). Dla $\lambda\approx${tn(p40.best, 2)}$ błąd walidacyjny spada do $${tn(at(p40, p40.best).va, 3)}$ kcal/min, a wagi maleją z normy $${tn(at(p40, LMIN).norm, 3)}$ do $${tn(at(p40, p40.best).norm, 3)}$. Dalsze zwiększanie kary tłumi prawdziwe zależności i oba błędy rosną. Wybrany model sprawdza się na końcu jeden raz na danych testowych: tutaj $${tn(at(p40, p40.best).te, 3)}$ kcal/min. Danych testowych nie wolno używać do wyboru $\lambda$, bo ocena przestałaby być uczciwa.` },
+    { t: 'Dane zamiast kary', q: R`Zmieniaj liczbę odcinków uczących i za każdym razem porównaj błąd walidacyjny bez kary z najmniejszym osiągalnym. **Zastanów się:** kiedy regularyzacja pomaga najbardziej?`,
+      acts: [['20 odcinków', () => { nC.set(20); l2.set(LMIN); }], ['40 odcinków', () => { nC.set(40); l2.set(LMIN); }], ['200 odcinków', () => { nC.set(200); l2.set(LMIN); }]],
+      a: R`Dla $20$ odcinków kara obniża błąd walidacyjny z $${tn(at(p20, LMIN).va, 3)}$ do $${tn(at(p20, p20.best).va, 3)}$ kcal/min, dla $40$ z $${tn(at(p40, LMIN).va, 3)}$ do $${tn(at(p40, p40.best).va, 3)}$, a dla $200$ tylko z $${tn(at(p200, LMIN).va, 3)}$ do $${tn(at(p200, p200.best).va, 3)}$. Regularyzacja jest najbardziej potrzebna, gdy danych jest mało w stosunku do liczby parametrów. Więcej danych leczy nadmierne dopasowanie skuteczniej niż jakakolwiek kara, ale w badaniach biomedycznych każdy pomiar odniesienia jest kosztowny, więc zwykle ma się jedno i drugie: mało danych i regularyzację.` },
+  ]);
+  const next = el('div', '', box('nb', 'To samo w sieciach neuronowych', R`Kara $L_2$ dodana do funkcji kosztu działa tak samo w każdym modelu. W uczeniu sieci neuronowych nazywa się ją zanikiem wag (weight decay), a $\lambda$ wybiera się w ten sam sposób: na danych walidacyjnych. Ta sama kara wróci w części 5, w klasyfikatorze uczonym na prawdziwych danych.`));
+  root.append(story, el('h3', 'h-sec', 'Eksperyment 1: dwie cechy i mapa kosztu'), labA, el('h3', 'h-sec', 'Eksperyment 2: dwanaście cech i wybór λ'), labB, el('h3', 'h-sec', 'Misje: najpierw spróbuj przewidzieć, potem poeksperymentuj'), missions, next);
+  calib(); drawB();
+  return { el: root };
+}
+
+
+/* =====================================================================
+   Page "Optymalizacja w praktyce", parts 3-5 (see practice.js for the overview, the glossary and the questions).
+   ===================================================================== */
+
+/* =====================================================================
+   Part 3: mini-batch SGD by epochs
+   ===================================================================== */
+function PrSgd() {
+  const P = PM.sgdData(5), N = P.n, MAXE = 40, LO = 1e-5, SPEED = { 1: 1600, 16: 50, 64: 14, 400: 4 };
+  const S = { B: 16, lr: 0.05, shuffle: true, seed: 1 }, ghosts = [];
+  let Q = null;   // the current run
+  const root = el('div', 'intro'); root.dataset.ctx = 'pr-sgd';
+  prHead(root, 3, PRACTICE.parts[2].title);
+  const story = el('div', 'intro-top');
+  story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Model wydatku energetycznego ma teraz pięć cech i wyraz wolny, czyli sześć wag, a danych uczących jest ${N}: po jednym wierszu na minutę biegu. Koszt to średni kwadrat reszt, $f(\mathbf{w})=\frac{1}{n}\sum_i(\hat{y}_i-y_i)^2$.
+
+**Po co porcje.** Zwykła metoda spadku gradientu oblicza gradient ze wszystkich próbek i dopiero wtedy wykonuje jeden krok. Dla milionów próbek jeden krok trwałby bardzo długo. Stochastyczny spadek gradientu (stochastic gradient descent, SGD) w każdym kroku używa tylko małej porcji danych (mini-batch) o rozmiarze $B$:
+
+$$\mathbf{w}\leftarrow\mathbf{w}-\alpha\,\nabla f_B(\mathbf{w})$$
+
+gdzie $f_B$ to koszt obliczony tylko dla próbek z bieżącej porcji.
+
+**Trzy pojęcia.** [[bsize|Porcja]] to próbki użyte w jednym kroku. [[epoch|Epoka]] (epoch) to jedno przejście przez wszystkie dane, czyli $n/B$ kroków. Tasowanie (shuffling) to losowa zmiana kolejności próbek przed każdą epoką, dzięki której porcje są za każdym razem inne.
+
+**Punkt odniesienia.** Dla modelu liniowego minimum można obliczyć wprost z układu równań normalnych. Wykres pokazuje więc nadwyżkę kosztu nad tym minimum, $f-f^{*}$. Dla sieci neuronowej takiego wzoru nie ma i zostaje wyłącznie metoda iteracyjna.`)}</div>
+    <div class="card intro-data"><h3 class="card-h">Jedna epoka</h3>
+      <ol class="algo pr-algo"><li><span>Potasuj kolejność próbek.</span></li><li><span>Podziel próbki na porcje po ${K('B')}.</span></li><li><span><b>Dla każdej porcji:</b></span></li><li class="in1"><span>oblicz koszt porcji i jego gradient,</span></li><li class="in1"><span>przesuń wagi: ${K(R`\mathbf{w}\leftarrow\mathbf{w}-\alpha\,\nabla f_B(\mathbf{w})`)}.</span></li><li><span>Zapisz koszt na całym zbiorze danych.</span></li></ol>
+      <p class="note">Gradient kosztu porcji oblicza w programie mechanizm automatycznego różniczkowania. Dane są symulowane (szum pomiaru 1 kcal/min) i zapisane w kolejności rosnącego wydatku energetycznego, jak w teście wysiłkowym o stopniowo zwiększanym obciążeniu.</p></div>`;
+  const algo = [...story.querySelectorAll('.pr-algo li')];
+
+  const lab = el('div', 'lab'), side = el('aside', 'lab-side'), main = el('div', 'lab-main');
+  const bC = Chips({ label: R`Rozmiar porcji $B$`, aria: 'rozmiar porcji', value: 16, options: [{ v: 1, label: '1' }, { v: 16, label: '16' }, { v: 64, label: '64' }, { v: N, label: `${N} (wszystkie)` }] });
+  const aS = Slider({ label: R`Współczynnik uczenia $\alpha$`, aria: 'współczynnik uczenia alfa', min: 0.005, max: 0.6, step: 0.005, value: 0.05 });
+  const shC = Chips({ label: 'Tasowanie przed każdą epoką', aria: 'tasowanie', value: true, options: [{ v: true, label: 'tak' }, { v: false, label: 'nie' }] });
+  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Ustawienia uczenia</h3>'; c1.append(bC.el, aS.el, shC.el);
+  const bStep = Btn('Krok', '', () => { runner.stop(); step(); draw(); }), bEp = Btn('Epoka', '', () => { runner.stop(); const e = Q.epoch; let g = 0; while (Q.epoch === e && step() && g++ < N); draw(); });
+  const bRun = Btn('▶ Uruchom', 'pri', () => { if (over()) reset(); runner.toggle(); }), bReset = Btn('Od nowa', '', () => reset());
+  const bCmp = Btn('Porównaj trzy rozmiary porcji', 'sm', () => compare());
+  const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Przebieg</h3>'; const row = el('div', 'btns'); row.append(bStep, bEp, bRun, bReset); c2.append(row, bCmp);
+  c2.append(el('small', 'fix3', `Uczenie trwa najwyżej ${MAXE} epok. Po każdej zmianie ustawień zaczyna się od zerowych wag, a poprzedni przebieg zostaje na wykresie kosztu jako szara linia.`));
+  side.append(c1, c2);
+
+  const status = el('p', 'status'); status.setAttribute('role', 'status');
+  const tapeCard = el('section', 'card');
+  tapeCard.innerHTML = `<div class="plot-t">Dane uczące w kolejności użycia <small>jeden kwadrat to jedna próbka</small></div><div class="tape" role="img" aria-label="Próbki danych uczących w kolejności, w jakiej trafiają do kolejnych porcji"></div>
+    ${legend([['sq', 'rgba(0,105,60,.18)', 'mały wydatek energetyczny'], ['sq', C.green, 'duży wydatek'], ['ring', C.black, 'porcja użyta w ostatnim kroku'], ['sq', C.line2, 'porcje już użyte w tej epoce']])}
+    <p class="note">Próbki czyta się wierszami, od lewej do prawej. Kolejne porcje to kolejne grupy po ${K('B')} kwadratów.</p>`;
+  const tape = tapeCard.querySelector('.tape'), cells = [];
+  for (let k = 0; k < N; k++) { const c = el('i'); tape.append(c); cells.push(c); }
+  const shade = i => `rgba(0,105,60,${(0.1 + 0.9 * i / (N - 1)).toFixed(3)})`;
+  const pL = new Plot({ xlabel: R`\text{epoka}`, ylabel: R`f-f^{*}`, ylog: true, aria: 'Nadwyżka kosztu nad minimum w funkcji numeru epoki' });
+  const pY = new Plot({ xlabel: R`y\ \text{zmierzone [kcal/min]}`, ylabel: R`\hat{y}`, aria: 'Przewidywania modelu w funkcji wartości zmierzonych' });
+  const lCard = plotCard('Koszt na całym zbiorze <small>skala logarytmiczna</small>', pL, legend([['line', C.green, 'bieżący przebieg, po każdym kroku'], ['dot', C.green, 'po każdej epoce'], ['dash', C.ink3, 'poprzednie przebiegi']]));
+  const yCard = plotCard('Przewidywania modelu', pY, legend([['dot', C.ink3, 'próbki uczące'], ['line', C.green, 'przewidywanie równe pomiarowi'], ['ring', C.black, 'porcja użyta w ostatnim kroku']]));
+  yCard.append(el('p', 'note', 'Uczenie zaczyna się od zerowych wag, więc na początku wszystkie przewidywania są równe zeru. Dobrze nauczony model układa punkty wzdłuż zielonej linii.'));
+  const plots = el('div', 'plots'); plots.append(lCard, yCard);
+  const stats = Stats([['e', 'Ukończone epoki', 'epoch'], ['k', 'Krok w bieżącej epoce', 'bsize'], ['s', 'Przetworzone próbki', null], ['f', R`Koszt $f(\mathbf{w})$`, 'f'], ['x', R`Nadwyżka $f-f^{*}$`, 'fstar'], ['d', 'Odległość wag od rozwiązania dokładnego', 'norm']]);
+  const chal = Challenge('praktyka-porcje', R`Ustaw porcję $64$ i dobierz współczynnik uczenia tak, aby po trzech epokach nadwyżka kosztu $f-f^{*}$ była mniejsza niż $0.05$. Zbyt krótki krok nie zdąży dojść do minimum, a zbyt długi zostawi za duży szum.`);
+  main.append(status, tapeCard, plots, stats.el, chal.el); lab.append(side, main);
+
+  const over = () => Q.dead || Q.epoch >= MAXE;
+  const tag = (B, lr, sh) => `B = ${B}, α = ${num(lr, 3)}` + (sh ? '' : ', bez tasowania');
+  function newEpoch() { Q.order = S.shuffle ? PM.shuffled(N, Q.g) : Array.from({ length: N }, (_, i) => i); Q.bat = PM.batches(Q.order, S.B); Q.bi = 0; Q.fresh = true; }
+  function reset(keep = true) {
+    runner.stop();
+    if (keep && Q && Q.ep.length > 1) { ghosts.push({ pts: Q.ep, label: tag(Q.B, Q.lr, Q.sh) }); while (ghosts.length > 3) ghosts.shift(); }
+    Q = { w: new Array(P.d + 1).fill(0), epoch: 0, g: M.rng(40 + S.seed), hist: [], ep: [], seen: 0, last: null, dead: false, B: S.B, lr: S.lr, sh: S.shuffle, done: false };
+    const e0 = P.loss(Q.w) - P.lstar; Q.hist.push([0, e0]); Q.ep.push([0, e0]); newEpoch();
+    status.className = 'status'; status.textContent = `Wagi wyzerowano. ${S.B === N ? `Jedna epoka to jeden krok, który korzysta ze wszystkich ${N} próbek` : `Jedna epoka to ${plN(Q.bat.length, 'krok', 'kroki', 'kroków')} po ${S.B} ${S.B === 1 ? 'próbce' : 'próbek'}`}. Wykonaj krok, całą epokę albo uruchom uczenie.`;
+    draw();
+  }
+  function step() {
+    if (over()) return false;
+    if (Q.bi >= Q.bat.length) newEpoch();
+    const idx = Q.bat[Q.bi], gr = P.grad(Q.w, idx); Q.w = Q.w.map((v, j) => v - S.lr * gr[j]); Q.bi++; Q.seen += idx.length; Q.last = idx; Q.fresh = false;
+    const L = P.loss(Q.w), ex = L - P.lstar; Q.done = Q.bi >= Q.bat.length;
+    if (!Number.isFinite(L) || L > 1e9) { Q.dead = true; status.className = 'status bad'; status.textContent = 'Koszt rośnie bez ograniczeń: współczynnik uczenia jest za duży dla tak małej porcji. Zmniejsz go albo zwiększ porcję.'; return false; }
+    Q.hist.push([Q.epoch + Q.bi / Q.bat.length, ex]);
+    if (Q.done) { Q.epoch++; Q.ep.push([Q.epoch, ex]); }
+    status.className = 'status';
+    status.textContent = Q.epoch >= MAXE ? `Wykonano ${MAXE} epok. Nadwyżka kosztu nad minimum: ${num(ex, 3)}.` : Q.done ? `Koniec epoki ${Q.epoch}: każda próbka została użyta dokładnie raz. Przed następną epoką próbki ${S.shuffle ? 'zostaną potasowane na nowo' : 'pozostaną w tej samej kolejności'}.`
+      : S.B === N ? 'Gradient ze wszystkich próbek: jeden krok to cała epoka.' : `Krok ${Q.bi} z ${Q.bat.length} w epoce ${Q.epoch + 1}: gradient obliczono tylko z zaznaczonej porcji.`;
+    return !over();
+  }
+  function compare() {
+    runner.stop(); ghosts.length = 0;
+    for (const B of [1, 16, N]) { const r = PM.sgdRun(P, { batch: B, lr: S.lr, epochs: MAXE, shuffle: S.shuffle, seed: 40 + S.seed }); ghosts.push({ pts: r.hist.map((v, k) => [k, v - P.lstar]), label: tag(B, S.lr, S.shuffle) }); }
+    reset(false); status.textContent = `Narysowano trzy pełne przebiegi po ${MAXE} epok dla porcji o rozmiarze 1, 16 i ${N}, z bieżącym współczynnikiem uczenia.`;
+  }
+  const YS = P.y.map((v, i) => [v, i]);
+  function draw() {
+    const B = S.B, cur = Q.fresh ? -1 : Q.bi - 1;
+    for (let k = 0; k < N; k++) { const c = cells[k], b = Math.floor(k / B); c.style.background = shade(Q.order[k]); c.className = b === cur ? 'cur' : b < cur ? 'done' : ''; }
+    algo.forEach((li, i) => li.classList.toggle('on', Q.fresh ? i < 2 : Q.done ? i === 5 : i === 3 || i === 4));
+    pL.setView(0, MAXE, LO, 1e3);
+    pL.draw = q => {
+      ghosts.forEach((g, i) => { const pts = g.pts.map(p => [p[0], Math.max(p[1], LO)]).filter(p => Number.isFinite(p[1])); q.path(pts, { color: C.ink3, width: 1.6, dash: [6, 4] }); const e = pts[Math.min(pts.length - 1, [34, 22, 10][i % 3])]; q.label(e[0], e[1], [[g.label, 'u']], { align: 'center', dy: -12, size: 13.5, color: C.ink2 }); });
+      q.path(Q.hist.map(p => [p[0], Math.max(p[1], LO)]), { color: C.green, width: B === 1 ? 1 : 1.8, alpha: B === 1 ? 0.75 : 1 });
+      q.dots(Q.ep.map(p => [p[0], Math.max(p[1], LO)]), { color: C.green, r: 3.4 });
+    };
+    pL.render();
+    const pred = P.X.map(r => M.dot(r, Q.w));
+    pY.setView(3, 19, -1, 19);
+    pY.draw = q => { q.seg(3, 3, 19, 19, { color: C.green, width: 2 }); q.dots(YS.map(([v, i]) => [v, pred[i]]), { color: C.ink3, r: 2.2, alpha: 0.6 });
+      if (Q.last && Q.last.length <= 64) q.dots(Q.last.map(i => [P.y[i], pred[i]]), { fill: null, stroke: C.black, color: C.black, r: 5, lw: 1.6 }); };
+    pY.render();
+    const L = P.loss(Q.w), dist = M.norm(M.sub(Q.w, P.wstar));
+    stats.set({ e: `${Q.epoch} z ${MAXE}`, k: `${Q.done ? Q.bat.length : Q.bi} z ${Q.bat.length}`, s: `${Q.seen}`, f: Number.isFinite(L) ? num(L, 4) : '∞', x: Q.dead ? { t: 'rozbieżność', c: 'bad' } : num(L - P.lstar, 3), d: Number.isFinite(dist) ? num(dist, 3) : '∞' });
+    bStep.disabled = bEp.disabled = over();
+    const e3 = Q.ep[3]; chal.set(Q.B === 64 && !!e3 && e3[1] < 0.05, `porcja ${Q.B}${Q.B === 64 ? '' : ' (ustaw 64)'}, współczynnik uczenia ${num(Q.lr, 3)}, ${e3 ? 'nadwyżka po trzech epokach ' + num(e3[1], 3) : 'ukończone epoki: ' + Q.epoch + ' z 3'}.`);
+  }
+  const runner = Runner(step, () => SPEED[S.B] || 20, on => { bRun.textContent = on ? '❚❚ Pauza' : '▶ Uruchom'; });
+  runner.onframe = draw;
+  bC.onchange = v => { S.B = v; reset(); }; aS.oninput = v => { S.lr = v; reset(); }; shC.onchange = v => { S.shuffle = v; reset(); };
+  root._live = () => ({ bsize: `$B=${S.B}$, czyli ${plN(Q.bat.length, 'krok', 'kroki', 'kroków')} w epoce`, alpha: `$\\alpha=${tn(S.lr, 3)}$`, nsamp: `$n=${N}$`, epoch: `ukończono ${Q.epoch} z ${MAXE}`, f: `$f(\\mathbf{w})=${tn(P.loss(Q.w), 4)}$`,
+    fstar: `$f^{*}=${tn(P.lstar, 4)}$; nadwyżka $f-f^{*}=${tn(P.loss(Q.w) - P.lstar, 3)}$`, wvec: `$\\mathbf{w}=${tv(Q.w, 3)}$; rozwiązanie dokładne: $${tv(P.wstar, 3)}$`, norm: `odległość od rozwiązania dokładnego: $${tn(M.norm(M.sub(Q.w, P.wstar)), 3)}$` });
+
+  const set = (B, lr, sh, go) => { runner.stop(); bC.set(B, false); aS.set(lr, false); shC.set(sh, false); S.B = B; S.lr = lr; S.shuffle = sh; reset(); if (go) runner.start(); };
+  const run = (B, lr, sh = true) => PM.sgdRun(P, { batch: B, lr, epochs: MAXE, shuffle: sh, seed: 41 }).hist.map(v => v - P.lstar), tail = h => h.slice(-15).reduce((a, b) => a + b, 0) / 15;
+  const h1 = run(1, 0.05), h16 = run(16, 0.05), hN = run(N, 0.05), h1s = run(1, 0.01), hN2 = run(N, 0.2), h16n = run(16, 0.05, false), ex = v => tn(v, 2);
+  const missions = Missions('praktyka-porcje', [
+    { t: 'Jedna epoka od środka', q: R`Ustaw porcję $16$ i kilka razy naciśnij „Krok”, a potem „Epoka”. Obserwuj pasek danych. **Zastanów się:** ile kroków składa się na jedną epokę? Co zmienia się na pasku po jej zakończeniu?`,
+      acts: [['Porcja 16, od nowa', () => set(16, 0.05, true)]],
+      a: R`Epoka to $${N}/16=25$ kroków: każdy korzysta z kolejnych $16$ próbek, aż wszystkie zostaną użyte dokładnie raz. Przed następną epoką próbki są tasowane, więc te same dane trafiają do innych porcji. Już po pierwszych kilku krokach przewidywania przesuwają się w stronę zielonej linii, choć model widział dopiero kilkadziesiąt próbek.` },
+    { t: 'Ta sama praca, inna liczba kroków', q: R`Uruchom uczenie dla porcji obejmującej wszystkie dane, a potem dla porcji $16$, z tym samym współczynnikiem uczenia $\alpha=0.05$. **Zastanów się:** po ilu epokach każdy z przebiegów zbliża się do minimum? Przecież jedna epoka wymaga w obu przypadkach tyle samo obliczeń.`,
+      acts: [[`Porcja ${N}`, () => set(N, 0.05, true, true)], ['Porcja 16', () => set(16, 0.05, true, true)]],
+      a: R`Przy pełnej porcji jedna epoka to jeden krok: po $10$ epokach nadwyżka kosztu wynosi jeszcze $${ex(hN[10])}$, a po $${MAXE}$ epokach $${ex(hN[MAXE])}$. Przy porcji $16$ jedna epoka to $25$ kroków i już po dwóch epokach nadwyżka spada do $${ex(h16[2])}$. Gradient z $16$ próbek jest mniej dokładny, ale wystarcza, by wskazać dobry kierunek, a kroków jest dwadzieścia pięć razy więcej. Dlatego dla dużych zbiorów danych uczenie porcjami jest po prostu szybsze.` },
+    { t: 'Szum porcji', q: R`Porównaj końcowe fragmenty krzywych dla porcji $1$, $16$ i pełnej. **Zastanów się:** dlaczego przy małej porcji koszt przestaje maleć i „drga”? Jak wpływa na to współczynnik uczenia?`,
+      acts: [['Porównaj trzy rozmiary porcji', () => { set(16, 0.05, true); compare(); }], [R`Porcja 1, $\alpha=0.01$`, () => set(1, 0.01, true, true)]],
+      a: R`W minimum gradient całego zbioru jest równy zeru, ale gradient pojedynczej porcji nie: każda porcja „ciągnie” wagi w swoją stronę. Punkt nie zatrzymuje się, tylko krąży wokół minimum. Średnia nadwyżka kosztu w ostatnich epokach wynosi około $${ex(tail(h1))}$ dla porcji $1$ i około $${ex(tail(h16))}$ dla porcji $16$; pełna porcja schodzi gładko, ale powoli. Zmniejszenie współczynnika uczenia do $0.01$ zacieśnia krążenie: dla porcji $1$ nadwyżka spada do około $${ex(tail(h1s))}$. W praktyce zaczyna się od większego współczynnika uczenia i zmniejsza się go w trakcie uczenia.` },
+    { t: 'Za długi krok', q: R`Ustaw $\alpha=0.2$ i uruchom uczenie dla pełnej porcji, a potem dla porcji $1$. **Zastanów się:** dlaczego krok, który przyspiesza zwykłą metodę spadku gradientu, może zepsuć uczenie pojedynczymi próbkami?`,
+      acts: [[`Porcja ${N}, $\\alpha=0.2$`, () => set(N, 0.2, true, true)], [R`Porcja 1, $\alpha=0.2$`, () => set(1, 0.2, true, true)], [R`Porcja 16, $\alpha=0.2$`, () => set(16, 0.2, true, true)]],
+      a: R`Dla pełnej porcji $\alpha=0.2$ jest bezpieczne i bardzo skuteczne: po $20$ epokach nadwyżka wynosi $${ex(hN2[20])}$. Dla porcji $1$ koszt rośnie bez ograniczeń. Granica stabilności zależy od krzywizny funkcji, którą minimalizuje dany krok, a koszt pojedynczej próbki bywa znacznie bardziej stromy niż koszt uśredniony po całym zbiorze. Im mniejsza porcja, tym mniejszy musi być współczynnik uczenia.` },
+    { t: 'Dane bez tasowania', q: R`Dane są zapisane w kolejności rosnącego wydatku energetycznego. Wyłącz tasowanie i uruchom uczenie z porcją $16$. Obserwuj pasek danych i wykres przewidywań w trakcie epoki. **Zastanów się:** co łączy próbki w jednej porcji i dlaczego szkodzi to uczeniu?`,
+      acts: [['Porcja 16, bez tasowania', () => set(16, 0.05, false, true)], ['Porcja 16, z tasowaniem', () => set(16, 0.05, true, true)]],
+      a: R`Bez tasowania każda porcja zawiera próbki o prawie tym samym wydatku energetycznym: najpierw same spokojne minuty, na końcu same intensywne. Taka porcja nie mówi nic o zależności od cech, więc model dopasowuje się kolejno do każdego wąskiego zakresu i zapomina poprzedni. Chmura przewidywań kołysze się w trakcie każdej epoki, a nadwyżka kosztu zatrzymuje się na poziomie około $${ex(h16n[MAXE])}$ zamiast $${ex(tail(h16))}$. Tasowanie sprawia, że każda porcja jest małym, losowym obrazem całego zbioru. To jedna linia programu, o której najłatwiej zapomnieć.` },
+  ]);
+  root.append(story, lab, el('h3', 'h-sec', 'Misje: najpierw spróbuj przewidzieć, potem poeksperymentuj'), missions);
+  reset(false);
+  return { el: root };
+}
+
+/* =====================================================================
+   Part 4: many minima and multi-start (real smartwatch signal)
+   ===================================================================== */
+function PrMulti() {
+  const DEMO = WISDM.demo, mag = r => Math.hypot(r[1], r[2], r[3]), CACHE = {};
+  const prob = (who, act, T) => { const key = `${who}|${act}|${T}`; if (!CACHE[key]) { const w = DEMO[who][act].filter(r => r[0] < T), t = w.map(r => r[0]), y = w.map(mag); CACHE[key] = Object.assign(PM.freqProblem(t, y), { t, y, ymax: Math.max(...y) }); } return CACHE[key]; };
+  const S = { who: 0, act: 'jog', T: 5, m: 1, seed: 1, starts: [1.6], manual: true };
+  let P = prob(S.who, S.act, S.T), RES = null;
+  const root = el('div', 'intro'); root.dataset.ctx = 'pr-multi';
+  prHead(root, 4, PRACTICE.parts[3].title);
+  const story = el('div', 'intro-top');
+  story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Zegarek ma wyznaczyć rytm biegu: częstotliwość, z jaką powtarza się wstrząs przy każdym kroku. Do kilku sekund sygnału akcelerometru dopasowujemy sinusoidę
+
+$$\hat{y}(t)=c+a\cos(2\pi x t)+b\sin(2\pi x t)$$
+
+Niewiadomą jest częstotliwość $x$ w hercach. Dla ustalonego $x$ model zależy od $a$, $b$ i $c$ liniowo, więc ich najlepsze wartości wynikają wprost z układu równań normalnych. Koszt zależy wtedy już tylko od $x$: $f(x)=\frac{1}{n}\sum_i r_i^2$.
+
+**Kłopot.** Funkcja $f(x)$ nie jest wypukła (non-convex): ma wiele dolin. Sinusoida o nieco innej częstotliwości też trafia w część wstrząsów, więc daje dołek, tylko płytszy. Optymalizator lokalny schodzi do dna tej doliny, w której zaczął. Zwraca minimum lokalne (local minimum), które nie musi być minimum globalnym (global minimum), i nie ma jak się o tym dowiedzieć.
+
+**Recepta.** Strategia wielu startów (multi-start): wylosować $m$ punktów startowych w dozwolonym zakresie, z każdego uruchomić optymalizację lokalną i wybrać wynik o najmniejszym koszcie. Jeśli jeden losowy start trafia do właściwej doliny z prawdopodobieństwem $p$, to przynajmniej jeden z $m$ startów trafia tam z prawdopodobieństwem $1-(1-p)^m$.
+
+**Zakres poszukiwań.** Częstotliwość ograniczamy do przedziału od $0.5$ do $5$ Hz. To ograniczenia pudełkowe (box bounds): najprostszy rodzaj ograniczeń, w którym każda zmienna ma dolną i górną granicę.`)}</div>
+    <div class="card intro-data"><h3 class="card-h">Dane: prawdziwy zapis z zegarka</h3>
+      <dl class="kvs"><div class="kv"><dt>Czujnik</dt><dd>akcelerometr, 20 Hz</dd></div><div class="kv"><dt>Sygnał</dt><dd>moduł przyspieszenia [g]</dd></div><div class="kv"><dt>Okno</dt><dd>3, 5 albo 10 sekund</dd></div></dl>
+      <p class="note">Źródło: Weiss, G. (2019). <em>WISDM Smartphone and Smartwatch Activity and Biometrics Dataset</em>. UCI Machine Learning Repository. <a href="https://doi.org/10.24432/C5HK59" rel="noopener">https://doi.org/10.24432/C5HK59</a>. Licencja CC BY 4.0. To te same zapisy, które pokazuje strona o uczeniu maszynowym.</p>
+      <p class="note"><strong>Optymalizator lokalny na tej stronie</strong> schodzi z punktu startowego w dół, aż do dna doliny, i zatrzymuje się na granicy zakresu, jeśli dolina tam się kończy. Gotowe funkcje biblioteczne działają podobnie, choć dłuższym krokiem potrafią czasem przeskoczyć do sąsiedniej doliny.</p></div>`;
+
+  const lab = el('div', 'lab'), side = el('aside', 'lab-side'), main = el('div', 'lab-main');
+  const who = Chips({ label: 'Osoba', aria: 'osoba', value: 0, options: DEMO.map((d, i) => ({ v: i, label: d.name.replace(/ \(.*/, '') })) });
+  const act = Chips({ label: 'Czynność', aria: 'czynność', value: 'jog', options: [{ v: 'jog', label: 'trucht' }, { v: 'walk', label: 'marsz' }] });
+  const win = Chips({ label: 'Długość okna', aria: 'długość okna', value: 5, options: [{ v: 3, label: '3 s' }, { v: 5, label: '5 s' }, { v: 10, label: '10 s' }] });
+  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Sygnał</h3>'; c1.append(who.el, act.el, win.el);
+  const mS = Slider({ label: R`Liczba startów $m$`, aria: 'liczba startów', min: 1, max: 60, step: 1, value: 1 });
+  const bDraw = Btn('Losuj starty', 'pri', () => { S.seed++; random(); });
+  const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Punkty startowe</h3>'; c2.append(mS.el, bDraw);
+  c2.append(el('small', 'fix3', 'Pojedynczy punkt startowy można też wskazać kliknięciem na wykresie kosztu.'));
+  side.append(c1, c2);
+  const status = el('p', 'status'); status.setAttribute('role', 'status');
+  const pF = new Plot({ ratio: '1 / 0.5', xlabel: R`x\ [\text{Hz}]`, ylabel: 'f(x)', aria: 'Koszt dopasowania sinusoidy w funkcji jej częstotliwości, z punktami startowymi i znalezionymi minimami' });
+  const pS = new Plot({ ratio: '1 / 0.3', xlabel: R`t\ [\text{s}]`, ylabel: R`\lVert\mathbf{a}\rVert\ \text{[g]}`, aria: 'Sygnał akcelerometru i sinusoida o najlepszej znalezionej częstotliwości' });
+  const fCard = plotCard('Koszt w funkcji częstotliwości <small>kliknij, aby wybrać punkt startowy</small>', pF,
+    legend([['line', C.black, R`koszt $f(x)$`], ['ring', C.ink2, 'punkty startowe'], ['dot', C.red, 'znalezione minima lokalne'], ['star', C.green, 'najlepszy wynik'], ['sq', C.greenT2, 'dolina minimum globalnego']]));
+  fCard.append(el('p', 'note', 'Liczba pod minimum mówi, ile startów w nim zakończyło pracę. Oś pionowa nie zaczyna się od zera, aby płytkie doliny były widoczne. Zielone tło to basen przyciągania minimum globalnego: tylko start z tego zakresu daje właściwy wynik.'));
+  const sCard = plotCard('Sygnał i dopasowana sinusoida', pS, legend([['line', C.black, 'moduł przyspieszenia'], ['line', C.green, 'sinusoida o najlepszej znalezionej częstotliwości']]));
+  const stats = Stats([['x', R`Najlepszy wynik $x^{*}$`, 'xstar'], ['c', 'W przeliczeniu na minutę', null], ['f', R`Koszt $f(x^{*})$`, 'f'], ['g', 'Czy to minimum globalne', null], ['d', 'Różne znalezione minima', null], ['p', R`Szansa sukcesu: jeden start | $m$ startów`, 'phit']]);
+  const chal = Challenge('praktyka-minima', R`Ustaw najmniejszą liczbę startów $m$, przy której szansa znalezienia minimum globalnego wynosi co najmniej $95\%$. Skorzystaj ze wzoru $1-(1-p)^m$ i szansy jednego startu $p$ podanej pod wykresami.`);
+  main.append(status, fCard, sCard, stats.el, chal.el); lab.append(side, main);
+
+  function random() { const g = M.rng(900 + S.seed); S.starts = Array.from({ length: S.m }, () => P.lo + (P.hi - P.lo) * g.u()); S.manual = false; draw(); }
+  function draw() {
+    const runs = S.starts.map(x0 => ({ x0, f0: P.cost(x0), m: P.local(x0) })), found = new Map();
+    for (const r of runs) found.set(r.m, (found.get(r.m) || 0) + 1);
+    const best = [...found.keys()].reduce((a, b) => (b.f < a.f ? b : a)), glob = best === P.best, top = Math.max(...P.fs) * 1.1, bot = Math.max(0, P.best.f - 0.14 * (top - P.best.f));
+    RES = { best, glob, n: found.size };
+    pF.setView(P.lo, P.hi, bot, top);
+    pF.draw = q => {
+      const c = q.c; c.fillStyle = C.greenT2; c.globalAlpha = 0.6; c.fillRect(q.X(P.best.lo), q.Y(top), q.X(P.best.hi) - q.X(P.best.lo), q.Y(bot) - q.Y(top)); c.globalAlpha = 1;
+      q.path(P.xs.map((x, i) => [x, P.fs[i]]), { color: C.black, width: 1.8 });
+      for (const r of runs) { const ok = r.m === P.best; q.arrow(r.x0, r.f0, r.m.x, r.m.f, { color: ok ? C.green : C.red, width: 1.3, alpha: runs.length > 12 ? 0.45 : 0.8, head: 7 }); }
+      q.dots(runs.map(r => [r.x0, r.f0]), { fill: '#fff', stroke: C.ink2, color: C.ink2, r: 4, lw: 1.6 });
+      for (const [m, k] of found) { if (m !== best) q.dots([[m.x, m.f]], { color: C.red, r: 4.5, stroke: '#fff', lw: 1.2 }); if (runs.length > 1) q.label(m.x, m.f, [[String(k), 'b']], { align: 'center', dy: 15, size: 14, color: m === P.best ? C.greenD : C.red }); }
+      q.star(best.x, best.f, { color: glob ? C.green : C.red, r: 8 });
+    };
+    pF.render();
+    const cf = P.fit(best.x);
+    pS.setView(0, S.T, 0, Math.ceil(P.ymax * 2.2) / 2);
+    pS.draw = q => { q.path(P.t.map((t, i) => [t, P.y[i]]), { color: C.black, width: 1.3 }); q.fn(t => cf[0] + cf[1] * Math.cos(2 * Math.PI * best.x * t) + cf[2] * Math.sin(2 * Math.PI * best.x * t), { color: glob ? C.green : C.red, width: 2.4, n: 400 }); };
+    pS.render();
+    const p = P.best.share, pm = 1 - (1 - p) ** S.starts.length;
+    stats.set({ x: num(best.x, 3) + ' Hz', c: num(60 * best.x, 3) + ' cykli/min', f: num(best.f, 3), g: glob ? { t: 'tak', c: 'good' } : { t: 'nie, lokalne', c: 'bad' }, d: `${found.size} z ${P.mins.length}`, p: `${pct(p)} | ${pct(pm)}` });
+    const mm = S.starts.length, before = 1 - (1 - p) ** (mm - 1);
+    chal.set(pm >= 0.95 && before < 0.95, `${plN(mm, 'start', 'starty', 'startów')}, szansa ${pct(pm)}${pm >= 0.95 && before >= 0.95 ? ': wystarczy, ale da się mniejszą liczbą startów' : ''}.`);
+    status.className = 'status';
+    status.textContent = runs.length === 1 ? `Start z ${num(runs[0].x0, 3)} Hz: optymalizator zszedł do ${num(best.x, 3)} Hz. ${glob ? 'To minimum globalne.' : 'To minimum lokalne: sinusoida o tej częstotliwości słabo pasuje do sygnału, ale optymalizator tego nie wie.'}`
+      : `Liczba startów: ${runs.length}. Liczba różnych minimów, w których zakończyły pracę: ${found.size}. Najlepsze z nich ${glob ? 'jest minimum globalnym' : 'nie jest minimum globalnym: żaden start nie trafił do zielonego zakresu'}.`;
+  }
+  const change = () => { P = prob(S.who, S.act, S.T); if (S.manual) draw(); else random(); };
+  who.onchange = v => { S.who = v; change(); }; act.onchange = v => { S.act = v; change(); }; win.onchange = v => { S.T = v; change(); };
+  mS.oninput = v => { S.m = v; random(); };
+  pF.pickable(x => { S.starts = [Math.max(P.lo, Math.min(P.hi, x))]; S.manual = true; S.m = 1; mS.set(1, false); draw(); });
+  root._live = () => ({ freqx: `najlepszy znaleziony wynik: $x=${tn(RES.best.x, 4)}$ Hz`, xstar: `najlepszy znaleziony wynik: $${tn(RES.best.x, 4)}$ Hz; minimum globalne: $${tn(P.best.x, 4)}$ Hz`, f: `w najlepszym znalezionym punkcie: $${tn(RES.best.f, 3)}$; w minimum globalnym: $${tn(P.best.f, 3)}$`,
+    nstart: `$m=${S.starts.length}$`, phit: `$p=${tn(P.best.share, 3)}$; dla $m=${S.starts.length}$: $1-(1-p)^m=${tn(1 - (1 - P.best.share) ** S.starts.length, 3)}$`, nmeas: `$n=${P.n}$ próbek w oknie`, twin: `okno ma ${S.T} s`,
+    amp: (() => { const c = P.fit(RES.best.x); return `dla najlepszej znalezionej częstotliwości: $c=${tn(c[0], 3)}$, $a=${tn(c[1], 3)}$, $b=${tn(c[2], 3)}$`; })() });
+
+  const setSig = (w, a, T) => { who.set(w, false); act.set(a, false); win.set(T, false); S.who = w; S.act = a; S.T = T; P = prob(w, a, T); };
+  const one = x0 => { S.starts = [x0]; S.manual = true; S.m = 1; mS.set(1, false); draw(); }, many = m => { S.m = m; mS.set(m, false); S.seed++; random(); };
+  const J5 = prob(0, 'jog', 5), J3 = prob(0, 'jog', 3), J10 = prob(0, 'jog', 10), W5 = prob(0, 'walk', 5), need = p => Math.ceil(Math.log(0.1) / Math.log(1 - p)), pm = (p, m) => pct(1 - (1 - p) ** m);
+  const w2 = [...W5.mins].sort((a, b) => a.f - b.f)[1];
+  const missions = Missions('praktyka-minima', [
+    { t: 'Jeden start, różne wyniki', q: R`Wybierz trucht osoby A i okno 5 s. Klikaj w różnych miejscach wykresu kosztu albo użyj przycisków. **Zastanów się:** po czym optymalizator mógłby poznać, że utknął w minimum lokalnym? Jak wygląda wtedy dopasowana sinusoida?`,
+      acts: [['Start z 1.6 Hz', () => { setSig(0, 'jog', 5); one(1.6); }], ['Start z 2.6 Hz', () => { setSig(0, 'jog', 5); one(2.6); }], ['Start z 4.0 Hz', () => { setSig(0, 'jog', 5); one(4.0); }]],
+      a: R`Po niczym. Na dnie każdej doliny pochodna jest równa zeru i każdy krok w bok zwiększa koszt, więc z punktu widzenia metody lokalnej zadanie jest rozwiązane. Różnicę widać dopiero po porównaniu wyników: minimum globalne leży przy $${tn(J5.best.x, 3)}$ Hz i ma koszt $${tn(J5.best.f, 3)}$, a minima lokalne mają koszt około dwukrotnie większy. Sinusoida z minimum lokalnego jest prawie płaska albo rozmija się z wstrząsami sygnału. Funkcja ma tu ${plN(J5.mins.length, 'minimum', 'minima', 'minimów')}, a wynik zależy wyłącznie od tego, gdzie zaczęto.` },
+    { t: 'Ile startów potrzeba', q: R`Ustaw kilka startów i losuj je wielokrotnie, a potem zwiększ ich liczbę. **Zastanów się:** jak często $5$ startów znajduje minimum globalne? Ilu startów potrzeba, aby udawało się to w dziewięciu próbach na dziesięć?`,
+      acts: [['5 startów', () => { setSig(0, 'jog', 5); many(5); }], ['25 startów', () => { setSig(0, 'jog', 5); many(25); }], ['60 startów', () => { setSig(0, 'jog', 5); many(60); }]],
+      a: R`Dolina minimum globalnego zajmuje $${pct(J5.best.share)}$ zakresu poszukiwań, więc tyle wynosi szansa jednego startu. Dla $5$ startów szansa sukcesu to $${pm(J5.best.share, 5)}$, dla $25$ już $${pm(J5.best.share, 25)}$, a dla $60$ aż $${pm(J5.best.share, 60)}$. Poziom $90\%$ wymaga ${need(J5.best.share)} startów lub więcej. Każdy start to jedna pełna optymalizacja, więc pewność kosztuje. W prawdziwym zadaniu szerokości doliny nie znamy, dlatego liczbę startów dobiera się z zapasem i sprawdza, czy najlepszy wynik powtarza się w kilku z nich.` },
+    { t: 'Dłuższe okno, węższe doliny', q: R`Zmieniaj długość okna przy tej samej liczbie startów. **Zastanów się:** więcej danych powinno ułatwiać zadanie. Czy ułatwia je także optymalizatorowi?`,
+      acts: [['Okno 3 s, 25 startów', () => { setSig(0, 'jog', 3); many(25); }], ['Okno 10 s, 25 startów', () => { setSig(0, 'jog', 10); many(25); }]],
+      a: R`Dłuższe okno wyznacza częstotliwość dokładniej: minimum globalne jest ostrzejsze. Ale dolin przybywa i są węższe: dla okna 3 s funkcja ma ${plN(J3.mins.length, 'minimum', 'minima', 'minimów')}, a dolina globalna zajmuje $${pct(J3.best.share)}$ zakresu; dla 10 s liczba minimów rośnie do ${J10.mins.length}, a dolina zajmuje tylko $${pct(J10.best.share)}$. Poziom $90\%$ wymaga wtedy co najmniej ${plN(need(J3.best.share), 'start', 'starty', 'startów')} dla krótszego okna i ${plN(need(J10.best.share), 'start', 'starty', 'startów')} dla dłuższego. Lepsze dane dają lepszą odpowiedź, ale trudniejsze poszukiwanie.` },
+    { t: 'Start przy granicy zakresu', q: R`Wskaż punkt startowy tuż przy lewej albo prawej krawędzi wykresu. **Zastanów się:** gdzie kończy pracę optymalizator, gdy dolina wychodzi poza dozwolony zakres? Po co w ogóle ograniczać częstotliwość?`,
+      acts: [['Start z 0.55 Hz', () => { setSig(0, 'jog', 5); one(0.55); }], ['Start z 4.95 Hz', () => { setSig(0, 'jog', 5); one(4.95); }]],
+      a: R`Jeśli koszt maleje aż do granicy, optymalizator zatrzymuje się na niej. Taki wynik nie jest dnem doliny: pochodna nie jest tam równa zeru, a rozwiązanie leży na brzegu tylko dlatego, że dalej iść nie wolno. Wynik na granicy zakresu jest zawsze sygnałem ostrzegawczym. Ograniczenia są jednak potrzebne: wykluczają odpowiedzi bez sensu fizycznego (nikt nie stawia dziesięciu kroków na sekundę), a bez dolnej granicy sinusoida o bardzo małej częstotliwości dopasowywałaby powolne zmiany poziomu sygnału zamiast rytmu kroków.` },
+    { t: 'Najgłębsza dolina a właściwa odpowiedź', q: R`Wybierz marsz osoby A, okno 5 s i 40 startów. **Zastanów się:** minimum globalne wypada poniżej $1$ Hz. Czy ta osoba naprawdę stawia mniej niż jeden krok na sekundę?`,
+      acts: [['Marsz, 40 startów', () => { setSig(0, 'walk', 5); many(40); }]],
+      a: R`Nie. Minimum globalne przy $${tn(W5.best.x, 3)}$ Hz odpowiada wymachowi ręki, który powtarza się raz na dwa kroki. Rytm kroków to sąsiednie minimum przy $${tn(w2.x, 3)}$ Hz, tylko nieznacznie płytsze (koszt $${tn(w2.f, 3)}$ wobec $${tn(W5.best.f, 3)}$). Optymalizacja odpowiada dokładnie na to pytanie, które zapisano w funkcji kosztu: „jaka pojedyncza sinusoida najlepiej pasuje do sygnału”. Czy jest to odpowiedź na pytanie praktyczne, musi ocenić człowiek. Znalezienie minimum globalnego nie zwalnia z myślenia o modelu.` },
+  ]);
+  const next = el('div', '', box('nb', 'A gdyby po prostu sprawdzić wszystkie wartości?', R`Dla jednej niewiadomej to dobry pomysł: wystarczy obliczyć koszt w kilkuset punktach i wybrać najmniejszy. Tak powstał wykres na tej stronie. Przy dziesięciu niewiadomych siatka o stu wartościach na każdą z nich miałaby $100^{10}$ punktów. Dlatego w zadaniach wielowymiarowych łączy się losowe punkty startowe z szybką metodą lokalną. Koszt uczenia sieci neuronowej też ma bardzo wiele minimów lokalnych; tam pomaga szum stochastycznego spadku gradientu z części 3, który wytrąca punkt z płytkich dolin.`));
+  root.append(story, lab, el('h3', 'h-sec', 'Misje: najpierw spróbuj przewidzieć, potem poeksperymentuj'), missions, next);
+  draw();
+  return { el: root };
+}
+
+/* =====================================================================
+   Part 5: evaluating a classifier (real smartwatch data, people not seen in training)
+   ===================================================================== */
+function PrClf() {
+  const TR = WISDM.train, TE = WISDM.test, YT = TE.map(r => r[4]), NAMES = ['odchylenie standardowe', 'rozstęp', 'częstotliwość dominująca', 'średnia'];
+  const MODELS = [{ cols: [3], label: 'średnia' }, { cols: [1], label: 'rozstęp' }, { cols: [0, 1, 2, 3], label: 'cztery cechy' }], LAMS = [0, 0.01, 0.1, 1], FITS = {};
+  const get = (mi, lam) => { const key = mi + '|' + lam; if (!FITS[key]) { const m = PM.logistic(TR, MODELS[mi].cols, lam), p = m.prob(TE); FITS[key] = { w: m.w, p, roc: PM.roc(p, YT) }; } return FITS[key]; };
+  const S = { mi: 0, lam: 0, thr: 0.5 };
+  const NP = YT.filter(Boolean).length, NN = YT.length - NP;
+  const root = el('div', 'intro'); root.dataset.ctx = 'pr-clf';
+  prHead(root, 5, PRACTICE.parts[4].title);
+  const story = el('div', 'intro-top');
+  story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Zegarek ma sam włączać zapis treningu, gdy wykryje bieg. Klasyfikator ze strony o uczeniu maszynowym dla każdego 5-sekundowego okna oblicza wynik liniowy $z$ (wyraz wolny plus cechy pomnożone przez wagi) i zamienia go na prawdopodobieństwo biegu $p=\sigma(z)$. Zegarek zgłasza bieg, gdy $p$ osiąga próg decyzji $p_{\text{próg}}$.
+
+**Dwa rodzaje błędów.** Fałszywy alarm (false positive): marsz uznany za bieg, zegarek zaczyna zapis podczas spaceru. Przeoczenie (false negative): bieg uznany za marsz, trening nie zostaje zapisany. Przesuwanie progu zamienia jeden rodzaj błędu na drugi. Wszystkie cztery możliwości zbiera [[confm|macierz pomyłek]] (confusion matrix).
+
+**Dwie miary.** [[tpr|Czułość]] (sensitivity) to odsetek okien biegu, które model wykrył. [[fpr|Odsetek fałszywych alarmów]] to część okien marszu uznanych za bieg. Trafność (accuracy) łączy oba rodzaje błędów w jedną liczbę i przez to ukrywa, który z nich dominuje.
+
+**Wszystkie progi naraz.** Krzywa ROC pokazuje czułość i odsetek fałszywych alarmów dla każdego progu. Pole pod nią, [[auc|AUC]], ocenia model niezależnie od wyboru progu.
+
+**To samo w medycynie.** W teście diagnostycznym przeoczenie to niewykryta choroba, a fałszywy alarm to zdrowa osoba skierowana na dalsze badania. Analiza jest identyczna, zmienia się tylko cena każdego błędu.`)}</div>
+    <div class="card intro-data"><h3 class="card-h">Dane: prawdziwe pomiary</h3>
+      <dl class="kvs"><div class="kv"><dt>Dane uczące</dt><dd>${TR.length} okien, ${WISDM.people[0]} osoby</dd></div><div class="kv"><dt>Dane testowe</dt><dd>${TE.length} okien, ${WISDM.people[1]} innych osób</dd></div><div class="kv"><dt>Okna biegu w teście</dt><dd>${NP}</dd></div><div class="kv"><dt>Okna marszu w teście</dt><dd>${NN}</dd></div></dl>
+      <p class="note">Wszystkie liczby na tej stronie dotyczą danych testowych, czyli osób, których model nie widział podczas uczenia. Źródło: Weiss, G. (2019). <em>WISDM Smartphone and Smartwatch Activity and Biometrics Dataset</em>. <a href="https://doi.org/10.24432/C5HK59" rel="noopener">https://doi.org/10.24432/C5HK59</a>. Licencja CC BY 4.0.</p>
+      <p class="note"><strong>Koszt z karą.</strong> Model uczony jest przez minimalizację entropii krzyżowej, do której dodano karę z części 2: ${K(R`\lambda\lVert\mathbf{w}\rVert^2`)}, bez wyrazu wolnego.</p></div>`;
+
+  const lab = el('div', 'lab'), side = el('aside', 'lab-side'), main = el('div', 'lab-main');
+  const mC = Chips({ label: 'Cechy modelu', aria: 'cechy modelu', value: 0, options: MODELS.map((m, i) => ({ v: i, label: m.label })) });
+  const lC = Chips({ label: R`Kara $\lambda$`, aria: 'współczynnik regularyzacji', value: 0, options: LAMS.map(l => ({ v: l, label: String(l) })) });
+  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Model</h3>'; c1.append(mC.el, lC.el);
+  const wBox = el('div', 'pr-w'); c1.append(wBox);
+  const tS = Slider({ label: R`Próg decyzji $p_{\text{próg}}$`, aria: 'próg decyzji', min: 0.01, max: 0.99, step: 0.01, value: 0.5 });
+  const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Decyzja</h3>'; c2.append(tS.el);
+  c2.append(el('small', 'fix3', 'Próg można też ustawić kliknięciem albo przeciągnięciem na wykresie wyników modelu.'));
+  side.append(c1, c2);
+  const status = el('p', 'status'); status.setAttribute('role', 'status');
+  const pH = new Plot({ xlabel: 'p', aria: 'Prawdopodobieństwo biegu przypisane przez model oknom testowym, osobno dla marszu i biegu, z progiem decyzji', yticks: [] });
+  const pR = new Plot({ equal: true, xlabel: R`\text{odsetek fałszywych alarmów}`, ylabel: R`\text{czułość}`, aria: 'Krzywa ROC z punktem odpowiadającym bieżącemu progowi' });
+  const hCard = plotCard('Wyniki modelu dla okien testowych <small>kliknij, aby ustawić próg</small>', pH,
+    legend([['dot', C.red, 'okna biegu (u góry)'], ['dot', C.ink3, 'okna marszu (u dołu)'], ['line', C.black, 'próg decyzji'], ['ring', C.black, 'błędne decyzje']]));
+  hCard.append(el('p', 'note', 'Na prawo od progu model zgłasza bieg. Punkty rozsunięto w pionie, aby się nie zasłaniały.'));
+  const rCard = plotCard('Krzywa ROC', pR, legend([['line', C.green, 'wybrany model'], ['line', C.ghost, 'pozostałe modele'], ['dash', C.ink3, 'zgadywanie losowe'], ['dot', C.black, 'bieżący próg']]));
+  rCard.append(el('p', 'note', 'Lewy górny róg oznacza model idealny: wszystkie biegi wykryte, żadnego fałszywego alarmu.'));
+  const plots = el('div', 'plots'); plots.append(hCard, rCard);
+  const cm = el('section', 'card');
+  cm.innerHTML = `<h3 class="card-h">Macierz pomyłek dla bieżącego progu</h3><div class="tblw"><table class="cm"><thead><tr><th></th><th>Model zgłasza: bieg</th><th>Model zgłasza: marsz</th></tr></thead><tbody>
+    <tr><th>W rzeczywistości: bieg</th><td class="ok"><b data-k="tp"></b><span>wykryte biegi (TP)</span></td><td class="err"><b data-k="fn"></b><span>przeoczenia (FN)</span></td></tr>
+    <tr><th>W rzeczywistości: marsz</th><td class="err"><b data-k="fp"></b><span>fałszywe alarmy (FP)</span></td><td class="ok"><b data-k="tn"></b><span>poprawnie rozpoznane marsze (TN)</span></td></tr></tbody></table></div>`;
+  const stats = Stats([['tpr', 'Czułość', 'tpr'], ['fpr', 'Odsetek fałszywych alarmów', 'fpr'], ['spec', 'Swoistość', 'fpr'], ['acc', 'Trafność', 'accur'], ['prec', 'Zgłoszenia biegu, które są biegiem', null], ['auc', 'Pole pod krzywą ROC (AUC)', 'auc']]);
+  const chal = Challenge('praktyka-klasyfikator', R`Ten sam schemat ma posłużyć w badaniu przesiewowym, w którym nie wolno przeoczyć ani jednego przypadku. Dobierz cechy modelu, karę i próg tak, aby model wykrył wszystkie $${NP}$ okna biegu i podniósł najwyżej $35$ fałszywych alarmów.`);
+  main.append(status, plots, cm, stats.el, chal.el); lab.append(side, main);
+
+  const jit = i => ((i * 2654435761 >>> 0) % 1000) / 1000, YJ = YT.map((y, i) => (y ? 0.55 + 0.32 * jit(i) : 0.06 + 0.36 * jit(i)));
+  function draw() {
+    const F = get(S.mi, S.lam), c = PM.confusion(F.p, YT, S.thr), pts = F.p.map((p, i) => [p, YJ[i]]);
+    pH.setView(-0.02, 1.02, 0, 1);
+    pH.draw = q => {
+      const g = q.c; g.fillStyle = C.greyT; g.fillRect(q.X(S.thr), q.Y(1), q.X(1.02) - q.X(S.thr), q.Y(0) - q.Y(1));
+      q.hline(0.5, { color: C.line2 });
+      q.dots(pts.filter((_, i) => !YT[i]), { color: C.ink3, r: 2.6, alpha: 0.6 }); q.dots(pts.filter((_, i) => YT[i]), { color: C.red, r: 2.6, alpha: 0.6 });
+      q.dots(pts.filter((_, i) => (F.p[i] >= S.thr) !== !!YT[i]), { fill: null, stroke: C.black, color: C.black, r: 5, lw: 1.5 });
+      q.vline(S.thr, { color: C.black, width: 2.2 });
+      q.label(S.thr, 0.985, [['model zgłasza bieg →', 'b']], { dx: 8, size: 14 }); q.label(S.thr, 0.985, [['← model zgłasza marsz', 'b']], { dx: -8, align: 'right', size: 14 });
+    };
+    pH.render();
+    pR.setView(-0.03, 1.03, -0.03, 1.03);
+    pR.draw = q => {
+      q.seg(0, 0, 1, 1, { dash: [5, 4], color: C.ink3, width: 1.4 });
+      MODELS.forEach((m, i) => { if (i !== S.mi) q.path(get(i, S.lam).roc.pts, { color: C.ghost, width: 1.5 }); });
+      q.path(F.roc.pts, { color: C.green, width: 2.6 }); q.dots([[c.fpr, c.tpr]], { color: C.black, r: 6, stroke: '#fff', lw: 1.5 });
+    };
+    pR.render();
+    for (const k of ['tp', 'fn', 'fp', 'tn']) cm.querySelector(`[data-k=${k}]`).textContent = c[k];
+    stats.set({ tpr: pct(c.tpr), fpr: pct(c.fpr), spec: pct(1 - c.fpr), acc: pct(c.acc), prec: Number.isFinite(c.prec) ? pct(c.prec) : '—', auc: num(F.roc.auc, 4) });
+    wBox.innerHTML = `<span class="pr-wt">Wagi po uczeniu</span><dl class="pr-wl">${MODELS[2].cols.map(k => { const j = MODELS[S.mi].cols.indexOf(k); return `<div><dt>${NAMES[k]}</dt><dd>${j < 0 ? '—' : num(F.w[j + 1], 3)}</dd></div>`; }).join('')}<div><dt>wyraz wolny</dt><dd>${num(F.w[0], 3)}</dd></div></dl>`;
+    chal.set(c.fn === 0 && c.fp <= 35, `przeoczenia: ${c.fn}, fałszywe alarmy: ${c.fp}.`);
+    status.textContent = `Przy progu ${num(S.thr, 2)} model wykrywa ${c.tp} z ${NP} okien biegu i podnosi ${plN(c.fp, 'fałszywy alarm', 'fałszywe alarmy', 'fałszywych alarmów')} na ${NN} okien marszu.`;
+  }
+  mC.onchange = v => { S.mi = v; draw(); }; lC.onchange = v => { S.lam = v; draw(); }; tS.oninput = v => { S.thr = v; draw(); };
+  pH.pickable(x => { tS.set(Math.round(Math.max(0.01, Math.min(0.99, x)) * 100) / 100); });
+  root._live = () => { const F = get(S.mi, S.lam), c = PM.confusion(F.p, YT, S.thr); return { thr: `$p_{\\text{próg}}=${tn(S.thr, 2)}$`, confm: `TP = ${c.tp}, FP = ${c.fp}, FN = ${c.fn}, TN = ${c.tn}`, tpr: `${c.tp} z ${NP}, czyli ${pct(c.tpr)}`, fpr: `${c.fp} z ${NN}, czyli ${pct(c.fpr)}; swoistość: ${pct(1 - c.fpr)}`,
+    auc: `wybrany model: ${num(F.roc.auc, 4)}`, accur: `dane testowe: ${pct(c.acc)}`, ridgelam: `$\\lambda=${S.lam}$`, nsamp: `$n=${TR.length}$ okien uczących`, wcoef: `wagi cech: $${tv(F.w.slice(1), 3)}$`, icept: `$b=${tn(F.w[0], 3)}$` }; };
+
+  // ---------- numerically stable logistic function
+  const sg = el('section', 'card pr-sig');
+  sg.innerHTML = `<h3 class="pipe-h">Funkcja logistyczna, która nie zawodzi dla dużych liczb</h3><div class="pr-sig-in"><div class="prose">${md(R`Wzór $\sigma(z)=\dfrac{1}{1+e^{-z}}$ jest poprawny matematycznie, ale w arytmetyce zmiennoprzecinkowej zawodzi. Liczby podwójnej precyzji kończą się w okolicy $10^{308}$, więc $e^{710}$ jest już nieskończonością. Dla dużego ujemnego $z$ wyrażenie $e^{-z}$ przepełnia zakres (overflow).
+
+Równoważny wzór $\sigma(z)=\dfrac{e^{z}}{1+e^{z}}$ ma ten sam kłopot dla dużego dodatniego $z$, a wtedy wynikiem jest iloraz dwóch nieskończoności, czyli wartość nieokreślona (NaN).
+
+**Rozwiązanie.** Dla $z\ge 0$ stosuje się pierwszy wzór, a dla $z<0$ drugi. Funkcja wykładnicza dostaje wtedy zawsze argument niedodatni i nigdy nie przepełnia zakresu.
+
+**Druga pułapka.** Entropia krzyżowa zawiera $\ln p$. Gdy model jest całkowicie pewny i się myli, $p$ zaokrągla się do zera, a $\ln 0=-\infty$. Dlatego do argumentu logarytmu dodaje się bardzo małą stałą.`)}</div><div class="pr-sig-demo"></div></div>`;
+  const zS = Slider({ label: R`Wynik liniowy $z$`, aria: 'wynik liniowy z', min: -800, max: 800, step: 10, value: -800 });
+  const zt = el('div', 'tblw'), demo = sg.querySelector('.pr-sig-demo'); demo.append(zS.el, zt);
+  demo.append(el('p', 'note', 'Wartości obliczono w tej przeglądarce, w tej samej arytmetyce podwójnej precyzji, której używa Python. Biblioteka NumPy przy przepełnieniu dodatkowo wypisuje ostrzeżenie (<code>overflow encountered in exp</code>).'));
+  const fx = v => (Number.isNaN(v) ? { t: 'NaN', bad: true } : !Number.isFinite(v) ? { t: v > 0 ? '∞' : '−∞', bad: true } : { t: num(v, 5), bad: false });
+  function drawZ() {
+    const z = zS.value, en = Math.exp(-z), ep = Math.exp(z), a = 1 / (1 + en), b = ep / (1 + ep), s = PM.sigmoid(z), cell = (v, res) => { const f = fx(v); return `<td class="${f.bad || (res && Number.isNaN(v)) ? 'bad' : ''}">${f.t}</td>`; };
+    zt.innerHTML = `<table class="tbl fixedt pr-zt"><thead><tr><th>Wzór</th><th>Funkcja wykładnicza</th><th>Wynik</th></tr></thead><tbody>
+      <tr><td>${K(R`\dfrac{1}{1+e^{-z}}`)}</td>${cell(en)}${cell(a, true)}</tr><tr><td>${K(R`\dfrac{e^{z}}{1+e^{z}}`)}</td>${cell(ep)}${cell(b, true)}</tr>
+      <tr class="hl"><td>wersja stabilna</td>${cell(z >= 0 ? en : ep)}${cell(s, true)}</tr><tr><td>kara ${K(R`-\ln p`)} dla etykiety 1</td><td></td>${cell(-Math.log(s), true)}</tr></tbody></table>`;
+  }
+  zS.oninput = drawZ;
+
+  const setM = (mi, lam, thr) => { mC.set(mi, false); lC.set(lam, false); S.mi = mi; S.lam = lam; tS.set(thr); };
+  const F0 = get(0, 0), cA = PM.confusion(F0.p, YT, 0.5), cB = PM.confusion(F0.p, YT, 0.2), cC = PM.confusion(F0.p, YT, 0.8), A0 = get(2, 0), A1 = get(2, 0.01), aucs = MODELS.map((m, i) => `${m.label}: $${tn(get(i, 0).roc.auc, 3)}$`).join('; ');
+  const missions = Missions('praktyka-klasyfikator', [
+    { t: 'Przesuń próg', q: R`Wybierz model z jedną cechą, „średnia”, i przesuwaj próg decyzji. **Zastanów się:** których błędów przybywa, gdy próg maleje, a których, gdy rośnie? Czy istnieje próg, przy którym znikają oba rodzaje błędów?`,
+      acts: [['Próg 0.5', () => setM(0, 0, 0.5)], ['Próg 0.2', () => setM(0, 0, 0.2)], ['Próg 0.8', () => setM(0, 0, 0.8)]],
+      a: R`Przy progu $0.5$ model wykrywa ${cA.tp} z ${NP} biegów i podnosi ${plN(cA.fp, 'fałszywy alarm', 'fałszywe alarmy', 'fałszywych alarmów')}. Po obniżeniu progu do $0.2$ liczba wykrytych biegów rośnie do ${cB.tp}, ale liczba fałszywych alarmów do ${cB.fp}. Podwyższenie do $0.8$ zmniejsza liczbę alarmów do ${cC.fp}, lecz liczba przeoczonych biegów rośnie do ${cC.fn}. Zakresy wyników obu klas nachodzą na siebie, więc żaden próg nie usuwa obu rodzajów błędów naraz: można tylko wybrać, których ma być mniej.` },
+    { t: 'Jaki próg do jakiego zastosowania', q: R`Rozważ dwa zastosowania tego samego modelu. W pierwszym zegarek sam zaczyna zapis treningu. W drugim ten sam schemat służy do badania przesiewowego, w którym „bieg” oznacza podejrzenie choroby. **Zastanów się:** w którą stronę przesunąć próg w każdym z nich?`,
+      acts: [['Mało fałszywych alarmów', () => setM(0, 0, 0.8)], ['Wysoka czułość', () => setM(0, 0, 0.2)]],
+      a: R`Zegarek, który co chwilę zaczyna zapis podczas spaceru, szybko zostanie wyłączony, więc tam warto ograniczać fałszywe alarmy wyższym progiem, godząc się na utratę początku części treningów. W badaniu przesiewowym przeoczenie choroby jest znacznie groźniejsze niż skierowanie zdrowej osoby na dodatkowe badanie, więc próg się obniża i dąży do wysokiej czułości. Próg nie jest własnością modelu, tylko decyzją o tym, ile kosztuje każdy z błędów. Model pozostaje ten sam.` },
+    { t: 'Krzywa ROC i porównanie modeli', q: R`Przesuwaj próg i obserwuj czarny punkt na krzywej ROC. Potem przełączaj cechy modelu. **Zastanów się:** co zmienia próg, a co zmiana modelu? Który model jest najlepszy niezależnie od progu?`,
+      acts: MODELS.map((m, i) => [m.label, () => setM(i, 0, 0.5)]),
+      a: R`Próg przesuwa punkt wzdłuż krzywej: w prawo i w górę, gdy maleje. Sama krzywa się nie zmienia, bo opisuje model, a nie decyzję. Lepszy model ma krzywą bliżej lewego górnego rogu, czyli większe pole pod nią. Pola AUC dla trzech modeli: ${aucs}. Liczba ta jest prawdopodobieństwem, że losowo wybrane okno biegu dostanie wyższy wynik niż losowo wybrane okno marszu. Zależy tylko od uporządkowania wyników, dlatego służy do porównywania modeli i do wyboru hiperparametrów, zanim ktokolwiek ustali próg.` },
+    { t: 'Współliniowe cechy w klasyfikatorze', q: R`Wybierz model z czterema cechami i porównaj wagi po uczeniu bez kary i z karą $\lambda=0.01$. Odchylenie standardowe i rozstęp są silnie skorelowane (współczynnik korelacji $0.93$). **Zastanów się:** co dzieje się z ich wagami? Jak zmienia się pole AUC na nowych osobach?`,
+      acts: [[R`Cztery cechy, $\lambda=0$`, () => setM(2, 0, 0.5)], [R`Cztery cechy, $\lambda=0.01$`, () => setM(2, 0.01, 0.5)], [R`Cztery cechy, $\lambda=1$`, () => setM(2, 1, 0.5)]],
+      a: R`Bez kary wagi dwóch skorelowanych cech wynoszą $${tn(A0.w[1], 3)}$ i $${tn(A0.w[2], 3)}$: są duże i mają przeciwne znaki, dokładnie jak w długiej dolinie z części 2. Model twierdzi, że większy rozstęp przyspieszenia przemawia za marszem, co nie ma sensu. Z karą $\lambda=0.01$ wagi maleją do $${tn(A1.w[1], 3)}$ i $${tn(A1.w[2], 3)}$, a pole AUC na nowych osobach rośnie z $${tn(A0.roc.auc, 4)}$ do $${tn(A1.roc.auc, 4)}$. Zbyt silna kara spłaszcza z kolei wszystkie prawdopodobieństwa w stronę $0.5$: uporządkowanie okien prawie się nie zmienia, ale przy progu $0.5$ przybywa błędów, więc próg trzeba dobrać na nowo.` },
+    { t: 'Dlaczego trafność nie wystarcza', q: R`W tych danych okien biegu i marszu jest tyle samo. Wyobraź sobie tydzień noszenia zegarka: na $1000$ okien tylko $50$ to bieg. **Zastanów się:** jaką trafność ma „model”, który zawsze odpowiada „marsz”? Jaką ma czułość?`,
+      a: R`Trafność wynosi $950/1000=95\%$, a czułość $0\%$: taki model nie wykrywa ani jednego biegu, a mimo to wygląda na bardzo dobry. Gdy klasy są nierówno liczne, a w medycynie jest tak prawie zawsze, trafność mówi głównie o tym, która klasa jest częstsza. Dlatego podaje się macierz pomyłek, czułość razem ze swoistością oraz pole AUC, które nie zależą od proporcji klas.` },
+  ]);
+  root.append(story, lab, el('h3', 'h-sec', 'Misje: najpierw spróbuj przewidzieć, potem poeksperymentuj'), missions, sg);
+  draw(); drawZ();
+  return { el: root };
+}
+
+
+/* =====================================================================
+   Menu, routing (#topic, #topic-lab, #topic-test, #porownanie, #kod, #bledy, #ml, #praktyka-<part>) and page chrome
    ===================================================================== */
 (function () {
   const app = document.getElementById('app');
@@ -4651,6 +5666,11 @@ $$f(w,\ b)=-\frac{1}{n}\sum_{i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]$$
     if (opened) { const all = totals.every(v => v !== null), n = totals.reduce((a, v) => a + (v || 0), 0); out.push([all && opened >= n ? 'full' : 'part', 'Misje: ' + opened + (all ? ' z ' + n : '')]); }
     if (tried) out.push([first === QUIZ[t.id].length ? 'full' : 'part', `Sprawdź się: ${first} z ${QUIZ[t.id].length}`]);
     return out.length ? `<div class="tprog">${out.map(([c, s]) => `<span class="${c}">${s}</span>`).join('')}</div>` : '';
+  }
+  function pprog(q) {   // progress chips of one part of the practice page
+    if (q.id === 'pytania') { const s = Store.get('q:' + PRACTICE.id, null), n = QUIZ[PRACTICE.id].length; if (!s || !Array.isArray(s.s) || !s.s.some(a => a.t || a.shown)) return ''; const first = s.s.filter(a => a.ok && a.t === 1).length; return `<div class="tprog"><span class="${first === n ? 'full' : 'part'}">Sprawdź się: ${first} z ${n}</span></div>`; }
+    const k = Store.get('m:' + PRACTICE.id + '-' + q.id, []).length, n = Store.get('mt:' + PRACTICE.id + '-' + q.id, null);
+    return k ? `<div class="tprog"><span class="${n !== null && k >= n ? 'full' : 'part'}">Misje: ${k}${n !== null ? ' z ' + n : ''}</span></div>` : '';
   }
   function hint(host) {
     if (Store.get('hint-off', false)) return;
@@ -4703,6 +5723,11 @@ $$f(w,\ b)=-\frac{1}{n}\sum_{i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]$$
       <section class="extras">${EXTRA.map(x => `
         <article class="xcard"><div><h3><a href="#${x.id}">${x.title}</a><span class="tag">${x.tag}</span></h3><p>${x.menu}</p>${x.id === 'bledy' && Store.get('bugs', null) ? `<div class="tprog"><span class="part">Rozpoznane: ${Store.get('bugs').s.filter(a => a.ok).length} z ${Store.get('bugs').s.length}</span></div>` : ''}</div><a class="btn sm" href="#${x.id}">Otwórz</a></article>`).join('')}
       </section>
+      <h2 class="h-sec extras-h">${PRACTICE.title}</h2>
+      <p class="pr-lead">${PRACTICE.lead}</p>
+      <section class="extras six">${PRACTICE.parts.map((q, j) => `
+        <article class="xcard"><div><h3><a href="#${PRACTICE.id}-${q.id}">${q.title}</a><span class="tag">${j < PRACTICE.parts.length - 1 ? 'Część ' + (j + 1) : 'Pytania'}</span></h3><p>${q.menu}</p>${pprog(q)}</div><a class="btn sm" href="#${PRACTICE.id}-${q.id}">Otwórz</a></article>`).join('')}
+      </section>
       <p class="clear">Postęp (ukończone kroki, otwarte odpowiedzi do misji i wyniki pytań) jest zapisywany wyłącznie w tej przeglądarce i nigdzie nie jest wysyłany. <button type="button" class="btn sm link">Wyczyść postęp</button></p>`;
     const clr = m.querySelector('.clear button');
     clr.addEventListener('click', () => {
@@ -4740,18 +5765,35 @@ $$f(w,\ b)=-\frac{1}{n}\sum_{i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]$$
     const pager = el('nav', 'pager'); pager.setAttribute('aria-label', 'Sąsiednie strony');
     pager.innerHTML = x === INTRO ? `<a class="btn" href="#menu">← Wszystkie tematy</a><a class="btn pri" href="#${first.id}">Dalej: ${first.n}. ${first.title} →</a>`
       : (prev ? `<a class="btn" href="#${prev.id}">← ${prev.title}</a>` : `<a class="btn" href="#${last.id}">← ${last.n}. ${last.title}</a>`) +
-      (next ? `<a class="btn pri" href="#${next.id}">Dalej: ${next.title} →</a>` : `<a class="btn pri" href="#menu">Wróć do spisu tematów</a>`);
+      (next ? `<a class="btn pri" href="#${next.id}">Dalej: ${next.title} →</a>` : `<a class="btn pri" href="#${PRACTICE.id}">Dalej: ${PRACTICE.title} →</a>`);
     m.append(head, cache[x.id].el, pager);
     return m;
+  }
+
+  function practice(pid) {   // one page in several parts, each with its own address
+    const parts = PRACTICE.parts, i = Math.max(0, parts.findIndex(q => q.id === pid)), p = parts[i], prev = parts[i - 1], next = parts[i + 1], lastX = EXTRA[EXTRA.length - 1], quiz = i === parts.length - 1;
+    const m = el('main'); m.dataset.ctx = PRACTICE.id;
+    const head = el('div');
+    head.innerHTML = `<div class="thead"><h1>${PRACTICE.title}</h1><div class="crumb"><a href="#menu">← Wszystkie tematy</a><span>${quiz ? 'Pytania' : `Część ${i + 1} z ${parts.length - 1}`}</span><span class="tag">${PRACTICE.tag}</span></div></div>
+      <nav class="tabs many" aria-label="Części strony">${parts.map((q, j) => `<a href="#${PRACTICE.id}-${q.id}" class="${j === i ? 'on' : ''}" ${j === i ? 'aria-current="page"' : ''}>${j < parts.length - 1 ? `<small>${j + 1}</small>` : ''}${q.tab}</a>`).join('')}</nav>`;
+    hint(head);
+    const key = PRACTICE.id + ':' + p.id;
+    if (!cache[key]) cache[key] = p.make();
+    const pager = el('nav', 'pager'); pager.setAttribute('aria-label', 'Sąsiednie części');
+    pager.innerHTML = (prev ? `<a class="btn" href="#${PRACTICE.id}-${prev.id}">← ${prev.title}</a>` : `<a class="btn" href="#${lastX.id}">← ${lastX.title}</a>`) +
+      (next ? `<a class="btn pri" href="#${PRACTICE.id}-${next.id}">Dalej: ${next.title} →</a>` : `<a class="btn pri" href="#menu">Wróć do spisu tematów</a>`);
+    m.append(head, cache[key].el, pager);
+    return { m, p, i };
   }
 
   function route() {
     stopAll();
     const h = decodeURIComponent(location.hash.slice(1)), suf = (h.match(/-(lab|test)$/) || [])[1], id = h.replace(/-(lab|test)$/, ''), t = TOPICS.find(x => x.id === id), x = [INTRO, ...EXTRA].find(e => e.id === h);
-    const page = t ? topic(t, suf || 'walk') : x ? extra(x) : menu();
+    const pr = h === PRACTICE.id || h.startsWith(PRACTICE.id + '-') ? practice(h.slice(PRACTICE.id.length + 1)) : null;
+    const page = t ? topic(t, suf || 'walk') : x ? extra(x) : pr ? pr.m : menu();
     const foot = el('footer', '', 'Materiały do przedmiotu Podstawy Metod Komputerowych w Obliczeniach Inżynierskich, AGH. Strona działa bez połączenia z internetem. Obliczenia są wykonywane w przeglądarce w arytmetyce podwójnej precyzji; zaokrąglane są wyłącznie wyświetlane liczby.');
     app.replaceChildren(bar(t ? t.id : x ? x.id : ''), page, foot);
-    document.title = (t ? `${t.n}. ${t.title} | ` : x ? `${x.title} | ` : '') + 'PMK | Optymalizacja';
+    document.title = (t ? `${t.n}. ${t.title} | ` : x ? `${x.title} | ` : pr ? `${pr.p.title} | ` : '') + 'PMK | Optymalizacja';
     window.scrollTo(0, 0);
   }
 

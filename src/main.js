@@ -1,5 +1,5 @@
 /* =====================================================================
-   Menu, routing (#topic, #topic-lab, #topic-test, #porownanie, #kod, #bledy, #ml) and page chrome
+   Menu, routing (#topic, #topic-lab, #topic-test, #porownanie, #kod, #bledy, #ml, #praktyka-<part>) and page chrome
    ===================================================================== */
 (function () {
   const app = document.getElementById('app');
@@ -30,6 +30,11 @@
     if (opened) { const all = totals.every(v => v !== null), n = totals.reduce((a, v) => a + (v || 0), 0); out.push([all && opened >= n ? 'full' : 'part', 'Misje: ' + opened + (all ? ' z ' + n : '')]); }
     if (tried) out.push([first === QUIZ[t.id].length ? 'full' : 'part', `Sprawdź się: ${first} z ${QUIZ[t.id].length}`]);
     return out.length ? `<div class="tprog">${out.map(([c, s]) => `<span class="${c}">${s}</span>`).join('')}</div>` : '';
+  }
+  function pprog(q) {   // progress chips of one part of the practice page
+    if (q.id === 'pytania') { const s = Store.get('q:' + PRACTICE.id, null), n = QUIZ[PRACTICE.id].length; if (!s || !Array.isArray(s.s) || !s.s.some(a => a.t || a.shown)) return ''; const first = s.s.filter(a => a.ok && a.t === 1).length; return `<div class="tprog"><span class="${first === n ? 'full' : 'part'}">Sprawdź się: ${first} z ${n}</span></div>`; }
+    const k = Store.get('m:' + PRACTICE.id + '-' + q.id, []).length, n = Store.get('mt:' + PRACTICE.id + '-' + q.id, null);
+    return k ? `<div class="tprog"><span class="${n !== null && k >= n ? 'full' : 'part'}">Misje: ${k}${n !== null ? ' z ' + n : ''}</span></div>` : '';
   }
   function hint(host) {
     if (Store.get('hint-off', false)) return;
@@ -82,6 +87,11 @@
       <section class="extras">${EXTRA.map(x => `
         <article class="xcard"><div><h3><a href="#${x.id}">${x.title}</a><span class="tag">${x.tag}</span></h3><p>${x.menu}</p>${x.id === 'bledy' && Store.get('bugs', null) ? `<div class="tprog"><span class="part">Rozpoznane: ${Store.get('bugs').s.filter(a => a.ok).length} z ${Store.get('bugs').s.length}</span></div>` : ''}</div><a class="btn sm" href="#${x.id}">Otwórz</a></article>`).join('')}
       </section>
+      <h2 class="h-sec extras-h">${PRACTICE.title}</h2>
+      <p class="pr-lead">${PRACTICE.lead}</p>
+      <section class="extras six">${PRACTICE.parts.map((q, j) => `
+        <article class="xcard"><div><h3><a href="#${PRACTICE.id}-${q.id}">${q.title}</a><span class="tag">${j < PRACTICE.parts.length - 1 ? 'Część ' + (j + 1) : 'Pytania'}</span></h3><p>${q.menu}</p>${pprog(q)}</div><a class="btn sm" href="#${PRACTICE.id}-${q.id}">Otwórz</a></article>`).join('')}
+      </section>
       <p class="clear">Postęp (ukończone kroki, otwarte odpowiedzi do misji i wyniki pytań) jest zapisywany wyłącznie w tej przeglądarce i nigdzie nie jest wysyłany. <button type="button" class="btn sm link">Wyczyść postęp</button></p>`;
     const clr = m.querySelector('.clear button');
     clr.addEventListener('click', () => {
@@ -119,18 +129,35 @@
     const pager = el('nav', 'pager'); pager.setAttribute('aria-label', 'Sąsiednie strony');
     pager.innerHTML = x === INTRO ? `<a class="btn" href="#menu">← Wszystkie tematy</a><a class="btn pri" href="#${first.id}">Dalej: ${first.n}. ${first.title} →</a>`
       : (prev ? `<a class="btn" href="#${prev.id}">← ${prev.title}</a>` : `<a class="btn" href="#${last.id}">← ${last.n}. ${last.title}</a>`) +
-      (next ? `<a class="btn pri" href="#${next.id}">Dalej: ${next.title} →</a>` : `<a class="btn pri" href="#menu">Wróć do spisu tematów</a>`);
+      (next ? `<a class="btn pri" href="#${next.id}">Dalej: ${next.title} →</a>` : `<a class="btn pri" href="#${PRACTICE.id}">Dalej: ${PRACTICE.title} →</a>`);
     m.append(head, cache[x.id].el, pager);
     return m;
+  }
+
+  function practice(pid) {   // one page in several parts, each with its own address
+    const parts = PRACTICE.parts, i = Math.max(0, parts.findIndex(q => q.id === pid)), p = parts[i], prev = parts[i - 1], next = parts[i + 1], lastX = EXTRA[EXTRA.length - 1], quiz = i === parts.length - 1;
+    const m = el('main'); m.dataset.ctx = PRACTICE.id;
+    const head = el('div');
+    head.innerHTML = `<div class="thead"><h1>${PRACTICE.title}</h1><div class="crumb"><a href="#menu">← Wszystkie tematy</a><span>${quiz ? 'Pytania' : `Część ${i + 1} z ${parts.length - 1}`}</span><span class="tag">${PRACTICE.tag}</span></div></div>
+      <nav class="tabs many" aria-label="Części strony">${parts.map((q, j) => `<a href="#${PRACTICE.id}-${q.id}" class="${j === i ? 'on' : ''}" ${j === i ? 'aria-current="page"' : ''}>${j < parts.length - 1 ? `<small>${j + 1}</small>` : ''}${q.tab}</a>`).join('')}</nav>`;
+    hint(head);
+    const key = PRACTICE.id + ':' + p.id;
+    if (!cache[key]) cache[key] = p.make();
+    const pager = el('nav', 'pager'); pager.setAttribute('aria-label', 'Sąsiednie części');
+    pager.innerHTML = (prev ? `<a class="btn" href="#${PRACTICE.id}-${prev.id}">← ${prev.title}</a>` : `<a class="btn" href="#${lastX.id}">← ${lastX.title}</a>`) +
+      (next ? `<a class="btn pri" href="#${PRACTICE.id}-${next.id}">Dalej: ${next.title} →</a>` : `<a class="btn pri" href="#menu">Wróć do spisu tematów</a>`);
+    m.append(head, cache[key].el, pager);
+    return { m, p, i };
   }
 
   function route() {
     stopAll();
     const h = decodeURIComponent(location.hash.slice(1)), suf = (h.match(/-(lab|test)$/) || [])[1], id = h.replace(/-(lab|test)$/, ''), t = TOPICS.find(x => x.id === id), x = [INTRO, ...EXTRA].find(e => e.id === h);
-    const page = t ? topic(t, suf || 'walk') : x ? extra(x) : menu();
+    const pr = h === PRACTICE.id || h.startsWith(PRACTICE.id + '-') ? practice(h.slice(PRACTICE.id.length + 1)) : null;
+    const page = t ? topic(t, suf || 'walk') : x ? extra(x) : pr ? pr.m : menu();
     const foot = el('footer', '', 'Materiały do przedmiotu Podstawy Metod Komputerowych w Obliczeniach Inżynierskich, AGH. Strona działa bez połączenia z internetem. Obliczenia są wykonywane w przeglądarce w arytmetyce podwójnej precyzji; zaokrąglane są wyłącznie wyświetlane liczby.');
     app.replaceChildren(bar(t ? t.id : x ? x.id : ''), page, foot);
-    document.title = (t ? `${t.n}. ${t.title} | ` : x ? `${x.title} | ` : '') + 'PMK | Optymalizacja';
+    document.title = (t ? `${t.n}. ${t.title} | ` : x ? `${x.title} | ` : pr ? `${pr.p.title} | ` : '') + 'PMK | Optymalizacja';
     window.scrollTo(0, 0);
   }
 
