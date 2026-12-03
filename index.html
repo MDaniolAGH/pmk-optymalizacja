@@ -621,6 +621,8 @@ p.hint { margin-bottom: 18px !important; }
 .pr-runs td, .pr-runs th { text-align: right; white-space: nowrap; } .pr-runs td:first-child, .pr-runs th:first-child { text-align: left; }
 .pr-sw { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--c); margin-right: 8px; vertical-align: middle; } .pr-sw.dash { border-top-style: dashed; }
 .pr-cmp .btn.link { margin-top: 6px; }
+.tape-n { min-height: 1.4em; color: var(--ink2); }
+.tape-zt { margin-top: 10px; } .tapez { position: relative; width: 100%; height: 46px; margin: 2px 0 6px; } .tapez canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 </style>
 </head>
@@ -5879,9 +5881,11 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
   const status = el('p', 'status'); status.setAttribute('role', 'status');
   const tapeCard = el('section', 'card');
   tapeCard.innerHTML = `<div class="plot-t">Dane treningowe w kolejności przetwarzania <small>jeden punkt to jeden oddech, kolor oznacza pobór tlenu</small></div><div class="tapec"><canvas role="img" aria-label="Wszystkie oddechy w kolejności, w jakiej trafiają do kolejnych paczek"></canvas></div>
-    ${legend([['sq', 'rgba(0,105,60,.15)', 'mały pobór tlenu'], ['sq', C.green, 'duży pobór tlenu'], ['sq', C.black, 'paczka użyta w ostatnim kroku'], ['sq', C.line2, 'próbki już użyte w tej epoce']])}
+    ${legend([['sq', 'rgba(0,105,60,.15)', 'mały pobór tlenu'], ['sq', C.green, 'duży pobór tlenu'], ['sq', C.black, 'paczka użyta w ostatnim kroku'], ['ring', C.red, 'ramka: paczka, którą wykorzysta następny krok'], ['line', C.ink2, 'ciemna kreska: początek kolejnej paczki'], ['sq', C.line2, 'próbki już użyte w tej epoce']])}
+    <p class="note tape-n" role="status"></p>
+    <div class="plot-t tape-zt">Następna paczka w powiększeniu <small>każda kratka to jeden oddech z ramki powyżej</small></div><div class="tapez"><canvas role="img" aria-label="Próbki paczki, którą wykorzysta następny krok, w powiększeniu"></canvas></div>
     <p class="note">Próbki przetwarzane są wierszami, od lewej do prawej. Bez tasowania wyraźnie widać kolejne testy: każdy zaczyna się jasno (małe obciążenie) i kończy ciemno (wysiłek maksymalny).</p>`;
-  const tw = tapeCard.querySelector('.tapec'), tcv = tw.querySelector('canvas');
+  const tw = tapeCard.querySelector('.tapec'), tcv = tw.querySelector('canvas'), tapeN = tapeCard.querySelector('.tape-n'), tz = tapeCard.querySelector('.tapez'), zcv = tz.querySelector('canvas'), ZMAX = 384, ZH = 46;
   const YMAX = Math.max(...P.y), SHADE = Array.from({ length: 24 }, (_, k) => `rgb(${Math.round(232 - 232 * k / 23)},${Math.round(242 - 137 * k / 23)},${Math.round(236 - 176 * k / 23)})`), LEVEL = P.y.map(v => Math.min(23, Math.floor(24 * v / YMAX)));
   function tape() {
     const w = tw.clientWidth; if (w < 40) return;
@@ -5893,6 +5897,28 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
     c.globalAlpha = 1;
     if (from >= 0) { c.fillStyle = C.black; const to = Math.min(N, from + S.B); if (S.B === 1) c.fillRect((from % COLS) * cw - 2, Math.floor(from / COLS) * cw - 2, cw + 4, cw + 4);
       else for (let r = Math.floor(from / COLS); r <= Math.floor((to - 1) / COLS); r++) { const a = Math.max(from, r * COLS), b = Math.min(to, (r + 1) * COLS); c.globalAlpha = 0.85; c.fillRect((a % COLS) * cw, r * cw, (b - a) * cw, Math.max(sz, 2)); } c.globalAlpha = 1; }
+    // how the samples are divided: a tick where each batch begins (left out when the batches are only a few cells long)
+    if (S.B >= 8 && S.B < N) { c.fillStyle = 'rgba(20,20,20,.6)'; for (let k = S.B; k < N; k += S.B) c.fillRect((k % COLS) * cw - 0.7, Math.floor(k / COLS) * cw, 1.4, sz); }
+    // frame around the batch the next step will use; after the last step of an epoch the order is about to change, so there is none
+    const a0 = Q.bi * S.B, b0 = Math.min(N, a0 + S.B);
+    if (!Q.done && a0 < N) {
+      const r0 = Math.floor(a0 / COLS), c0 = a0 % COLS, r1 = Math.floor((b0 - 1) / COLS), c1 = ((b0 - 1) % COLS) + 1, X = k => Math.min(w - 1, Math.max(1, k * cw)), Y = r => Math.min(h - 1, Math.max(1, r * cw));
+      c.strokeStyle = C.red; c.lineWidth = 2.6; c.lineJoin = 'miter'; c.beginPath();
+      if (r0 === r1) c.rect(X(c0), Y(r0), X(c1) - X(c0), Y(r0 + 1) - Y(r0));
+      else { c.moveTo(X(c0), Y(r0)); c.lineTo(X(COLS), Y(r0)); c.lineTo(X(COLS), Y(r1)); c.lineTo(X(c1), Y(r1)); c.lineTo(X(c1), Y(r1 + 1)); c.lineTo(X(0), Y(r1 + 1)); c.lineTo(X(0), Y(r0 + 1)); c.lineTo(X(c0), Y(r0 + 1)); c.closePath(); }
+      c.stroke();
+    }
+    tapeN.textContent = Q.done ? `Epoka zakończona: ${Q.bat === 1 ? 'jedyna paczka, czyli cały zbiór, została użyta' : 'wszystkie ' + plN(Q.bat, 'paczka została użyta', 'paczki zostały użyte', 'paczek zostało użytych')}.${Q.epoch < MAXE ? (S.shuffle ? ' Następny krok potasuje próbki i zacznie nową epokę.' : ' Następny krok zacznie nową epokę w tej samej kolejności.') : ''}`
+      : `Następny krok: paczka ${Q.bi + 1} z ${Q.bat} w tej epoce, ${b0 - a0 === 1 ? `próbka na pozycji ${b0}` : `próbki na pozycjach ${a0 + 1}–${b0} (${plN(b0 - a0, 'próbka', 'próbki', 'próbek')})`}.${b0 - a0 > ZMAX ? ` W powiększeniu pokazano pierwsze ${ZMAX}.` : ''}`;
+    // the same batch enlarged: with shuffling it is a mixture of all loads, without it nearly one shade
+    const zw = tz.clientWidth; if (zw < 40) return;
+    if (zcv.width !== Math.round(zw * dpr) || zcv.height !== Math.round(ZH * dpr)) { zcv.width = Math.round(zw * dpr); zcv.height = Math.round(ZH * dpr); }
+    const z = zcv.getContext('2d'); z.setTransform(dpr, 0, 0, dpr, 0, 0); z.clearRect(0, 0, zw, ZH);
+    if (!Q.done && a0 < N) {
+      const n = Math.min(b0 - a0, ZMAX), rows = n > 64 ? 2 : 1, cols = Math.ceil(n / rows), zc = (zw - 4) / cols, zr = (ZH - 4) / rows, gap = zc > 4 ? 1 : 0;
+      for (let k = 0; k < n; k++) { z.fillStyle = SHADE[LEVEL[Q.order[a0 + k]]]; z.fillRect(2 + (k % cols) * zc, 2 + Math.floor(k / cols) * zr, Math.max(1, zc - gap), zr - 1); }
+      z.strokeStyle = C.red; z.lineWidth = 2; z.strokeRect(1, 1, zw - 2, ZH - 2);
+    }
   }
   new ResizeObserver(() => { if (Q) tape(); }).observe(tw);
   const pL = new Plot({ xlabel: R`\text{epoka}`, ylabel: R`\mathcal{L}-\mathcal{L}^{*}`, ylog: true, aria: 'Nadwyżka straty ponad minimum w funkcji numeru epoki' });

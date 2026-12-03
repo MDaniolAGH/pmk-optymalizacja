@@ -608,3 +608,5 @@ p.hint { margin-bottom: 18px !important; }
 .pr-runs td, .pr-runs th { text-align: right; white-space: nowrap; } .pr-runs td:first-child, .pr-runs th:first-child { text-align: left; }
 .pr-sw { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--c); margin-right: 8px; vertical-align: middle; } .pr-sw.dash { border-top-style: dashed; }
 .pr-cmp .btn.link { margin-top: 6px; }
+.tape-n { min-height: 1.4em; color: var(--ink2); }
+.tape-zt { margin-top: 10px; } .tapez { position: relative; width: 100%; height: 46px; margin: 2px 0 6px; } .tapez canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
