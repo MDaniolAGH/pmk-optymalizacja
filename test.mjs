@@ -90,5 +90,12 @@ console.log('OK');
     const v0 = PM.valley(0, 0), v1 = PM.valley(0.98, 0); if (v0.steps !== 1 || v1.steps !== 398 || v0.bias > 1e-12) throw new Error('valley without penalty');
     close(v1.sd[0], 0.5 / Math.sqrt(2), 1e-12, 'valley sd, no penalty'); close(PM.valley(0.98, 100).bias, 0.36487, 1e-4, 'valley bias');
     console.log('valley c=0.98: kappa', v1.kappa.toFixed(1), '->', v.kappa.toFixed(2), '| GD steps', v1.steps, '->', v.steps, '| sd along', v1.sd[0].toFixed(3), '->', v.sd[0].toFixed(3), '| bias', v.bias.toFixed(3)); }
+  // part 1, shortened records and other athletes: reference values from scipy.optimize.curve_fit on the same slices (p0 = [80, 100])
+  { const ref = [[16, 120, 75.411, 3.849, 107.062, 1.921], [16, 60, 106.811, 28.949, 89.886, 18.193], [12, Infinity, 91.991, 1.759, 105.878, 0.681], [12, 120, 187.406, 17.139, 51.306, 9.879],
+      [5, Infinity, 125.570, 1.762, 106.353, 0.509], [3, Infinity, 144.012, 4.686, 87.568, 1.602], [10, Infinity, 252.769, 15.625, 101.901, 4.013], [10, 60, 31.442, 3.949, 168.184, 1.254], [1, Infinity, 574.800, 79.187, -65.503, 31.252]];
+    for (const [id, T, tau, st, yinf, sy] of ref) { const d = PM.recSlice(id, T), F = PM.hrFit(d.t, d.y, [80, 100], d.y0), tag = `fit ${id}/${T}`;
+      close(F.p[0], tau, 2e-3 * tau, tag + ' tau'); close(F.se[0], st, 2e-3 * st, tag + ' se tau'); close(F.p[1], yinf, 2e-3 * Math.abs(yinf), tag + ' yinf'); close(F.se[1], sy, 2e-3 * sy, tag + ' se yinf'); }
+    for (const [id, T] of [[12, 60], [5, 60], [3, 120], [3, 60], [1, 120], [1, 60]]) { const d = PM.recSlice(id, T), F = PM.hrFit(d.t, d.y, [80, 100], d.y0); if (!(F.p[0] >= 4999 || F.se[0] > F.p[0])) throw new Error(`fit ${id}/${T} should be reported as not determinable`); }
+    console.log('recovery fits: 9 slices agree with SciPy, 6 slices are reported as not determinable'); }
 }
 console.log('OK practice');
