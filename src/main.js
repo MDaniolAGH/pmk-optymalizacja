@@ -14,7 +14,7 @@
     { id: 'bledy', title: 'Znajdź błąd', tag: 'Diagnozowanie', make: () => BugsPage(),
       menu: 'Pięć przebiegów wygenerowanych przez implementacje z typowymi błędami. Rozpoznaj przyczynę po kształcie trajektorii i wykresie kosztu.' },
     { id: 'ml', title: 'Jak zegarek uczy się odróżniać marsz od biegu?', tag: 'Uczenie maszynowe', make: () => MlPage(),
-      menu: 'Ta sama metoda uczy modele. Prawdziwe dane z akcelerometru zegarka, klasyfikator o dwóch parametrach i gradient szacowany z małych porcji danych.' },
+      menu: 'Ta sama metoda uczy modele. Prawdziwe dane z akcelerometru zegarka, klasyfikator o dwóch parametrach i gradient szacowany z małych paczek danych (mini-batch).' },
   ];
   const INTRO = { id: 'wstep', title: 'Zanim zaczniesz: jak szybko tętno wraca do normy?', short: 'Wstęp', tag: 'Wprowadzenie', make: () => IntroPage(),
     menu: 'Skąd bierze się „mapa kosztu” i po co gradient? Przykład z życia: jak szybko tętno wraca do normy po biegu. Dwa parametry modelu to dwie osie mapy, a błąd dopasowania to jej wysokość.',
@@ -25,7 +25,7 @@
     7: { title: 'Jak działają metody optymalizacji', lead: 'Każdy algorytm jest najpierw rozpisany na konkretnych liczbach, a potem sprawdzany w eksperymentach: kiedy działa, a kiedy zawodzi.',
       sum: 'Wstęp, siedem tematów i cztery strony podsumowujące: gradient, spadek gradientu, metoda z momentem, dobór kroku, metoda Newtona, metoda Gaussa–Newtona i studium przypadku.' },
     8: { title: PRACTICE.title, lead: PRACTICE.lead,
-      sum: 'Wprowadzenie, pięć tematów na danych zmierzonych i pytania kontrolne: niepewność parametrów, regularyzacja, porcje danych, wiele minimów i ocena klasyfikatora.' },
+      sum: 'Wprowadzenie, pięć części na danych rzeczywistych i pytania kontrolne: niepewność parametrów, regularyzacja, mini-paczki, wiele minimów i ocena klasyfikatora.' },
   };
 
   /* what the student has already done in a topic, read from the browser store */
@@ -69,7 +69,7 @@
         <div>
           <div class="eyebrow">Podstawy Metod Komputerowych w Obliczeniach Inżynierskich | Optymalizacja</div>
           <h1>Jak znaleźć minimum funkcji kosztu?</h1>
-          <p class="lead">Interaktywne środowisko do samodzielnej nauki metod minimalizacji funkcji kosztu (cost function). Materiał obejmuje dwa laboratoria: w siódmym poznajesz metody od środka, na konkretnych liczbach, a w ósmym sprawdzasz na danych zmierzonych, co decyduje o tym, czy dopasowany model nadaje się do użytku.</p>
+          <p class="lead">Interaktywne środowisko do samodzielnej nauki metod minimalizacji funkcji kosztu. Materiał obejmuje dwa laboratoria: w siódmym poznajesz działanie metod na konkretnych przykładach liczbowych, a w ósmym sprawdzasz na danych pomiarowych, co decyduje o jakości i przydatności dopasowanego modelu.</p>
         </div>
         <div class="how">
           <h2>Jak pracować z każdym tematem</h2>
@@ -84,7 +84,7 @@
       <nav class="labs" aria-label="Laboratoria">${[7, 8].map(n => `
         <a class="labcard" href="#lab${n}"><span class="lab-n">Laboratorium ${n}</span><b>${LAB[n].title}</b><span>${LAB[n].sum}</span></a>`).join('')}
       </nav>
-      <p class="maplink"><a class="btn sm" href="#mapa">Mapa powiązań</a><span>Zobacz na jednym rysunku, jak tematy obu laboratoriów budują jeden na drugim i które pojęcie łączy każdą parę.</span></p>
+      <p class="maplink"><a class="btn sm" href="#mapa">Mapa powiązań</a><span>Zobacz na jednym rysunku, jak kolejne tematy obu laboratoriów opierają się na poprzednich i które pojęcie łączy każdą parę.</span></p>
       <section class="labsec" id="lab7" aria-labelledby="lab7-h">
         <header class="lab-h"><span class="lab-n">Laboratorium 7</span><h2 id="lab7-h">${LAB[7].title}</h2><p>${LAB[7].lead}</p></header>
         <div class="idea"><b>Wspólna idea:</b> lokalnie zastąp funkcję prostszym modelem i przejdź do jego minimum.
@@ -100,15 +100,15 @@
             <div class="topic-foot"><a class="btn pri sm" href="#${t.id}">Krok po kroku</a><a class="btn sm" href="#${t.id}-lab">Eksperymentuj</a><a class="btn sm" href="#${t.id}-test">Sprawdź się</a></div>
           </article>`).join('')}
         </div>
-        <h3 class="h-sec extras-h">Po przerobieniu tematów</h3>
+        <h3 class="h-sec extras-h">Na zakończenie</h3>
         <div class="extras">${EXTRA.map(x => `
           <article class="xcard"><div><h4><a href="#${x.id}">${x.title}</a><span class="tag">${x.tag}</span></h4><p>${x.menu}</p>${x.id === 'bledy' && Store.get('bugs', null) ? `<div class="tprog"><span class="part">Rozpoznane: ${Store.get('bugs').s.filter(a => a.ok).length} z ${Store.get('bugs').s.length}</span></div>` : ''}</div><a class="btn sm" href="#${x.id}">Otwórz</a></article>`).join('')}
         </div>
       </section>
       <section class="labsec" id="lab8" aria-labelledby="lab8-h">
         <header class="lab-h"><span class="lab-n">Laboratorium 8</span><h2 id="lab8-h">${LAB[8].title}</h2><p>${LAB[8].lead}</p></header>
-        <div class="idea"><b>Wspólna idea:</b> znalezione minimum trzeba jeszcze ocenić.
-          <span>Czy jest pewne?</span><span>Czy dane je wyznaczają?</span><span>Czy jest najgłębsze?</span><span>Jakie decyzje z niego wynikają?</span></div>
+        <div class="idea"><b>Wspólna idea:</b> samo znalezienie minimum nie wystarcza — trzeba je jeszcze ocenić.
+          <span>Jak duża jest niepewność?</span><span>Czy dane je wyznaczają?</span><span>Czy to minimum globalne?</span><span>Jak ocenić decyzje modelu?</span></div>
         <div class="topics">${PRACTICE.parts.filter(q => q.icon).map((q, j) => { const href = j ? `#${PRACTICE.id}-${q.id}` : '#' + PRACTICE.id; return `
           <article class="topic">
             <span class="topic-n">${q.n || 0}</span><svg viewBox="0 0 120 72" aria-hidden="true">${q.icon}</svg>
@@ -116,10 +116,10 @@
             <div class="topic-foot"><a class="btn pri sm" href="${href}">${j ? 'Otwórz' : 'Zacznij tutaj'}</a></div>
           </article>`; }).join('')}
         </div>
-        <h3 class="h-sec extras-h">Po przerobieniu tematów</h3>
+        <h3 class="h-sec extras-h">Na zakończenie</h3>
         <div class="extras duo">
           <article class="xcard"><div><h4><a href="#${PRACTICE.id}-pytania">Sprawdź się</a><span class="tag">Pytania</span></h4><p>${prPart('pytania').menu}</p>${pprog(prPart('pytania'))}</div><a class="btn sm" href="#${PRACTICE.id}-pytania">Otwórz</a></article>
-          <article class="xcard"><div><h4><a href="#mapa">Mapa powiązań</a><span class="tag">Orientacja</span></h4><p>Wszystkie tematy obu laboratoriów na jednym rysunku. Kliknięcie tematu pokazuje, na czym się opiera i dokąd prowadzi.</p></div><a class="btn sm" href="#mapa">Otwórz</a></article>
+          <article class="xcard"><div><h4><a href="#mapa">Mapa powiązań</a><span class="tag">Orientacja</span></h4><p>Wszystkie tematy obu laboratoriów na jednym schemacie. Po kliknięciu tematu zobaczysz, z jakich zagadnień korzysta i do których prowadzi.</p></div><a class="btn sm" href="#mapa">Otwórz</a></article>
         </div>
       </section>
       <p class="clear">Postęp (ukończone kroki, otwarte odpowiedzi do misji i wyniki pytań) jest zapisywany wyłącznie w tej przeglądarce i nigdzie nie jest wysyłany. <button type="button" class="btn sm link">Wyczyść postęp</button></p>`;
@@ -182,7 +182,7 @@
   function mapPage() {   // rebuilt on every visit, so that the progress marks are current
     const m = el('main'); m.dataset.ctx = 'mapa';
     const head = el('div');
-    head.innerHTML = `<div class="thead xhead"><h1>Mapa powiązań: jak tematy budują jeden na drugim</h1><div class="crumb"><a href="#menu">← Spis treści</a><span>Laboratoria 7 i 8</span><span class="tag">Orientacja</span></div></div>`;
+    head.innerHTML = `<div class="thead xhead"><h1>Mapa powiązań: jak kolejne tematy opierają się na poprzednich</h1><div class="crumb"><a href="#menu">← Spis treści</a><span>Laboratoria 7 i 8</span><span class="tag">Orientacja</span></div></div>`;
     const pager = el('nav', 'pager'); pager.setAttribute('aria-label', 'Dalej');
     pager.innerHTML = `<a class="btn" href="#menu">← Spis treści</a><a class="btn pri" href="#${PRACTICE.id}">Laboratorium 8: wprowadzenie →</a>`;
     m.append(head, MapPage().el, pager);

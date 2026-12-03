@@ -36,7 +36,7 @@ const G_ITER = /\^\{(\((?:[^(){}]|\{[^{}]*\})*\))\}/y, G_CWRE = /\\([a-zA-Z]+|[\
    - a function with its argument: f(x^{(k)}), \nabla f(x), g'(x_k), \cosh(x_0-1), e^{-k_e t},
    - a partial derivative written as a fraction, a sum with its limits, a square root, |...| and ||...||.
    The explanation shows the clicked form and lists the symbols inside it. */
-const G_SUF = [/\^\{\((?:[^(){}]|\{[^{}]*\})*\)\}/y, /\^\{\*\}/y, /\^\{\\top\}/y, /\^\{-1\}/y, /\^\{[+-]\}/y, /_\{[^{}]*\}/y, /_[0-9a-zA-Z]/y];
+const G_SUF = [/\^\{\((?:[^(){}]|\{[^{}]*\})*\)\}/y, /\^\{\*\}/y, /\^\{\\star\}/y, /\^\{\\top\}/y, /\^\{\\mathsf\{T\}\}/y, /\^\{-1\}/y, /\^\{[+-]\}/y, /_\{[^{}]*\}/y, /_[0-9a-zA-Z]/y];
 const G_RAW = [], G_RAWID = new Map();   // TeX of each clicked unit, shown as the heading of its explanation
 const G_INNER = [];                      // for compound units: the symbols inside, offered in the explanation
 function rawId(tex) { let id = G_RAWID.get(tex); if (id == null) { id = G_RAW.push(tex) - 1; G_RAWID.set(tex, id); } return id; }
@@ -44,14 +44,14 @@ const G_OWN = new Set(['fstar', 'alphaopt', 'betaopt', 'xstar', 'unitvec', 'JtJ'
 const G_FUN = new Set(['f', 'gfun', 'gprime', 'fprime', 'grad', 'hess', 'phi', 'conc', 'vrate', 'kappa', 'cosh', 'ln']);   // may be followed by an argument in parentheses
 const G_DFRAC = /\\frac\{\\partial\s*((?:[^{}]|\{[^{}]*\})*)\}\{\\partial\s*((?:[^{}]|\{[^{}]*\})*)\}/y;
 const G_DSLASH = /\\partial\s*(r_i|f)\/\\partial\s*(x_(?:\{[^{}]*\}|[0-9a-z])|V_\{\\max\}|K_m|\\theta_(?:\{[^{}]*\}|[0-9a-z]))/y;
-const G_SUM = /\\sum(?:_(?:\{[^{}]*\}|[0-9a-zA-Z]))?(?:\^(?:\{[^{}]*\}|[0-9a-zA-Z]))?/y, G_MIN = /\\min_(?:\{(?:[^{}]|\{[^{}]*\})*\}|[0-9a-zA-Z])/y;
+const G_SUM = /\\sum(?:_(?:\{(?:[^{}]|\{[^{}]*\})*\}|[0-9a-zA-Z]))?(?:\^(?:\{[^{}]*\}|[0-9a-zA-Z]))?/y, G_MIN = /\\min_(?:\{(?:[^{}]|\{[^{}]*\})*\}|[0-9a-zA-Z])/y;
 const G_SQRT = /\\sqrt\s*(\{(?:[^{}]|\{[^{}]*\})*\}|\\[a-zA-Z]+|[0-9a-zA-Z])/y;
 function unitMods(key, tex) {
   if (G_OWN.has(key)) return '';
   const m = [];
   if (/\^\{\(/.test(tex)) m.push('iter');
-  if (/\^\{\*\}/.test(tex)) m.push('star');
-  if (/\^\{\\top\}/.test(tex)) m.push('top');
+  if (/\^\{(?:\*|\\star)\}/.test(tex)) m.push('star');
+  if (/\^\{\\(?:top|mathsf\{T\})\}/.test(tex)) m.push('top');
   if (/\^\{-1\}/.test(tex)) m.push('inv');
   const s = tex.match(/_(?:\{([^{}]*)\}|([0-9a-zA-Z]))/);
   if (s) { const c = s[1] ?? s[2]; if (/^k([+-]\d+)?$/.test(c)) m.push('subk'); else if (/^(i|j|ij|\d+)$/.test(c)) m.push('subi'); }
@@ -63,7 +63,7 @@ const G_NOTE = {
   subk: R`Indeks dolny to **numer iteracji**: wartość tej wielkości w kroku o tym numerze. Numer $0$ oznacza wartość początkową.`,
   subi: R`Indeks dolny to **numer elementu**: współrzędnej wektora, wiersza lub kolumny macierzy albo pomiaru.`,
   star: R`Gwiazdka oznacza wartość **optymalną** albo dokładne rozwiązanie, do którego metoda ma dążyć.`,
-  top: R`Znak $\top$ oznacza **transpozycję**: wektor kolumnowy staje się wierszowy, dzięki czemu można go pomnożyć przez inny wektor lub macierz.`,
+  top: R`Znak $\top$ albo litera $\mathsf{T}$ w indeksie górnym oznacza **transpozycję**: wektor kolumnowy staje się wierszowy, dzięki czemu można go pomnożyć przez inny wektor lub macierz.`,
   inv: R`Wykładnik $-1$ oznacza **macierz odwrotną**. W obliczeniach nie wyznacza się jej jawnie: zamiast tego rozwiązuje się układ równań.`,
   expo: R`Litera $e$ z wykładnikiem to **funkcja wykładnicza**: liczba Eulera podniesiona do potęgi zapisanej u góry.`,
 };
@@ -103,6 +103,7 @@ function annot(src) {
       if (first(G_DFRAC, 'partial', m => m[1] + ' ' + m[2]) || first(G_DSLASH, 'partial', m => m[1] + ' ' + m[2])) continue;
       if (first(G_SUM, 'sum', () => '') || first(G_MIN, 'minop', () => '') || first(G_SQRT, 'sqrt', m => m[1])) continue;
     }
+    if (ch === '|' && src.startsWith('|\\mathcal{B}|', i)) { i = unit('bsize', i, i + 13); continue; }   // number of samples in a batch, not an absolute value
     if (ch === '|') { const j = bar(i); if (j > 0) { whole('abs', i, j + 1, src.slice(i + 1, j)); i = j + 1; continue; } }
     if (ch === 'e' && src[i + 1] === '^' && src[i + 2] === '{') { const c = match(i + 2, '{', '}'); if (c > 0) { whole('euler', i, c + 1, src.slice(i + 3, c), 'expo'); i = c + 1; continue; } }
     for (const [re, key] of G_ATOM) { re.lastIndex = i; if (re.exec(src)) { i = unit(key, i, re.lastIndex); continue scan; } }
@@ -187,29 +188,29 @@ const GLOSS = {
     how: [R`Wyznacza się go razem z wagą, przez minimalizację funkcji kosztu.`],
     why: R`Jest drugą osią mapy kosztu. Bez niego próg decyzji musiałby wypadać dokładnie w średniej wartości cechy.` },
   zfeat: { s: 'z', t: 'Cecha po standaryzacji',
-    what: R`Wartość cechy przeliczona tak, aby w danych uczących miała średnią $0$ i odchylenie standardowe $1$.`,
-    how: [R`Od wartości cechy odejmij jej średnią z danych uczących.`, R`Wynik podziel przez odchylenie standardowe cechy w danych uczących.`],
+    what: R`Wartość cechy przeliczona tak, aby w danych treningowych miała średnią $0$ i odchylenie standardowe $1$.`,
+    how: [R`Od wartości cechy odejmij jej średnią z danych treningowych.`, R`Wynik podziel przez odchylenie standardowe cechy w danych treningowych.`],
     why: R`Standaryzacja to rutynowy zabieg w uczeniu maszynowym. Dzięki niej dolina na mapie kosztu jest mniej wydłużona, więc spadek gradientu działa szybciej: to ten sam problem uwarunkowania, który pojawia się w tematach 2 i 3.` },
   prob: { s: 'p', t: 'Prawdopodobieństwo przewidywane przez model',
     what: R`Liczba z przedziału od $0$ do $1$, którą model przypisuje jednemu oknu pomiarowemu: jak bardzo jest przekonany, że to bieg. Symbol $p_i$ oznacza prawdopodobieństwo dla $i$-tego okna.`,
-    how: [R`Oblicz $u=w\,z+b$ dla cechy $z$ danego okna.`, R`Zastosuj funkcję logistyczną: $p=\sigma(u)$.`, R`Jeśli $p>0.5$, model rozpoznaje bieg, w przeciwnym razie marsz.`],
+    how: [R`Oblicz $u=w\,z+b$ dla cechy $z$ danego okna.`, R`Zastosuj funkcję sigmoidalną: $p=\sigma(u)$.`, R`Jeśli $p>0.5$, model rozpoznaje bieg, w przeciwnym razie marsz.`],
     why: R`Model nie odpowiada „tak” albo „nie”, tylko podaje stopień pewności. Dzięki temu funkcja kosztu jest gładka i ma gradient, którego potrzebuje algorytm uczenia.` },
-  sigmoid: { s: R`\sigma(u)`, t: 'Funkcja logistyczna (sigmoid)',
+  sigmoid: { s: R`\sigma(u)`, t: 'Funkcja sigmoidalna (sigmoid)',
     what: R`Funkcja $\sigma(u)=\dfrac{1}{1+e^{-u}}$, która dowolną liczbę zamienia na wartość z przedziału od $0$ do $1$. Dla $u=0$ daje $0.5$, dla dużych dodatnich $u$ zbliża się do $1$, a dla dużych ujemnych do $0$.`,
     how: [R`Oblicz $e^{-u}$.`, R`Dodaj $1$ i weź odwrotność.`],
     why: R`Pozwala interpretować wynik modelu jako prawdopodobieństwo. Jest gładka, więc funkcja kosztu ma gradient w każdym punkcie.` },
   ylabel: { s: 'y_i', t: 'Etykieta (label)',
-    what: R`Znana, poprawna odpowiedź dla $i$-tego okna danych uczących: $1$, jeśli osoba biegła, i $0$, jeśli szła.`,
+    what: R`Znana, poprawna odpowiedź dla $i$-tego okna danych treningowych: $1$, jeśli osoba biegła, i $0$, jeśli szła.`,
     how: [R`Etykiety pochodzą z protokołu zbierania danych: osoby wykonywały wskazaną czynność przez ustalony czas.`],
     why: R`Uczenie polega na dopasowaniu przewidywań modelu do etykiet. Bez etykiet nie da się obliczyć funkcji kosztu.` },
-  nsamp: { s: 'n', t: 'Liczba próbek uczących',
+  nsamp: { s: 'n', t: 'Liczba próbek treningowych',
     what: R`Liczba okien pomiarowych, na których model się uczy.`,
-    how: [R`Policz okna w zbiorze uczącym.`],
-    why: R`Koszt jest średnią po wszystkich próbkach. Gdy próbek jest bardzo dużo, gradient szacuje się z małej, losowej porcji danych zamiast ze wszystkich.` },
-  accur: { s: R`\text{trafność}`, t: 'Trafność klasyfikacji (accuracy)',
+    how: [R`Policz okna w zbiorze treningowym.`],
+    why: R`Koszt jest średnią po wszystkich próbkach. Gdy próbek jest bardzo dużo, gradient szacuje się z małej, losowej paczki danych zamiast ze wszystkich.` },
+  accur: { s: R`\text{dokładność}`, t: 'Dokładność klasyfikacji (accuracy)',
     what: R`Odsetek okien, dla których model podał poprawną odpowiedź.`,
     how: [R`Dla każdego okna sprawdź, czy przewidywanie (bieg, gdy $p>0.5$) zgadza się z etykietą.`, R`Podziel liczbę zgodnych odpowiedzi przez liczbę okien.`],
-    why: R`Funkcja kosztu służy algorytmowi, a trafność człowiekowi: mówi wprost, jak często model się myli. Liczy się przede wszystkim trafność na danych, których model nie widział podczas uczenia.` },
+    why: R`Funkcja kosztu służy algorytmowi, a dokładność człowiekowi: mówi wprost, jak często model się myli. Liczy się przede wszystkim dokładność na danych, których model nie widział podczas uczenia.` },
   tau: { s: R`\tau`, t: 'Stała czasowa',
     what: R`Parametr zaniku wykładniczego $e^{-t/\tau}$, wyrażony w sekundach. Mówi, jak szybko wielkość zbliża się do poziomu końcowego: po czasie $\tau$ odległość do tego poziomu maleje do około $37\%$ wartości początkowej, a po $3\tau$ do około $5\%$.`,
     how: [R`Nie da się jej odczytać z jednego pomiaru ani obliczyć gotowym wzorem, bo stoi w wykładniku.`, R`Wyznacza się ją razem z poziomem końcowym $y_{\infty}$, przez minimalizację funkcji kosztu.`],
@@ -286,8 +287,8 @@ const GLOSS = {
     what: R`Wartość współczynnika uczenia, dla której metoda zbiega najszybciej dla danej funkcji kwadratowej.`,
     how: [R`Dla metody spadku gradientu: $\alpha^{*}=\dfrac{2}{m+L}$, gdzie $m$ i $L$ to najmniejsza i największa krzywizna.`, R`Dla metody z momentem: $\alpha^{*}=\dfrac{4}{(\sqrt{L}+\sqrt{m})^2}$.`],
     why: R`Pokazuje, że najszybsza zbieżność nie wypada tuż pod granicą stabilności. Dla tej wartości błąd w kierunku stromym i w kierunku łagodnym maleje w tym samym tempie.` },
-  kappa: { s: R`\kappa`, t: 'Wskaźnik uwarunkowania (condition number)',
-    what: R`Stosunek największej krzywizny do najmniejszej: $\kappa=L/m$. Nazywany też liczbą warunkową. Dla macierzy jest to stosunek jej największej wartości własnej do najmniejszej.`,
+  kappa: { s: R`\kappa`, t: 'Współczynnik uwarunkowania (condition number)',
+    what: R`Stosunek największej krzywizny do najmniejszej: $\kappa=L/m$. Nazywany też wskaźnikiem uwarunkowania albo liczbą warunkową. Dla macierzy jest to stosunek jej największej wartości własnej do najmniejszej.`,
     how: [R`Wyznacz największą i najmniejszą wartość własną hesjanu albo macierzy $J^{\top}J$.`, R`Podziel pierwszą przez drugą.`],
     why: R`Mówi, jak bardzo wydłużona jest dolina funkcji kosztu. Dla $\kappa=1$ poziomice są okręgami i metoda spadku gradientu trafia w minimum bez trudu. Im większe $\kappa$, tym węższa dolina, wolniejsza zbieżność spadku gradientu i większa wrażliwość rozwiązania układu równań na błędy zaokrągleń.` },
   Lip: { s: R`L`, t: 'Największa krzywizna, stała Lipschitza gradientu',
@@ -297,7 +298,7 @@ const GLOSS = {
   mcurv: { s: R`m`, t: 'Najmniejsza krzywizna',
     what: R`Najmniejsza wartość własna hesjanu, czyli krzywizna funkcji w kierunku, w którym dolina jest najbardziej łagodna.`,
     how: [R`Dla funkcji kwadratowej odczytaj ją ze wzoru: to najmniejszy współczynnik przy kwadracie zmiennej. Dla obu funkcji kwadratowych z tej strony jest to $m=1$.`],
-    why: R`Decyduje o tym, jak wolno maleje błąd w kierunku łagodnym: w jednym kroku spadku gradientu mnoży się on przez $1-\alpha m$. Razem z $L$ tworzy wskaźnik uwarunkowania $\kappa=L/m$.` },
+    why: R`Decyduje o tym, jak wolno maleje błąd w kierunku łagodnym: w jednym kroku spadku gradientu mnoży się on przez $1-\alpha m$. Razem z $L$ tworzy współczynnik uwarunkowania $\kappa=L/m$.` },
   hstep: { s: R`h`, t: 'Krok różnicowy',
     what: R`Mała liczba, o którą przesuwamy argument funkcji, aby numerycznie oszacować pochodną.`,
     how: [R`Wybierz wartość $h$, typowo $10^{-5}$.`, R`Oblicz wartości funkcji w punktach przesuniętych o $+h$ i $-h$ wzdłuż jednej osi.`, R`Różnicę tych wartości podziel przez $2h$.`],
@@ -340,7 +341,7 @@ const GLOSS = {
     why: R`Dla $\beta=0$ metoda jest zwykłym spadkiem gradientu. Większe wartości dają dłuższą pamięć: gdy gradient ma stały kierunek, efektywny krok wydłuża się $1/(1-\beta)$ razy. Zbyt duże $\beta$ powoduje, że punkt mija minimum i długo wokół niego oscyluje.` },
   betaopt: { s: R`\beta^{*}`, t: 'Optymalny współczynnik momentu',
     what: R`Wartość współczynnika momentu, która dla funkcji kwadratowej daje najszybszą zbieżność.`,
-    how: [R`Oblicz wskaźnik uwarunkowania $\kappa=L/m$.`, R`Podstaw do wzoru $\beta^{*}=\Big(\dfrac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\Big)^2$.`],
+    how: [R`Oblicz współczynnik uwarunkowania $\kappa=L/m$.`, R`Podstaw do wzoru $\beta^{*}=\Big(\dfrac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}\Big)^2$.`],
     why: R`Dla źle uwarunkowanych zadań wychodzi blisko jedynki. Przy takim doborze liczba kroków rośnie jak $\sqrt{\kappa}$, a nie jak $\kappa$.` },
   v: { s: R`\mathbf{v}`, t: 'Prędkość, czyli bufor momentu (velocity buffer)',
     what: R`Wektor, w którym metoda z momentem gromadzi informację o poprzednich gradientach. Jest ważoną sumą wszystkich dotychczasowych gradientów, w której starsze mają coraz mniejszą wagę.`,
@@ -389,7 +390,7 @@ const GLOSS = {
   JtJ: { s: R`J^{\top}J`, t: 'Przybliżenie hesjanu w metodzie Gaussa–Newtona',
     what: R`Kwadratowa macierz, która w metodzie Gaussa–Newtona zastępuje hesjan funkcji kosztu.`,
     how: [R`Oblicz jakobian reszt.`, R`Pomnóż jego transpozycję przez niego samego. Dla $n$ parametrów wynik ma wymiar $n\times n$.`],
-    why: R`Pozwala wykonać krok podobny do kroku Newtona bez obliczania drugich pochodnych. Jest zawsze dodatnio półokreślona, więc krok nie prowadzi w kierunku wzrostu kosztu. Jej wskaźnik uwarunkowania decyduje o tym, jak wiarygodne jest rozwiązanie układu równań.` },
+    why: R`Pozwala wykonać krok podobny do kroku Newtona bez obliczania drugich pochodnych. Jest zawsze dodatnio półokreślona, więc krok nie prowadzi w kierunku wzrostu kosztu. Jej współczynnik uwarunkowania decyduje o tym, jak wiarygodne jest rozwiązanie układu równań.` },
   Jtr: { s: R`J^{\top}\mathbf{r}`, t: 'Gradient kosztu w zadaniu najmniejszych kwadratów',
     what: R`Wektor, który jest gradientem funkcji kosztu $\tfrac12\lVert\mathbf{r}\rVert^2$ względem parametrów.`,
     how: [R`Oblicz jakobian reszt i wektor reszt.`, R`Pomnóż transpozycję jakobianu przez wektor reszt.`],
@@ -418,7 +419,7 @@ const GLOSS = {
     what: R`Miara typowej wielkości losowego błędu, który dodano do każdego pomiaru.`,
     how: [R`Do dokładnej wartości modelu dodawana jest liczba losowa o rozkładzie normalnym ze średnią $0$ i odchyleniem standardowym $\sigma$.`],
     why: R`Szum ogranicza jakość dopasowania niezależnie od algorytmu. Im większe $\sigma$, tym wyższy koszt końcowy i tym bardziej oszacowane parametry różnią się od prawdziwych.` },
-  cond: { s: R`\kappa(J^{\top}J)`, t: 'Wskaźnik uwarunkowania macierzy układu',
+  cond: { s: R`\kappa(J^{\top}J)`, t: 'Współczynnik uwarunkowania macierzy układu',
     what: R`Stosunek największej wartości własnej macierzy $J^{\top}J$ do najmniejszej.`,
     how: [R`Oblicz macierz $J^{\top}J$ dla bieżących parametrów.`, R`Wyznacz jej wartości własne i podziel największą przez najmniejszą.`],
     why: R`Duża wartość oznacza, że układ równań jest źle uwarunkowany: małe zaburzenia danych mocno zmieniają rozwiązanie, a dolina funkcji kosztu jest długa i wąska.` },

@@ -29,13 +29,19 @@ Spis treści dzieli materiał na dwa laboratoria: Laboratorium 7 (wstęp, tematy
 oraz Laboratorium 8 (strona „Optymalizacja w praktyce”). Górny pasek ma przełącznik laboratoriów i pokazuje tematy
 tego, które jest aktualnie czytane; adresy `#lab7` i `#lab8` prowadzą do odpowiedniej części spisu treści.
 
+Oznaczenia i nazwy w Laboratorium 8 są takie same jak w notatnikach kursu do tego laboratorium: regularyzacja
+grzbietowa jako `J(x) = ‖Ax − b‖² + λ‖x‖²` z układem `(AᵀA + λI)x = Aᵀb`, strata `𝓛(w)`, paczka `𝓑` i reguła
+`w_{k+1} = w_k − α∇𝓛_𝓑(w_k)`, parametry `θ̂` (`popt`), macierz kowariancji `Σ` (`pcov`), `z = wᵀx`, `p̂ = σ(z)`;
+nazwy: mini-paczka, współczynnik uwarunkowania, dokładność, zbiór treningowy, ograniczenia pudełkowe. Zestawienie jest
+w komentarzu na początku `src/practice.js`.
+
 Laboratorium 8 otwiera wprowadzenie (`#praktyka`): jedna historia w pięciu pytaniach, która łączy części ze sobą
 i z metodami z Laboratorium 7, eksperyment „jedna dolina, trzy skutki” (kształt doliny kosztu a liczba kroków spadku
-gradientu, niepewność wag i działanie kary) oraz zestawienie idei, które wracają.
+gradientu, niepewność współczynników i działanie kary) oraz zestawienie idei, które wracają.
 
 Strona „Optymalizacja w praktyce” (`#praktyka-<część>`) w pięciu częściach, każda z opisem sytuacji, eksperymentem,
 wyzwaniem sprawdzanym na bieżąco i misjami: niepewność dopasowanych parametrów (macierz kowariancji), regularyzacja
-grzbietowa i wybór jej siły na danych walidacyjnych, stochastyczny spadek gradientu na porcjach danych (porcja, epoka,
+grzbietowa i wybór jej siły na danych walidacyjnych, stochastyczny spadek gradientu na mini-paczkach (paczka, epoka,
 tasowanie), minima lokalne i strategia wielu startów oraz ocena klasyfikatora (próg decyzji, macierz pomyłek, krzywa ROC,
 pole AUC). Części 1–3 korzystają z jednego zbioru zmierzonych danych (test wysiłkowy sportowców), części 4–5 z danych z zegarka. Zamyka ją jedenaście pytań kontrolnych.
 

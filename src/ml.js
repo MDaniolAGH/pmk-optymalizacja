@@ -52,10 +52,10 @@ Tutaj $z$ to cecha po standaryzacji (odjęta średnia, wynik podzielony przez od
 
 $$f(w,\ b)=-\frac{1}{n}\sum_{i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]$$
 
-**Co jest tu nowe.** W uczeniu maszynowym danych jest tak dużo, że gradientu nie oblicza się ze wszystkich naraz. W każdym kroku bierze się małą, losową porcję danych (mini-batch) i z niej szacuje kierunek. To stochastyczny spadek gradientu (stochastic gradient descent, SGD).`)}</div>
+**Co jest tu nowe.** W uczeniu maszynowym danych jest tak dużo, że gradientu nie oblicza się ze wszystkich naraz. W każdym kroku bierze się małą, losową paczkę danych (mini-batch) i z niej szacuje kierunek. To stochastyczny spadek gradientu (stochastic gradient descent, SGD).`)}</div>
     <div class="card intro-data"><h3 class="card-h">Dane: prawdziwe pomiary</h3>
       <dl class="kvs"><div class="kv"><dt>Czujnik</dt><dd>akcelerometr zegarka, 20 Hz</dd></div><div class="kv"><dt>Czynności</dt><dd>marsz i trucht</dd></div><div class="kv"><dt>Okno</dt><dd>5 sekund</dd></div>
-        <div class="kv"><dt>Dane uczące</dt><dd>${N} okien, ${WISDM.people[0]} osoby</dd></div><div class="kv"><dt>Dane testowe</dt><dd>${TE.length} okien, ${WISDM.people[1]} innych osób</dd></div></dl>
+        <div class="kv"><dt>Dane treningowe</dt><dd>${plN(N, 'okno', 'okna', 'okien')}, ${WISDM.people[0]} osoby</dd></div><div class="kv"><dt>Dane testowe</dt><dd>${TE.length} okien, ${WISDM.people[1]} innych osób</dd></div></dl>
       <p class="note">Źródło: Weiss, G. (2019). <em>WISDM Smartphone and Smartwatch Activity and Biometrics Dataset</em>. UCI Machine Learning Repository. <a href="https://doi.org/10.24432/C5HK59" rel="noopener">https://doi.org/10.24432/C5HK59</a>. Licencja CC BY 4.0. Z surowych zapisów obliczono cechy i wybrano po 9 okien na osobę i czynność.</p></div>`;
 
   // ---------- where the points come from: signal -> magnitude -> windows -> one number per window
@@ -82,7 +82,7 @@ $$f(w,\ b)=-\frac{1}{n}\sum_{i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]$$
 
 **5. Etykieta.** Wiadomo, co osoba robiła podczas nagrania, więc każde okno dostaje etykietę $y_i$: $0$ dla marszu, $1$ dla truchtu.
 
-**6. Zbiór danych.** To samo powtarzamy dla wszystkich osób. Każde okno staje się jednym punktem na wykresie „Dane i model”; cztery okna z tego przykładu są tam zaznaczone kwadratami. Na koniec cechę standaryzujemy, a osoby dzielimy na uczące i testowe.`)}</div><div class="pipe-plots"></div></div>`;
+**6. Zbiór danych.** To samo powtarzamy dla wszystkich osób. Każde okno staje się jednym punktem na wykresie „Dane i model”; cztery okna z tego przykładu są tam zaznaczone kwadratami. Na koniec cechę standaryzujemy, a osoby dzielimy na treningowe i testowe.`)}</div><div class="pipe-plots"></div></div>`;
   const who = Chips({ label: 'Osoba', aria: 'osoba', value: 0, options: DEMO.map((d, i) => ({ v: i, label: d.name })) });
   const act = Chips({ label: 'Czynność', aria: 'czynność', value: 'walk', options: [{ v: 'walk', label: 'marsz' }, { v: 'jog', label: 'trucht' }] });
   const feat = Chips({ label: 'Cecha dla modelu', aria: 'cecha dla modelu', value: 0, options: FEATS.map((f, i) => ({ v: i, label: f.name })) });
@@ -119,28 +119,28 @@ $$f(w,\ b)=-\frac{1}{n}\sum_{i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]$$
   const bS = Slider({ label: R`Wyraz wolny $b$`, aria: 'wyraz wolny b', min: VIEW[2], max: VIEW[3], step: 0.05, value: START[1] });
   const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Parametry modelu</h3>'; c1.append(wS.el, bS.el);
   c1.append(el('small', 'fix3', 'Parametry można też wybrać kliknięciem na mapie kosztu (w widoku poziomic).'));
-  const batch = Chips({ label: 'Porcja danych w jednym kroku', aria: 'rozmiar porcji danych', value: 0, options: [{ v: 0, label: `wszystkie (${N})` }, { v: 64, label: '64' }, { v: 16, label: '16' }, { v: 1, label: '1' }] });
+  const batch = Chips({ label: 'Paczka danych w jednym kroku', aria: 'rozmiar paczki danych', value: 0, options: [{ v: 0, label: `wszystkie (${N})` }, { v: 64, label: '64' }, { v: 16, label: '16' }, { v: 1, label: '1' }] });
   const aS = Slider({ label: R`Współczynnik uczenia $\alpha$`, aria: 'współczynnik uczenia alfa', min: 0.1, max: 6, step: 0.1, value: 2 });
   const status = el('p', 'status'); status.setAttribute('role', 'status');
   const bStep = Btn('Krok', '', () => { runner.stop(); step(); draw(); }), bRun = Btn('▶ Uruchom', 'pri', () => { if (done()) setP(START[0], START[1]); runner.toggle(); }), bReset = Btn('Od nowa', '', () => setP(START[0], START[1]));
   const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Uczenie</h3>'; c2.append(batch.el, aS.el);
   const row = el('div', 'btns'); row.append(bStep, bRun, bReset); c2.append(row);
-  c2.append(el('small', 'fix3', mdi(R`Każdy krok: $(w,\ b)\leftarrow(w,\ b)-\alpha\,\nabla f$, przy czym gradient jest obliczany tylko z wybranej porcji danych.`)));
+  c2.append(el('small', 'fix3', mdi(R`Każdy krok: $(w,\ b)\leftarrow(w,\ b)-\alpha\,\nabla f$, przy czym gradient jest obliczany tylko z wybranej paczki danych.`)));
   side.append(c1, c2);
 
   const pD = new Plot({ xlabel: FEATS[0].axis, ylabel: 'p', aria: 'Okna pomiarowe marszu i biegu oraz krzywa prawdopodobieństwa biegu' });
   const pM = new Plot({ xlabel: 'w', ylabel: 'b', aria: 'Mapa kosztu w funkcji wagi i wyrazu wolnego' });
-  const dCard = plotCard(`Dane i model <small>${N} okien uczących</small>`, pD,
-    legend([['dot', C.ink3, 'marsz (u dołu)'], ['dot', C.red, 'bieg (u góry)'], ['line', C.green, R`model: prawdopodobieństwo biegu $p$`], ['dash', C.ghost, 'próg decyzji'], ['ring', C.black, 'bieżąca porcja'], ['sq', C.black, 'okna z przykładu powyżej']]));
+  const dCard = plotCard(`Dane i model <small>${N} okien treningowych</small>`, pD,
+    legend([['dot', C.ink3, 'marsz (u dołu)'], ['dot', C.red, 'bieg (u góry)'], ['line', C.green, R`model: prawdopodobieństwo biegu $p$`], ['dash', C.ghost, 'próg decyzji'], ['ring', C.black, 'bieżąca paczka'], ['sq', C.black, 'okna z przykładu powyżej']]));
   dCard.append(el('p', 'note', 'Punkty rozsunięto w pionie, aby się nie zasłaniały. Na prawo od progu model rozpoznaje bieg, na lewo marsz.'));
   const mCard = plotCard('', pM);
   const view = ViewSwitch(pM, mCard, {
     t2: 'Mapa kosztu <small>kliknij, aby wybrać parametry</small>', t3: 'Powierzchnia kosztu <small>obróć myszą lub strzałkami</small>',
-    n2: 'Każdy punkt mapy to jedna para parametrów, czyli jedna krzywa modelu. Mapę narysowano dla wszystkich danych uczących.',
+    n2: 'Każdy punkt mapy to jedna para parametrów, czyli jedna krzywa modelu. Mapę narysowano dla wszystkich danych treningowych.',
     n3: 'Wysokość to koszt w skali spłaszczonej (logarytmicznej), aby dno doliny pozostało czytelne. Parametry wybiera się w widoku poziomic.', redraw: () => draw() });
   mCard.insertAdjacentHTML('beforeend', legend([['line', C.green, 'kolejne kroki'], ['star', C.black, 'najmniejszy koszt']])); mCard.append(view.note);
   const plots = el('div', 'plots'); plots.append(dCard, mCard);
-  const stats = Stats([['f', R`Koszt $f(w,\ b)$`, 'f'], ['a1', 'Trafność: dane uczące', 'accur'], ['a2', 'Trafność: nowe osoby', 'accur'], ['t', 'Próg decyzji', null], ['s', 'Przetworzone próbki', null]]);
+  const stats = Stats([['f', R`Koszt $f(w,\ b)$`, 'f'], ['a1', 'Dokładność: dane treningowe', 'accur'], ['a2', 'Dokładność: nowe osoby', 'accur'], ['t', 'Próg decyzji', null], ['s', 'Przetworzone próbki', null]]);
   main.append(status, plots, stats.el);
   lab.append(side, main);
 
@@ -170,7 +170,7 @@ $$f(w,\ b)=-\frac{1}{n}\sum_{i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]$$
     const p = cur(), gr = D.grad(p, idx), a = aS.value, q = [p[0] - a * gr[0], p[1] - a * gr[1]];
     S.path.push(q); S.k++; S.seen += n; S.batch = idx; wS.set(r2(q[0]), false); bS.set(r2(q[1]), false);
     if (done()) {
-      status.textContent = S.k >= MAXK ? `Wykonano ${MAXK} kroków. Przy małych porcjach punkt nie zatrzymuje się w minimum, tylko krąży w jego pobliżu.` : `Gradient zmalał praktycznie do zera po ${S.k} krokach: to dno doliny.`;
+      status.textContent = S.k >= MAXK ? `Wykonano ${MAXK} kroków. Przy małych paczkach punkt nie zatrzymuje się w minimum, tylko krąży w jego pobliżu.` : `Gradient zmalał praktycznie do zera po ${S.k} krokach: to dno doliny.`;
       return false;
     }
     status.textContent = n === N ? 'Gradient ze wszystkich danych: punkt schodzi po mapie gładko.' : `Gradient z ${n === 1 ? 'jednej próbki' : n + ' losowych próbek'}: kierunek jest przybliżony, więc trajektoria jest poszarpana.`;
@@ -215,8 +215,8 @@ $$f(w,\ b)=-\frac{1}{n}\sum_{i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]$$
   feat.onchange = k => useFeature(k);
   pM.pickable((x, y) => setP(r2(x), r2(y)));
   root._live = () => { const p = cur(), F = FEATS[D.k]; return {
-    wgt: `$w=${tn(p[0], 4)}$`, bias: `$b=${tn(p[1], 4)}$`, f: `$f(w,\\ b)=${tn(D.cost(p), 4)}$`, alpha: `$\\alpha=${tn(aS.value, 3)}$`, nsamp: `$n=${N}$ okien uczących`,
-    accur: `dane uczące: ${(D.acc(p, TR) * 100).toFixed(1)}%; nowe osoby: ${(D.acc(p, TE) * 100).toFixed(1)}%`, grad: `ze wszystkich danych: $${tv(D.grad(p), 4)}$`,
+    wgt: `$w=${tn(p[0], 4)}$`, bias: `$b=${tn(p[1], 4)}$`, f: `$f(w,\\ b)=${tn(D.cost(p), 4)}$`, alpha: `$\\alpha=${tn(aS.value, 3)}$`, nsamp: `$n=${N}$ okien treningowych`,
+    accur: `dane treningowe: ${(D.acc(p, TR) * 100).toFixed(1)}%; nowe osoby: ${(D.acc(p, TE) * 100).toFixed(1)}%`, grad: `ze wszystkich danych: $${tv(D.grad(p), 4)}$`,
     zfeat: `wybrana cecha: ${F.name}; średnia ${num(D.mu, 3)} ${F.unit}, odchylenie standardowe ${num(D.sd, 3)} ${F.unit}`, prob: `próg decyzji ($p=0.5$) wypada teraz przy ${num(D.thr(p), 3)} ${F.unit}` }; };
 
   const set = (b, a) => { batch.set(b, false); aS.set(a, false); setP(START[0], START[1]); runner.start(); };
@@ -225,18 +225,18 @@ $$f(w,\ b)=-\frac{1}{n}\sum_{i}\Big[y_i\ln p_i+(1-y_i)\ln(1-p_i)\Big]$$
     { t: 'Co robią parametry', q: R`Zmieniaj suwakami wagę $w$ i wyraz wolny $b$. **Zastanów się:** który parametr przesuwa próg decyzji, a który zmienia stromość krzywej? Co oznacza model z $w=0$?`,
       acts: [['$w=0$, $b=2$', () => setP(0, 2)], ['$w=1$, $b=0$', () => setP(1, 0)], ['$w=6$, $b=0$', () => setP(6, 0)]],
       a: R`Waga $w$ decyduje o stromości krzywej: przy dużym $w$ model jest pewny swojej odpowiedzi tuż obok progu, przy małym waha się w szerokim zakresie. Wyraz wolny $b$ przesuwa próg w lewo lub w prawo. Dla $w=0$ model w ogóle nie patrzy na dane: każdemu oknu przypisuje to samo prawdopodobieństwo. Od takiego modelu zaczyna się uczenie.` },
-    { t: 'Gradient ze wszystkich danych', q: R`Wybierz cechę „odchylenie standardowe”, porcję „wszystkie” i uruchom uczenie. **Zastanów się:** ile próbek trzeba przetworzyć, aby dojść do minimum?`,
+    { t: 'Gradient ze wszystkich danych', q: R`Wybierz cechę „odchylenie standardowe”, paczkę „wszystkie” i uruchom uczenie. **Zastanów się:** ile próbek trzeba przetworzyć, aby dojść do minimum?`,
       acts: [['Wszystkie dane, $\\alpha=2$', () => { useFeature(0); set(0, 2); }]],
       a: R`Trajektoria jest gładka, bo każdy krok korzysta z dokładnego gradientu. Ceną jest liczba obliczeń: każdy krok przetwarza wszystkie ${N} okien, więc kilkadziesiąt kroków to kilkadziesiąt przejść przez cały zbiór. Dla zbioru z milionami próbek jeden krok trwałby bardzo długo.` },
-    { t: 'Gradient z małej porcji', q: R`Powtórz uczenie z porcjami po $16$ próbek, a potem po jednej próbce. **Zastanów się:** czy poszarpana trajektoria dojdzie w okolice minimum? Ile próbek przetworzy do tego czasu?`,
-      acts: [['Porcje po 16', () => set(16, 2)], ['Porcje po 1', () => set(1, 2)], ['Porcje po 1, $\\alpha=0.5$', () => set(1, 0.5)]],
-      a: R`Tak. Kierunek wyznaczony z małej porcji jest tylko przybliżeniem prawdziwego gradientu, ale przeciętnie wskazuje w tę samą stronę. Punkt dociera w pobliże minimum po przetworzeniu znacznie mniejszej liczby próbek niż przy pełnym gradiencie, a potem krąży wokół niego, zamiast się zatrzymać. Rozrzut jest tym większy, im mniejsza porcja i im większy współczynnik uczenia. Dlatego w praktyce współczynnik uczenia zmniejsza się w trakcie uczenia.` },
-    { t: 'Czy model działa na nowych osobach', q: R`Dla cechy „odchylenie standardowe” porównaj po zakończeniu uczenia trafność na danych uczących i na osobach, których model nigdy nie widział. **Zastanów się:** dlaczego sprawdzamy model na innych osobach, a nie na innych oknach tych samych osób?`,
+    { t: 'Gradient z małej paczki', q: R`Powtórz uczenie z paczkami po $16$ próbek, a potem po jednej próbce. **Zastanów się:** czy poszarpana trajektoria dojdzie w okolice minimum? Ile próbek przetworzy do tego czasu?`,
+      acts: [['Paczki po 16', () => set(16, 2)], ['Paczki po 1', () => set(1, 2)], ['Paczki po 1, $\\alpha=0.5$', () => set(1, 0.5)]],
+      a: R`Tak. Kierunek wyznaczony z małej paczki jest tylko przybliżeniem prawdziwego gradientu, ale przeciętnie wskazuje w tę samą stronę. Punkt dociera w pobliże minimum po przetworzeniu znacznie mniejszej liczby próbek niż przy pełnym gradiencie, a potem krąży wokół niego, zamiast się zatrzymać. Rozrzut jest tym większy, im mniejsza paczka i im większy współczynnik uczenia. Dlatego w praktyce współczynnik uczenia zmniejsza się w trakcie uczenia.` },
+    { t: 'Czy model działa na nowych osobach', q: R`Dla cechy „odchylenie standardowe” porównaj po zakończeniu uczenia dokładność na danych treningowych i na osobach, których model nigdy nie widział. **Zastanów się:** dlaczego sprawdzamy model na innych osobach, a nie na innych oknach tych samych osób?`,
       acts: [['Najlepsze dopasowanie', () => { useFeature(0); setP(P0.best[0], P0.best[1]); }]],
-      a: R`Najlepszy model stawia próg przy $${tn(P0.thr(P0.best), 3)}$ g i poprawnie rozpoznaje ${(P0.acc(P0.best, TR) * 100).toFixed(1)}% okien uczących oraz ${(P0.acc(P0.best, TE) * 100).toFixed(1)}% okien nowych osób. Okna tej samej osoby są do siebie bardzo podobne, więc test na nich zawyżałby ocenę: model mógłby „rozpoznawać osobę”, a nie czynność. Zegarek ma działać u ludzi, od których nie zebrano danych, dlatego liczy się wynik na nowych osobach. Błędy modelu to głównie energiczny marsz i spokojny trucht.` },
+      a: R`Najlepszy model stawia próg przy $${tn(P0.thr(P0.best), 3)}$ g i poprawnie rozpoznaje ${(P0.acc(P0.best, TR) * 100).toFixed(1)}% okien treningowych oraz ${(P0.acc(P0.best, TE) * 100).toFixed(1)}% okien nowych osób. Okna tej samej osoby są do siebie bardzo podobne, więc test na nich zawyżałby ocenę: model mógłby „rozpoznawać osobę”, a nie czynność. Zegarek ma działać u ludzi, od których nie zebrano danych, dlatego liczy się wynik na nowych osobach. Błędy modelu to głównie energiczny marsz i spokojny trucht.` },
     { t: 'Która cecha jest najlepsza', q: R`Przełączaj cechę (nad wykresami sygnału albo przyciskami poniżej) i za każdym razem ucz model od nowa. Obserwuj, jak zmienia się chmura punktów i mapa kosztu. **Zastanów się:** która cecha najlepiej rozdziela marsz i trucht? Dlaczego częstotliwość, choć skuteczna, zachowuje się inaczej niż pozostałe?`,
       acts: FEATS.map((F, k) => [F.name, () => { useFeature(k); set(0, 2); }]),
-      a: R`Trafność najlepszego modelu na danych uczących i na nowych osobach: ${all.join('; ')}. Średnia i rozstęp rozdzielają czynności słabiej: ich zakresy dla marszu i truchtu nakładają się szerzej. Częstotliwość dominująca jest dla truchtu bardzo powtarzalna (około 2.5 do 2.9 Hz), a dla marszu przyjmuje różne wartości: raz dominuje rytm kroków (około 1.9 Hz), raz dwukrotnie wolniejszy rytm wymachu ręki, a czasem składowa powyżej 3.5 Hz. Model z jednym progiem nie potrafi opisać reguły „pomiędzy”, więc te ostatnie okna myli. W praktyce łączy się wiele cech naraz: parametrów jest wtedy więcej niż dwa i mapy kosztu nie da się już narysować, ale uczenie przebiega tak samo.` },
+      a: R`Dokładność najlepszego modelu na danych treningowych i na nowych osobach: ${all.join('; ')}. Średnia i rozstęp rozdzielają czynności słabiej: ich zakresy dla marszu i truchtu nakładają się szerzej. Częstotliwość dominująca jest dla truchtu bardzo powtarzalna (około 2.5 do 2.9 Hz), a dla marszu przyjmuje różne wartości: raz dominuje rytm kroków (około 1.9 Hz), raz dwukrotnie wolniejszy rytm wymachu ręki, a czasem składowa powyżej 3.5 Hz. Model z jednym progiem nie potrafi opisać reguły „pomiędzy”, więc te ostatnie okna myli. W praktyce łączy się wiele cech naraz: parametrów jest wtedy więcej niż dwa i mapy kosztu nie da się już narysować, ale uczenie przebiega tak samo.` },
   ]);
   const next = el('div', '', box('nb', 'A sieć neuronowa?', R`Schemat jest ten sam: model z parametrami, funkcja kosztu, gradient i kroki w dół. Różni się skala. Sieć neuronowa ma tysiące lub miliony parametrów zamiast dwóch, więc mapy kosztu nie da się narysować, a jej powierzchnia nie jest wypukła. Gradient oblicza automatyczne różniczkowanie, a kroki wykonują odmiany stochastycznego spadku gradientu: z momentem (temat 3) albo z osobnym skalowaniem kroku dla każdego parametru. Zamiast cech obliczonych ręcznie sieć dostaje zwykle surowy sygnał z czujnika i sama uczy się, co w nim jest istotne.`));
   root.append(story, pipe, lab, el('h3', 'h-sec', 'Misje: najpierw spróbuj przewidzieć, potem poeksperymentuj'), missions, next, fab);

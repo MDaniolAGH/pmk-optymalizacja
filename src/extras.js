@@ -63,7 +63,7 @@ const QUIZ = {
       why: R`Granica stabilności to $2/L=2/4=0.5$. Decyduje największa krzywizna, bo w tym kierunku mnożnik błędu $1-\alpha L$ najszybciej przekracza $-1$.` },
     { q: R`Dla funkcji z $L=5$ ustawiono $\alpha=0.38$. Mnożnik błędu w kierunku stromym wynosi $1-\alpha L=-0.9$. Co zobaczysz na wykresie trajektorii?`, opts: ['Gładkie zejście do minimum bez przeskoków.', 'Przeskakiwanie na przemian na obie strony doliny, z coraz mniejszym wychyleniem.', 'Przeskakiwanie na obie strony doliny, z coraz większym wychyleniem.', 'Punkt, który nie rusza się z miejsca.'], ok: 1,
       why: R`Ujemny mnożnik oznacza zmianę znaku błędu w każdym kroku, czyli przeskok na drugą stronę doliny. Ponieważ $|-0.9|<1$, wychylenia maleją i metoda jest zbieżna.` },
-    { q: R`Co jest główną przyczyną bardzo wolnej zbieżności metody spadku gradientu w wąskiej dolinie?`, opts: ['Zbyt duża liczba zmiennych.', 'Duży wskaźnik uwarunkowania, czyli duża różnica krzywizn w różnych kierunkach.', 'Zbyt mała wartość funkcji kosztu w punkcie startowym.', 'Błędy zaokrągleń w gradiencie.'], ok: 1,
+    { q: R`Co jest główną przyczyną bardzo wolnej zbieżności metody spadku gradientu w wąskiej dolinie?`, opts: ['Zbyt duża liczba zmiennych.', 'Duży współczynnik uwarunkowania, czyli duża różnica krzywizn w różnych kierunkach.', 'Zbyt mała wartość funkcji kosztu w punkcie startowym.', 'Błędy zaokrągleń w gradiencie.'], ok: 1,
       why: R`Współczynnik uczenia musi być mały ze względu na kierunek stromy ($\alpha<2/L$), a wtedy w kierunku łagodnym błąd maleje w jednym kroku tylko o czynnik $1-\alpha m$, bliski jedynce. Liczba kroków rośnie proporcjonalnie do $\kappa=L/m$.` },
     { q: R`Oblicz optymalny współczynnik uczenia $\alpha^{*}$ dla funkcji kwadratowej o krzywiznach $m=1$ i $L=5$.`, num: 1 / 3, tol: 0.02,
       why: R`$\alpha^{*}=\dfrac{2}{m+L}=\dfrac{2}{6}\approx0.333$. Dla tej wartości oba mnożniki błędu mają ten sam moduł $\tfrac23$.` },
@@ -97,7 +97,7 @@ const QUIZ = {
       why: R`$g(5)=16$, $g'(5)=2\cdot5=10$, więc $x_1=5-16/10=3.4$. Dokładny pierwiastek to $3$.` },
     { q: R`Co w praktyce oznacza zbieżność kwadratowa?`, opts: ['Błąd maleje w każdym kroku o połowę.', 'Liczba poprawnych cyfr mniej więcej podwaja się w każdym kroku.', 'Metoda potrzebuje liczby kroków równej kwadratowi liczby zmiennych.', 'Metoda działa tylko dla funkcji kwadratowych.'], ok: 1,
       why: R`Nowy błąd jest proporcjonalny do kwadratu poprzedniego: z błędu rzędu $10^{-3}$ robi się $10^{-6}$, potem $10^{-12}$. Dotyczy to otoczenia rozwiązania.` },
-    { q: R`Ile kroków potrzebuje metoda Newtona, aby znaleźć minimum funkcji kwadratowej?`, opts: ['Jeden, niezależnie od wskaźnika uwarunkowania.', 'Tyle, ile wynosi wskaźnik uwarunkowania.', 'Dwa razy mniej niż metoda spadku gradientu.', 'Nieskończenie wiele.'], ok: 0,
+    { q: R`Ile kroków potrzebuje metoda Newtona, aby znaleźć minimum funkcji kwadratowej?`, opts: ['Jeden, niezależnie od współczynnika uwarunkowania.', 'Tyle, ile wynosi współczynnik uwarunkowania.', 'Dwa razy mniej niż metoda spadku gradientu.', 'Nieskończenie wiele.'], ok: 0,
       why: R`Model kwadratowy jest wtedy dokładny, więc przejście do jego minimum jest przejściem do minimum funkcji. Hesjan kompensuje różnice krzywizn.` },
     { q: R`Co może się zdarzyć, gdy hesjan w bieżącym punkcie nie jest dodatnio określony?`, opts: ['Metoda zawsze się zatrzymuje.', 'Krok może prowadzić do punktu siodłowego albo w kierunku wzrostu funkcji.', 'Metoda automatycznie przechodzi w spadek gradientu.', 'Nic: określoność hesjanu nie ma znaczenia.'], ok: 1,
       why: R`Metoda Newtona szuka punktu, w którym $\nabla f=0$, i nie odróżnia minimum od punktu siodłowego ani maksimum. Model kwadratowy bez minimum nie daje sensownego kierunku spadku.` },
@@ -140,7 +140,7 @@ function QuizPage(id) {
   };
   const save = () => { Store.set(key, { s: st.s, n: qs.length }); score(); };
   const render = () => { list.replaceChildren(...qs.map((q, i) => Question(q, i + 1, st.s[i], save))); score(); };
-  head.innerHTML = `<div><h3 class="card-h">Sprawdź się</h3><p class="qscore"></p><p class="note">Odpowiedź sprawdzana jest od razu. Do wyniku liczą się odpowiedzi poprawne za pierwszym razem, ale każde pytanie możesz poprawiać do skutku.</p></div>`;
+  head.innerHTML = `<div><h3 class="card-h">Sprawdź się</h3><p class="qscore"></p><p class="note">Odpowiedź sprawdzana jest od razu. Do wyniku liczą się odpowiedzi poprawne za pierwszym razem, ale odpowiedź na każde pytanie możesz poprawiać do skutku.</p></div>`;
   head.append(Btn('Zacznij od nowa', 'sm', () => { st = { s: qs.map(() => ({})) }; Store.set(key, { s: st.s, n: qs.length }); render(); }));
   root.append(head, list); render();
   return { el: root };

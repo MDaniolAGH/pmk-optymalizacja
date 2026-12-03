@@ -12,7 +12,7 @@ const src = f => readFileSync(join(here, 'src', f), 'utf8');
 const b64 = p => readFileSync(p).toString('base64');
 
 // --- KaTeX CSS with only the fonts the applet uses, inlined as data URIs
-const keep = /KaTeX_(AMS-Regular|Main-(Regular|Bold|Italic|BoldItalic)|Math-(Italic|BoldItalic)|Size[1-4]-Regular)\.woff2/;
+const keep = /KaTeX_(AMS-Regular|Main-(Regular|Bold|Italic|BoldItalic)|Math-(Italic|BoldItalic)|Size[1-4]-Regular|Caligraphic-Regular|SansSerif-Regular)\.woff2/;   // Caligraphic: \mathcal{L}, \mathcal{B}; SansSerif: the transpose \mathsf{T}
 let kcss = readFileSync(join(KDIR, 'katex.min.css'), 'utf8');
 kcss = kcss.replace(/@font-face\{[^}]*\}/g, block => {
   const m = block.match(/url\(fonts\/([^)]+\.woff2)\)/);

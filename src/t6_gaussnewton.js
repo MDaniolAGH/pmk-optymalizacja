@@ -152,7 +152,7 @@ Zwróć uwagę na wymiary: jakobian jest macierzą $12\times2$, wektor reszt ma 
     side.append(ctl, run);
     const pD = mmDataPlot(), pP = new Plot({ ratio: '1 / 0.66', xlabel: R`V_{\max}`, ylabel: 'K_m', aria: 'Poziomice kosztu w przestrzeni parametrów' }).setView(40, 420, 0, 0.5);
     const pC = new Plot({ ylog: true, ratio: '1 / 0.66', xlabel: 'k', ylabel: R`\tfrac12\lVert\mathbf{r}\rVert^2`, aria: 'Historia kosztu' });
-    const stats = Stats([['k', 'Iteracja $k$'], ['v', R`$V_{\max}$`], ['km', '$K_m$'], ['c', R`Koszt $\tfrac12\lVert\mathbf{r}\rVert^2$`], ['p', R`Norma poprawki $\lVert\mathbf{p}\rVert$`], ['cond', R`Wskaźnik uwarunkowania $\kappa(J^{\top}J)$`, 'cond']]);
+    const stats = Stats([['k', 'Iteracja $k$'], ['v', R`$V_{\max}$`], ['km', '$K_m$'], ['c', R`Koszt $\tfrac12\lVert\mathbf{r}\rVert^2$`], ['p', R`Norma poprawki $\lVert\mathbf{p}\rVert$`], ['cond', R`Współczynnik uwarunkowania $\kappa(J^{\top}J)$`, 'cond']]);
     const plots = el('div', 'plots three');
     plots.append(plotCard('Dane i dopasowanie', pD, legend([['dot', C.black, 'pomiary'], ['line', C.red, 'model'], ['dash', C.ghost, 'model przed krokiem']])),
       plotCard('Przestrzeń parametrów <small>kliknij, aby wybrać punkt startowy</small>', pP, legend([['line', C.red, 'trajektoria'], ['star', C.black, 'najlepsze dopasowanie']])),
@@ -208,7 +208,7 @@ Zwróć uwagę na wymiary: jakobian jest macierzą $12\times2$, wektor reszt ma 
         a: R`Bez szumu koszt maleje praktycznie do zera, a metoda odtwarza prawdziwe wartości $212$ i $0.064$. Dla danych zaszumionych koszt stabilizuje się na wysokim poziomie (średnio około $5\sigma^2$), a oszacowania parametrów są przy każdym losowaniu nieco inne. Dla $\sigma=25$ zdarza się nawet, że metoda Gaussa–Newtona bez tłumienia jest rozbieżna: zastosuj wtedy $\lambda>0$. Szczególnie niepewne jest oszacowanie $K_m$, które zależy głównie od kilku pomiarów przy małych stężeniach. To motyw przewodni kursu: o jakości wyniku decyduje nie tylko algorytm, lecz także szum w danych.` },
       { t: 'Uwarunkowanie zadania', q: R`Spójrz na ostatnie pole z wartościami pod wykresami: $\kappa(J^{\top}J)$. **Zastanów się:** czy ten układ równań jest dobrze uwarunkowany? Skąd bierze się taka wartość?`,
         acts: [['Dane przykładowe', () => set([150, 0.1], 0, 'nb')]],
-        a: R`Wskaźnik uwarunkowania (condition number) jest rzędu $10^5$–$10^6$, czyli układ jest źle uwarunkowany. Przyczyna: parametry różnią się o kilka rzędów wielkości ($V_{\max}\sim200$, $K_m\sim0.07$), więc ta sama zmiana o $0.01$ jest dla jednego z nich niezauważalna, a dla drugiego bardzo duża. Widać to również na poziomicach: dolina funkcji kosztu jest długa i wąska. Metoda spadku gradientu byłaby tu praktycznie nieskuteczna. W temacie o farmakokinetyce ten sam problem rozwiązuje przejście na **logarytmy parametrów**.` },
+        a: R`Współczynnik uwarunkowania (condition number) jest rzędu $10^5$–$10^6$, czyli układ jest źle uwarunkowany. Przyczyna: parametry różnią się o kilka rzędów wielkości ($V_{\max}\sim200$, $K_m\sim0.07$), więc ta sama zmiana o $0.01$ jest dla jednego z nich niezauważalna, a dla drugiego bardzo duża. Widać to również na poziomicach: dolina funkcji kosztu jest długa i wąska. Metoda spadku gradientu byłaby tu praktycznie nieskuteczna. W temacie o farmakokinetyce ten sam problem rozwiązuje przejście na **logarytmy parametrów**.` },
     ]));
     root.append(side, main); makeData(); reset();
     return { el: root };
