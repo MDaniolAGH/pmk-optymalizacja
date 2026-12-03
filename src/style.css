@@ -603,3 +603,8 @@ line.tm-e.on { stroke: var(--green); stroke-width: 2.8; }
 /* more air between the page head, the hint and the heading of a part */
 p.hint { margin-bottom: 18px !important; }
 .pr-h { margin: 4px 0 2px; }
+
+/* ---------- mini-batches: comparison of runs ---------- */
+.pr-runs td, .pr-runs th { text-align: right; white-space: nowrap; } .pr-runs td:first-child, .pr-runs th:first-child { text-align: left; }
+.pr-sw { display: inline-block; width: 22px; height: 0; border-top: 3px solid var(--c); margin-right: 8px; vertical-align: middle; } .pr-sw.dash { border-top-style: dashed; }
+.pr-cmp .btn.link { margin-top: 6px; }

@@ -4,8 +4,9 @@
    Notation of the course notebook: loss L(w), batch B of size |B|, w_{k+1} = w_k - alpha grad L_B(w_k).
    ===================================================================== */
 function PrSgd() {
-  const P = PM.vo2Sgd(), N = P.n, MAXE = 20, LO = 1e-5, SPEED = { 1: 6000, 32: 150, 256: 20 }, COLS = 191, ROWSN = Math.ceil(N / COLS);
-  const S = { B: 256, lr: 0.05, shuffle: true, seed: 1 }, ghosts = [];
+  const P = PM.vo2Sgd(), N = P.n, MAXE = 20, LO = 1e-5, KEEP = 5, COLS = 191, ROWSN = Math.ceil(N / COLS);
+  const S = { B: 256, lr: 0.05, shuffle: true, seed: 1 }, runs = [];   // runs: earlier runs kept for comparison, each with its own colour
+  const PAL = [[C.black, []], [C.red, []], [C.ink3, []], [C.black, [6, 4]], [C.red, [6, 4]]];
   let Q = null;   // the current run
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-sgd';
   prHead(root, 3, prPart('paczki').title); prLinks(root, 'paczki');
@@ -30,15 +31,16 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
   const algo = [...story.querySelectorAll('.pr-algo li')];
 
   const lab = el('div', 'lab'), side = el('aside', 'lab-side'), main = el('div', 'lab-main');
-  const bC = Chips({ label: R`Rozmiar paczki $|\mathcal{B}|$`, aria: 'rozmiar paczki', value: 256, options: [{ v: 1, label: '1' }, { v: 32, label: '32' }, { v: 256, label: '256' }, { v: N, label: `${N} (wszystkie)` }] });
+  const bS = Slider({ label: R`Rozmiar paczki $|\mathcal{B}|$`, aria: 'rozmiar paczki', min: 1, max: N, value: 256, log: true, sig: 4, hint: `Skala logarytmiczna: od jednej próbki do całego zbioru (${N}).` });
+  const bC = Chips({ label: 'Typowe rozmiary', aria: 'typowe rozmiary paczki', value: 256, options: [{ v: 1, label: '1' }, { v: 32, label: '32' }, { v: 256, label: '256' }, { v: N, label: 'cały zbiór' }] });
   const aS = Slider({ label: R`Współczynnik uczenia $\alpha$`, aria: 'współczynnik uczenia alfa', min: 0.005, max: 0.5, step: 0.005, value: 0.05 });
   const shC = Chips({ label: 'Tasowanie na początku każdej epoki', aria: 'tasowanie', value: true, options: [{ v: true, label: 'tak' }, { v: false, label: 'nie' }] });
-  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Ustawienia uczenia</h3>'; c1.append(bC.el, aS.el, shC.el);
+  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Ustawienia uczenia</h3>'; c1.append(bS.el, bC.el, aS.el, shC.el);
   const bStep = Btn('Krok', '', () => { runner.stop(); step(); draw(); }), bEp = Btn('Epoka', '', () => { runner.stop(); const e = Q.epoch; let g = 0; while (Q.epoch === e && step() && g++ < N); draw(); });
   const bRun = Btn('▶ Uruchom', 'pri', () => { if (over()) reset(); runner.toggle(); }), bReset = Btn('Od nowa', '', () => reset());
   const bCmp = Btn('Porównaj trzy rozmiary paczki', 'sm', () => compare());
   const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Przebieg</h3>'; const row = el('div', 'btns'); row.append(bStep, bEp, bRun, bReset); c2.append(row, bCmp);
-  c2.append(el('small', 'fix3', `Uczenie trwa maksymalnie ${MAXE} epok. Każda zmiana ustawień zeruje wagi i rozpoczyna przebieg od nowa, a poprzedni przebieg pozostaje na wykresie jako szara linia.`));
+  c2.append(el('small', 'fix3', `Uczenie trwa maksymalnie ${MAXE} epok. Każda zmiana ustawień zeruje wagi i rozpoczyna przebieg od nowa, a poprzednie przebiegi (najwyżej pięć) pozostają na wykresie i w tabeli porównania, każdy z podpisem.`));
   side.append(c1, c2);
 
   const status = el('p', 'status'); status.setAttribute('role', 'status');
@@ -62,20 +64,26 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
   new ResizeObserver(() => { if (Q) tape(); }).observe(tw);
   const pL = new Plot({ xlabel: R`\text{epoka}`, ylabel: R`\mathcal{L}-\mathcal{L}^{*}`, ylog: true, aria: 'Nadwyżka straty ponad minimum w funkcji numeru epoki' });
   const pY = new Plot({ xlabel: R`y\ \text{zmierzone [l/min]}`, ylabel: R`\hat{y}\ [\text{l/min}]`, aria: 'Predykcje modelu w funkcji wartości zmierzonych' });
-  const lCard = plotCard('Strata na całym zbiorze <small>skala logarytmiczna</small>', pL, legend([['line', C.green, 'bieżący przebieg'], ['dot', C.green, 'po każdej epoce'], ['dash', C.ink3, 'poprzednie przebiegi']]));
+  const lCard = plotCard('Strata na całym zbiorze <small>skala logarytmiczna</small>', pL, legend([['line', C.green, 'bieżący przebieg'], ['dot', C.green, 'po każdej epoce'], ['line', C.black, 'poprzednie przebiegi: podpisy na wykresie, kolory jak w tabeli']]));
   const yCard = plotCard('Predykcje modelu <small>co ósmy oddech</small>', pY, legend([['dot', C.ink3, 'oddechy'], ['line', C.green, 'predykcja równa pomiarowi'], ['ring', C.black, 'paczka użyta w ostatnim kroku']]));
   yCard.append(el('p', 'note', 'Uczenie zaczyna się od wag zerowych, więc początkowo wszystkie predykcje wynoszą zero. Dobrze dopasowany model skupia punkty wzdłuż zielonej prostej.'));
   const plots = el('div', 'plots'); plots.append(lCard, yCard);
   const stats = Stats([['e', 'Ukończone epoki', 'epoch'], ['k', 'Krok w bieżącej epoce', 'bsize'], ['s', 'Przetworzone próbki', null], ['f', R`Strata $\mathcal{L}(w)$`, 'loss'], ['x', R`Nadwyżka $\mathcal{L}-\mathcal{L}^{*}$`, 'loss'], ['d', 'RMSE na zbiorze treningowym', 'rmsev']]);
   const chal = Challenge('praktyka-paczki', R`Dobierz rozmiar paczki, współczynnik uczenia i tasowanie tak, aby już po dwóch epokach nadwyżka straty $\mathcal{L}-\mathcal{L}^{*}$ spadła poniżej $0.001$. Domyślne ustawienia nie spełniają tego warunku.`);
-  main.append(status, tapeCard, plots, stats.el, chal.el); lab.append(side, main);
+  const cmp = el('section', 'card pr-cmp');
+  cmp.innerHTML = `<h3 class="card-h">Porównanie przebiegów</h3><div class="tblw"><table class="tbl pr-runs"><thead><tr><th>Przebieg</th><th>Rozmiar paczki</th><th>${K(R`\alpha`)}</th><th>Tasowanie</th><th>Kroków w epoce</th><th>Nadwyżka po 1. epoce</th><th>Nadwyżka na końcu</th></tr></thead><tbody></tbody></table></div>`;
+  const bWipe = Btn('Wyczyść porównanie', 'sm link', () => { runs.length = 0; draw(); }); cmp.append(bWipe);
+  const cmpBody = cmp.querySelector('tbody');
+  main.append(status, tapeCard, plots, cmp, stats.el, chal.el); lab.append(side, main);
 
   const over = () => Q.dead || Q.epoch >= MAXE;
   const tag = (B, lr, sh) => `paczka ${B}, α = ${num(lr, 3)}` + (sh ? '' : ', bez tasowania');
+  /* an earlier run stays on the plot and in the table; the oldest one goes when there are more than KEEP */
+  function keepRun(r) { while (runs.length >= KEEP) runs.shift(); const used = new Set(runs.map(x => x.pal)); r.pal = [0, 1, 2, 3, 4].find(k => !used.has(k)); runs.push(r); }
   function newEpoch() { Q.order = S.shuffle ? PM.shuffled(N, Q.g) : Q.ident; Q.bat = Math.ceil(N / S.B); Q.bi = 0; Q.fresh = true; }
   function reset(keep = true) {
     runner.stop();
-    if (keep && Q && Q.ep.length > 1) { ghosts.push({ pts: Q.ep, label: tag(Q.B, Q.lr, Q.sh) }); while (ghosts.length > 3) ghosts.shift(); }
+    if (keep && Q && Q.ep.length > 1) keepRun({ B: Q.B, lr: Q.lr, sh: Q.sh, pts: Q.ep, dead: Q.dead });
     Q = { w: new Array(P.d + 1).fill(0), epoch: 0, g: M.rng(40 + S.seed), hist: [], ep: [], seen: 0, last: null, dead: false, B: S.B, lr: S.lr, sh: S.shuffle, done: false, ident: Array.from({ length: N }, (_, i) => i), every: Math.max(1, Math.ceil(N / S.B / 60)) };
     Q.L = P.loss(Q.w); Q.hist.push([0, Q.L - P.lstar]); Q.ep.push([0, Q.L - P.lstar]); newEpoch();
     status.className = 'status'; status.textContent = `Wagi wyzerowano. ${S.B === N ? `Jedna epoka to jeden krok wykorzystujący wszystkie ${N} próbek` : `Jedna epoka składa się z ${plN(Q.bat, 'kroku', 'kroków', 'kroków')} po ${plN(S.B, 'próbce', 'próbki', 'próbek')}`}. Wykonaj pojedynczy krok, całą epokę lub uruchom uczenie.`;
@@ -95,8 +103,8 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
     return !over();
   }
   function compare() {
-    runner.stop(); ghosts.length = 0;
-    for (const B of [32, 256, N]) { const r = PM.sgdRun(P, { batch: B, lr: S.lr, epochs: MAXE, shuffle: S.shuffle, seed: 40 + S.seed }); ghosts.push({ pts: r.hist.map((v, k) => [k, v - P.lstar]), label: tag(B, S.lr, S.shuffle) }); }
+    runner.stop(); runs.length = 0;
+    for (const B of [32, 256, N]) { const r = PM.sgdRun(P, { batch: B, lr: S.lr, epochs: MAXE, shuffle: S.shuffle, seed: 40 + S.seed }); keepRun({ B, lr: S.lr, sh: S.shuffle, pts: r.hist.map((v, k) => [k, v - P.lstar]), dead: !Number.isFinite(r.hist[r.hist.length - 1]) }); }
     reset(false); status.textContent = `Wyznaczono trzy pełne przebiegi po ${MAXE} epok dla paczek o rozmiarze 32, 256 oraz ${N} przy bieżącej wartości α.`;
   }
   const SUB = Array.from({ length: Math.floor(N / 8) }, (_, i) => 8 * i), cap = v => (Number.isFinite(v) ? Math.min(Math.max(v, LO), 1e3) : 1e3);
@@ -105,8 +113,15 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
     algo.forEach((li, i) => li.classList.toggle('on', Q.fresh ? i < 2 : Q.done ? i === 5 : i === 3 || i === 4));
     pL.setView(0, MAXE, LO, 10);
     pL.draw = q => {
-      ghosts.forEach((g, i) => { const pts = g.pts.map(p => [p[0], cap(p[1])]); q.path(pts, { color: C.ink3, width: 1.6, dash: [6, 4] }); const e = pts[Math.min(pts.length - 1, [17, 11, 5][i % 3])]; q.label(e[0], e[1], [[g.label, 'u']], { align: 'center', dy: -12, size: 13.5, color: C.ink2 }); });
-      q.path(Q.hist.map(p => [p[0], cap(p[1])]), { color: C.green, width: 1.8 }); q.dots(Q.ep.map(p => [p[0], cap(p[1])]), { color: C.green, r: 3.4 });
+      const labels = [];   // [x, value, text, colour, bold]
+      runs.forEach(r => { const pts = r.pts.map(p => [p[0], cap(p[1])]), [col, dash] = PAL[r.pal]; q.path(pts, { color: col, width: 1.7, dash }); const e = pts[pts.length - 1]; labels.push([e[0], e[1], tag(r.B, r.lr, r.sh), col, false]); });
+      const cur = Q.hist.map(p => [p[0], cap(p[1])]);
+      q.path(cur, { color: C.green, width: 2 }); q.dots(Q.ep.map(p => [p[0], cap(p[1])]), { color: C.green, r: 3.4 });
+      labels.push([cur[cur.length - 1][0], cur[cur.length - 1][1], 'bieżący: ' + tag(Q.B, Q.lr, Q.sh), C.greenD, true]);
+      // every curve is signed at its end; labels that would overlap are moved apart vertically
+      const L = labels.map(l => ({ l, y: q.Y(l[1]) - 11 })).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < L.length; i++) if (L[i].y - L[i - 1].y < 16) L[i].y = L[i - 1].y + 16;
+      L.forEach(({ l, y }) => { const right = l[0] > MAXE * 0.55; q.label(l[0], l[1], [[l[2], l[4] ? 'b' : 'u']], { align: right ? 'right' : 'left', dx: right ? -6 : 8, dy: y - q.Y(l[1]), size: 13.5, color: l[3] }); });
     };
     pL.render();
     const pr = i => { const x = P.X[i]; let s = 0; for (let j = 0; j <= P.d; j++) s += x[j] * Q.w[j]; return s; };
@@ -114,6 +129,11 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
     pY.draw = q => { q.seg(0, 0, 5, 5, { color: C.green, width: 2 }); q.dots(SUB.map(i => [P.y[i], pr(i)]), { color: C.ink3, r: 1.9, alpha: 0.5 });
       if (Q.last && Q.last.length <= 256) q.dots(Q.last.map(i => [P.y[i], pr(i)]), { fill: null, stroke: C.black, color: C.black, r: 4, lw: 1.3 }); };
     pY.render();
+    const exc = v => (Number.isFinite(v) && v < 1e3 ? num(v, 2) : '∞'), sw = (col, dash) => `<i class="pr-sw${dash.length ? ' dash' : ''}" style="--c:${col}"></i>`;
+    const rowOf = (name, col, dash, r) => `<tr><td>${sw(col, dash)}${name}</td><td>${r.B === N ? `${N} (cały zbiór)` : r.B}</td><td>${num(r.lr, 3)}</td><td>${r.sh ? 'tak' : 'nie'}</td><td>${Math.ceil(N / r.B)}</td><td>${r.pts.length > 1 ? exc(r.pts[1][1]) : '—'}</td><td>${r.dead ? 'rozbieżność' : r.pts.length > 1 ? `${exc(r.pts[r.pts.length - 1][1])} (epoka ${r.pts[r.pts.length - 1][0]})` : '—'}</td></tr>`;
+    cmpBody.innerHTML = rowOf('bieżący', C.green, [], { B: Q.B, lr: Q.lr, sh: Q.sh, pts: Q.ep, dead: Q.dead }) + runs.map((r, i) => rowOf(`poprzedni ${runs.length - i}`, PAL[r.pal][0], PAL[r.pal][1], r)).reverse().join('')
+      + Array.from({ length: KEEP - runs.length }, () => '<tr class="blank"><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>').join('');
+    bWipe.disabled = !runs.length;
     stats.set({ e: `${Q.epoch} z ${MAXE}`, k: `${Q.done ? Q.bat : Q.bi} z ${Q.bat}`, s: `${Q.seen}`, f: Number.isFinite(Q.L) ? num(Q.L, 4) : '∞', x: Q.dead ? { t: 'rozbieżność', c: 'bad' } : num(Q.L - P.lstar, 3), d: Number.isFinite(Q.L) ? num(Math.sqrt(Q.L), 3) + ' l/min' : '∞' });
     bStep.disabled = bEp.disabled = over();
     const e2 = Q.ep[2], cfg = `Przy paczce o rozmiarze ${Q.B}, α = ${num(Q.lr, 3)} i ${Q.sh ? 'włączonym' : 'wyłączonym'} tasowaniu`;
@@ -123,13 +143,15 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
       : `${cfg} nadwyżka straty po dwóch epokach wynosi ${num(e2[1], 2)}, czyli nadal przekracza próg 0.001.`;
     chal.set(!!e2 && e2[1] < 1e-3 && !Q.dead, cMsg);
   }
-  const runner = Runner(step, () => SPEED[S.B] || 3, on => { bRun.textContent = on ? '❚❚ Pauza' : '▶ Uruchom'; });
+  const runner = Runner(step, () => Math.max(3, Q.bat / 1.8),   // about two seconds per epoch, whatever the batch size
+    on => { bRun.textContent = on ? '❚❚ Pauza' : '▶ Uruchom'; });
   runner.onframe = draw;
-  bC.onchange = v => { S.B = v; reset(); }; aS.oninput = v => { S.lr = v; reset(); }; shC.onchange = v => { S.shuffle = v; reset(); };
+  const setB = v => { const B = Math.max(1, Math.min(N, Math.round(v))); bS.set(B, false); bC.set(B, false); S.B = B; reset(); };   // whole numbers only
+  bS.oninput = setB; bC.onchange = setB; aS.oninput = v => { S.lr = v; reset(); }; shC.onchange = v => { S.shuffle = v; reset(); };
   root._live = () => ({ bsize: `$|\\mathcal{B}|=${S.B}$, czyli ${plN(Q.bat, 'krok', 'kroki', 'kroków')} w epoce`, alpha: `$\\alpha=${tn(S.lr, 3)}$`, nsamp: `$n=${N}$ oddechów`, epoch: `ukończono ${Q.epoch} z ${MAXE}`,
     loss: `teraz $\\mathcal{L}(w)=${tn(Q.L, 4)}$; minimum $\\mathcal{L}^{*}=${tn(P.lstar, 4)}$; nadwyżka $${tn(Q.L - P.lstar, 3)}$`, wvec: `$w=${tv(Q.w, 3)}$; rozwiązanie dokładne: $${tv(P.wstar, 3)}$`, rmsev: `teraz $${tn(Math.sqrt(Q.L), 3)}$ l/min; w minimum $${tn(Math.sqrt(P.lstar), 3)}$ l/min` });
 
-  const set = (B, lr, sh, go) => { runner.stop(); bC.set(B, false); aS.set(lr, false); shC.set(sh, false); S.B = B; S.lr = lr; S.shuffle = sh; reset(); if (go) runner.start(); };
+  const set = (B, lr, sh, go) => { runner.stop(); bS.set(B, false); bC.set(B, false); aS.set(lr, false); shC.set(sh, false); S.B = B; S.lr = lr; S.shuffle = sh; reset(); if (go) runner.start(); };
   const run = (B, lr, sh = true) => PM.sgdRun(P, { batch: B, lr, epochs: MAXE, shuffle: sh, seed: 41 }).hist.map(v => v - P.lstar), tail = h => h.slice(-8).reduce((a, b) => a + b, 0) / 8, ex = v => (Number.isFinite(v) && v < 1e6 ? tn(v, 2) : R`\infty`);
   const h32 = run(32, 0.05), hN = run(N, 0.05), hN2 = run(N, 0.2), h1 = run(1, 0.05), h1s = run(1, 0.005), h32n = run(32, 0.05, false), h256b = run(256, 0.2);
   const ev = PM.eigSym(PM.gram(P.X)).map(v => v / N), kap = ev[ev.length - 1] / ev[0];
