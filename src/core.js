@@ -18,7 +18,8 @@ const K = (t, disp = false) => {   // symbols are tagged first, so that each of 
     return katex.renderToString(t, Object.assign({ displayMode: disp }, KOPT));
   } catch (e) { return `<code>${t}</code>`; }
 };
-/* Mini-markup for texts: $inline$, $$display$$, **bold**, *italic*, blank line = new paragraph. */
+/* Mini-markup for texts: $inline$, $$display$$, **bold**, *italic*, blank line = new paragraph.
+   A one-letter word (a, i, o, u, w, z) is tied to the next word with a no-break space. */
 function md(src, inline = false) {
   const stash = [];
   const keep = h => { stash.push(h); return stash.length - 1; };
@@ -27,7 +28,8 @@ function md(src, inline = false) {
     .replace(/\$([^$]+?)\$/g, (m, t) => `\u0001${keep(K(t.trim()))}\u0001`)
     .replace(/\[\[([A-Za-z0-9_]+)\|([^\]]+)\]\]/g, '<span class="gl" data-g="$1">$2</span>')
     .replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+    .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>')
+    .replace(/(^|[\s(„])([aiouwzAIOUWZ])[ \t]+(?=\S)/g, '$1$2 ');   // Polish typography: a one-letter word never ends a line
   if (!inline) {
     s = s.trim().split(/\n\s*\n/).map(b => b.trim()).filter(Boolean)
       .map(b => (/^\u0002\d+\u0002$/.test(b) || /^<(div|table|ul|ol|details|section|p)\b/.test(b)) ? b : `<p>${b}</p>`).join('');

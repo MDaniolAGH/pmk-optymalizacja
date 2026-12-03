@@ -586,3 +586,10 @@ line.tm-e.on { stroke: var(--green); stroke-width: 2.8; }
 .pr-ideas td { min-width: 15em; } .pr-ideas td:first-child { white-space: normal; min-width: 12em; }
 @media (max-width: 980px) { .st-g { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .st { grid-template-columns: minmax(0, 1fr); padding-left: 18px; } .st-n { text-align: left; font-size: 30px; } }
+
+/* ---------- running text: justified, with automatic hyphenation (the document declares lang="pl") ---------- */
+.prose p, .box p, .st-s, .st-next, .mission > div:not(.btns), .mission details > div { text-align: justify; hyphens: auto; -webkit-hyphens: auto; text-wrap: pretty; }
+.katex, code { hyphens: none; -webkit-hyphens: none; }
+/* more air between the page head, the hint and the heading of a part */
+p.hint { margin-bottom: 18px !important; }
+.pr-h { margin: 4px 0 2px; }

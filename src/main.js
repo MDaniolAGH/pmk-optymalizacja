@@ -44,6 +44,11 @@
     const k = Store.get('m:' + PRACTICE.id + '-' + q.id, []).length, n = Store.get('mt:' + PRACTICE.id + '-' + q.id, null);
     return k ? `<div class="tprog"><span class="${n !== null && k >= n ? 'full' : 'part'}">Misje: ${k}${n !== null ? ' z ' + n : ''}</span></div>` : '';
   }
+  /* Polish typography for texts that do not pass through md(): a one-letter word is tied to the next one with a no-break space */
+  function tie(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentElement && n.parentElement.closest('.katex, code, .code, script, style, textarea') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const s = n.nodeValue; if (s.length > 2 && / [aiouwzAIOUWZ] /.test(' ' + s)) n.nodeValue = s.replace(/(^|[\s(„])([aiouwzAIOUWZ]) +/g, '$1$2 '); }
+  }
   function hint(host) {
     if (Store.get('hint-off', false)) return;
     const h = el('p', 'hint', '<span><b>Wskazówka:</b> kliknij dowolny symbol, nazwę wielkości lub opis osi wykresu, aby zobaczyć objaśnienie i bieżącą wartość. Z klawiatury: klawisz Tab, a potem Enter.</span><button type="button" class="btn sm link">Ukryj</button>');
@@ -168,7 +173,7 @@
     const parts = PRACTICE.parts, i = Math.max(0, parts.findIndex(q => q.id === pid)), p = parts[i], prev = parts[i - 1], next = parts[i + 1], count = parts.filter(q => q.n).length;
     const m = el('main'); m.dataset.ctx = PRACTICE.id;
     const head = el('div');
-    head.innerHTML = `<div class="thead"><h1>${PRACTICE.title}</h1><div class="crumb"><a href="#lab8">← Spis treści</a><span>Laboratorium 8</span><span>${p.n ? `Część ${p.n} z ${count}` : p.tab}</span></div></div>`;
+    head.innerHTML = `<div class="thead xhead"><h1>${PRACTICE.title}</h1><div class="crumb"><a href="#lab8">← Spis treści</a><span>Laboratorium 8</span><span>${p.n ? `Część ${p.n} z ${count}` : p.tab}</span></div></div>`;
     hint(head);
     const key = PRACTICE.id + ':' + p.id, name = q => (q.n ? q.n + '. ' : '') + q.title;
     if (!cache[key]) cache[key] = p.make();
@@ -198,6 +203,7 @@
     const page = t ? topic(t, suf || 'walk') : x ? extra(x) : pr ? pr.m : h === 'mapa' ? mapPage() : menu();
     const foot = el('footer', '', 'Materiały do przedmiotu Podstawy Metod Komputerowych w Obliczeniach Inżynierskich, AGH. Strona działa bez połączenia z internetem. Obliczenia są wykonywane w przeglądarce w arytmetyce podwójnej precyzji; zaokrąglane są wyłącznie wyświetlane liczby.');
     app.replaceChildren(bar(t ? t.id : x ? x.id : pr ? 'p:' + pr.p.id : '', lab), page, foot);
+    tie(app);
     document.title = (t ? `${t.n}. ${t.title} | ` : x ? `${x.title} | ` : pr ? `${pr.p.title} | ` : h === 'mapa' ? 'Mapa powiązań | ' : jump ? `Laboratorium ${jump} | ` : '') + 'PMK | Optymalizacja';
     const sec = jump && document.getElementById('lab' + jump);
     if (sec) sec.scrollIntoView({ behavior: 'instant', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'instant' });
