@@ -11,7 +11,7 @@ function PrMulti() {
   const S = { who: 0, act: 'jog', T: 5, m: 1, seed: 1, starts: [1.6], manual: true };
   let P = prob(S.who, S.act, S.T), RES = null;
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-multi';
-  prHead(root, 4, PRACTICE.parts[3].title); prLinks(root, 'minima');
+  prHead(root, 4, prPart('minima').title); prLinks(root, 'minima');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Zegarek ma wyznaczyć rytm biegu: częstotliwość, z jaką powtarza się wstrząs przy każdym kroku. Do kilku sekund sygnału akcelerometru dopasowujemy sinusoidę
 
@@ -123,7 +123,7 @@ function PrClf() {
   const S = { mi: 0, lam: 0, thr: 0.5 };
   const NP = YT.filter(Boolean).length, NN = YT.length - NP;
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-clf';
-  prHead(root, 5, PRACTICE.parts[4].title); prLinks(root, 'klasyfikator');
+  prHead(root, 5, prPart('klasyfikator').title); prLinks(root, 'klasyfikator');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Zegarek ma sam włączać zapis treningu, gdy wykryje bieg. Klasyfikator ze strony o uczeniu maszynowym dla każdego 5-sekundowego okna oblicza wynik liniowy $z$ (wyraz wolny plus cechy pomnożone przez wagi) i zamienia go na prawdopodobieństwo biegu $p=\sigma(z)$. Zegarek zgłasza bieg, gdy $p$ osiąga próg decyzji $p_{\text{próg}}$.
 

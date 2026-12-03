@@ -147,6 +147,22 @@ const PM = (() => {
     return { n, d, X, y, who: rows.map(r => r.id), wstar, lstar: loss(wstar), loss, grad, names: ['tętno', 'moc', 'czas', 'masa ciała', 'wzrost'] };
   }
 
+  /* ---------- 6. one quadratic valley and what follows from its shape (introduction to the practice page) ----------
+     n measurements of two standardised features with correlation c, noise s, true weights o.w; cost ||Xw - y||^2 + lam ||w||^2.
+     X^T X = n [[1, c], [c, 1]] has the curvatures n(1 - c) along the valley (direction (1, -1)) and n(1 + c) across it. */
+  function valley(c, lam, o = {}) {
+    const n = o.n || 100, s = o.s || 0.5, wt = o.w || [0.7, 0.3], x0 = o.x0 || [-0.3, 0.1], tol = o.tol || 0.01, q = Math.SQRT1_2;
+    const raw = [n * (1 - c), n * (1 + c)], mu = [raw[0] + lam, raw[1] + lam], U = [[q, -q], [q, q]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1], comb = (a, b) => [a * U[0][0] + b * U[1][0], a * U[0][1] + b * U[1][1]];
+    const wmin = comb(dot(wt, U[0]) * raw[0] / mu[0], dot(wt, U[1]) * raw[1] / mu[1]);        // minimum of the penalised cost for noise-free data
+    const sd = [s * Math.sqrt(raw[0]) / mu[0], s * Math.sqrt(raw[1]) / mu[1]];                 // spread of the fitted weights along and across the valley
+    const F = w => { const d = [w[0] - wt[0], w[1] - wt[1]], a = dot(d, U[0]), b = dot(d, U[1]); return raw[0] * a * a + raw[1] * b * b + lam * (w[0] * w[0] + w[1] * w[1]); };
+    // gradient descent with the step 1/L (L: largest curvature): the error along each axis is multiplied by 1 - mu_i / mu_max
+    const e0 = [x0[0] - wmin[0], x0[1] - wmin[1]]; let e = [dot(e0, U[0]), dot(e0, U[1])], steps = 0; const path = [x0.slice()];
+    while (Math.hypot(e[0], e[1]) > tol && steps < 20000) { e = [e[0] * (1 - mu[0] / mu[1]), 0]; steps++; const p = comb(e[0], e[1]); path.push([wmin[0] + p[0], wmin[1] + p[1]]); }
+    return { n, s, raw, mu, kappa: mu[1] / mu[0], wt, wmin, sd, U, F, path, steps, x0, bias: Math.hypot(wmin[0] - wt[0], wmin[1] - wt[1]) };
+  }
+
   return { recSlice, lag1, rowsOf, pairProblem, sample, FEAT12, vo2Split, vo2Sgd, mean, sdev, rmse, eigSym, HR, hrModel, hrData, hrFit, standardiser, ridge, kappa, gram, xty,
-    shuffled, batches, sgdRun, freqProblem, sigmoid, logistic, confusion, roc };
+    shuffled, batches, sgdRun, freqProblem, sigmoid, logistic, confusion, roc, valley };
 })();

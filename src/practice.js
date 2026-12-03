@@ -1,6 +1,6 @@
 /* =====================================================================
    Page "Optymalizacja w praktyce" (#praktyka, #praktyka-<part>): what comes after writing one's own optimisers.
-   Five parts, each with a story, an experiment and missions, and a closing set of questions:
+   An introduction (practice_intro.js), five parts, each with a story, an experiment and missions, and a closing set of questions:
      1 niepewnosc     ready-made solvers and the uncertainty of fitted parameters   (practice_fit.js)
      2 regularyzacja  ridge regression: collinear features, conditioning, validation (practice_ridge.js)
      3 porcje         mini-batch SGD by epochs: batch, epoch, shuffling            (practice_sgd.js)
@@ -22,6 +22,7 @@ Object.assign(GLOSS_CTX, {
   'pr-sgd': { ndim: 'nsamp', wgt: 'wcoef', bias: 'icept' },
   'pr-multi': { xscal: 'freqx', accel: 'amp', bias: 'amp', time: 'twin', mcurv: 'nstart', prob: 'phit', ndim: 'nmeas' },
   'pr-clf': { sigma: 'sigmoid', zfeat: 'zlin', ymeas: 'ylabel', ndim: 'nsamp', lambda: 'ridgelam', wgt: 'wcoef', bias: 'icept' },
+  'pr-intro': { lambda: 'ridgelam', ndim: 'nsamp', wgt: 'wcoef', mcurv: 'nstart', prob: 'phit', time: 'tsec' },
   'pr-quiz': { lambda: 'ridgelam', mcurv: 'nstart', prob: 'phit', ndim: 'nsamp', zfeat: 'zlin' },
 });
 Object.assign(GLOSS, {
@@ -127,23 +128,34 @@ Object.assign(GLOSS, {
     why: R`Wartość $1$ oznacza idealne rozdzielenie klas, a $0.5$ model nie lepszy od rzutu monetą. Nie zależy od wybranego progu ani od proporcji klas, dlatego służy do porównywania modeli i do wyboru hiperparametrów.` },
 });
 
-/* ---------- parts of the page (main.js builds the menu, the tabs and the routes from this list) ---------- */
-const PRACTICE = { id: 'praktyka', title: 'Optymalizacja w praktyce', tag: 'Kolejny krok',
+/* ---------- parts of the page (main.js builds the contents, the top bar and the routes from this list) ----------
+   n: number of the part (the introduction and the questions have none); icon: drawing on the contents page */
+const PR_AX = '<path d="M10 62 H112 M14 66 V8"/>';
+const PRACTICE = { id: 'praktyka', title: 'Optymalizacja w praktyce', tag: 'Laboratorium 8',
   lead: 'Własny optymalizator to dopiero początek. Pięć zagadnień, które decydują o tym, czy dopasowany model nadaje się do użytku, pokazanych na danych zmierzonych: teście wysiłkowym sportowców i sygnale z zegarka.',
   parts: [
-    { id: 'niepewnosc', tab: 'Niepewność', title: 'Na ile można ufać dopasowanym parametrom?', make: () => PrFit(),
-      menu: 'Tętno po teście wysiłkowym, prawdziwe zapisy. Gotowe funkcje dopasowujące i to, czego własny optymalizator nie podaje: niepewność każdego parametru.' },
-    { id: 'regularyzacja', tab: 'Regularyzacja', title: 'Co zrobić, gdy cechy mierzą prawie to samo?', make: () => PrRidge(),
-      menu: 'Pobór tlenu szacowany z tętna i mocy: współliniowe cechy, długa dolina kosztu i wagi bez znaczenia. Kara za duże wagi i wybór jej siły na innych osobach.' },
-    { id: 'porcje', tab: 'Porcje danych', title: 'Jak uczyć model, gdy danych jest dużo?', make: () => PrSgd(),
-      menu: 'Stochastyczny spadek gradientu na 9550 prawdziwych pomiarach: porcja, epoka i tasowanie. Co się dzieje, gdy dane zostają w kolejności badania.' },
-    { id: 'minima', tab: 'Wiele minimów', title: 'Skąd wiadomo, że to najgłębsza dolina?', make: () => PrMulti(),
-      menu: 'Kadencja biegu wyznaczana z prawdziwego sygnału zegarka: funkcja kosztu z kilkunastoma dolinami, optymalizator lokalny i strategia wielu startów.' },
-    { id: 'klasyfikator', tab: 'Klasyfikator', title: 'Jak ocenić klasyfikator?', make: () => PrClf(),
-      menu: 'Próg decyzji, fałszywe alarmy i przeoczenia, macierz pomyłek, krzywa ROC i pole AUC. Do tego funkcja logistyczna odporna na przepełnienie.' },
+    { id: 'wprowadzenie', tab: 'Wprowadzenie', title: 'Model jest dopasowany. Co dalej?', make: () => PrIntro(),
+      menu: 'Jedna historia, która łączy pięć tematów tego laboratorium ze sobą i z metodami z Laboratorium 7. Do tego eksperyment: jedna dolina kosztu i jej trzy skutki.',
+      icon: '<path d="M60 16 L24 54 M60 16 L60 54 M60 16 L96 54"/><path class="a" d="M24 54 H96"/><circle class="p" cx="60" cy="16" r="4.5"/><circle class="p" cx="24" cy="54" r="3.5"/><circle class="p" cx="60" cy="54" r="3.5"/><circle class="p" cx="96" cy="54" r="3.5"/>' },
+    { id: 'niepewnosc', n: 1, tab: 'Niepewność', title: 'Na ile można ufać dopasowanym parametrom?', make: () => PrFit(),
+      menu: 'Tętno po teście wysiłkowym, prawdziwe zapisy. Gotowe funkcje dopasowujące i to, czego własny optymalizator nie podaje: niepewność każdego parametru.',
+      icon: PR_AX + '<ellipse cx="62" cy="34" rx="42" ry="15" transform="rotate(-24 62 34)"/><ellipse class="a" cx="62" cy="34" rx="22" ry="8" transform="rotate(-24 62 34)"/><circle class="p" cx="62" cy="34" r="3.5"/>' },
+    { id: 'regularyzacja', n: 2, tab: 'Regularyzacja', title: 'Co zrobić, gdy cechy mierzą prawie to samo?', make: () => PrRidge(),
+      menu: 'Pobór tlenu szacowany z tętna i mocy: współliniowe cechy, długa dolina kosztu i wagi bez znaczenia. Kara za duże wagi i wybór jej siły na innych osobach.',
+      icon: PR_AX + '<ellipse cx="66" cy="32" rx="46" ry="7" transform="rotate(-38 66 32)"/><ellipse cx="66" cy="32" rx="30" ry="3.5" transform="rotate(-38 66 32)"/><path class="a" d="M88 15 C70 22 52 34 24 54"/><path d="M19 49 L29 59 M29 49 L19 59"/><circle class="p" cx="88" cy="15" r="3.5"/>' },
+    { id: 'porcje', n: 3, tab: 'Porcje danych', title: 'Jak uczyć model, gdy danych jest dużo?', make: () => PrSgd(),
+      menu: 'Stochastyczny spadek gradientu na 9550 prawdziwych pomiarach: porcja, epoka i tasowanie. Co się dzieje, gdy dane zostają w kolejności badania.',
+      icon: PR_AX + '<path d="M18 12 C30 44 58 54 110 56"/><path class="a" d="M18 12 L25 30 L31 24 L38 40 L46 35 L54 47 L62 43 L72 52 L82 49 L94 56 L108 54"/><circle class="p" cx="108" cy="54" r="3.5"/>' },
+    { id: 'minima', n: 4, tab: 'Wiele minimów', title: 'Skąd wiadomo, że to najgłębsza dolina?', make: () => PrMulti(),
+      menu: 'Kadencja biegu wyznaczana z prawdziwego sygnału zegarka: funkcja kosztu o wielu dolinach, optymalizator lokalny i strategia wielu startów.',
+      icon: PR_AX + '<path class="a" d="M16 18 C22 50 28 50 34 30 C39 14 45 40 52 40 C59 40 60 16 68 24 C76 32 78 60 86 60 C94 60 94 26 101 22 C105 20 108 30 111 34"/><circle class="p" cx="86" cy="60" r="3.5"/>' },
+    { id: 'klasyfikator', n: 5, tab: 'Klasyfikator', title: 'Jak ocenić klasyfikator?', make: () => PrClf(),
+      menu: 'Próg decyzji, fałszywe alarmy i przeoczenia, macierz pomyłek, krzywa ROC i pole AUC. Do tego funkcja logistyczna odporna na przepełnienie.',
+      icon: PR_AX + '<path d="M14 62 L110 10"/><path class="a" d="M14 62 C15 26 34 13 110 10"/><circle class="p" cx="31" cy="24" r="3.5"/>' },
     { id: 'pytania', tab: 'Sprawdź się', title: 'Sprawdź się', make: () => { const q = QuizPage('praktyka'); q.el.dataset.ctx = 'pr-quiz'; return q; },
       menu: 'Jedenaście pytań z natychmiastową odpowiedzią, obejmujących wszystkie pięć części.' },
   ] };
+const prPart = id => PRACTICE.parts.find(q => q.id === id);
 
 QUIZ.praktyka = [
   { q: R`Funkcja dopasowująca zwróciła macierz kowariancji $\Sigma=\begin{bmatrix}4&-1\\-1&0.25\end{bmatrix}$. Oblicz niepewność (błąd standardowy) pierwszego parametru.`, num: 2, tol: 1e-3,
@@ -170,7 +182,6 @@ QUIZ.praktyka = [
     why: R`Pole $0.5$ odpowiada przekątnej wykresu: wynik modelu nie niesie informacji o klasie. Pole $1$ oznacza, że istnieje próg bezbłędnie rozdzielający klasy.` },
 ];
 
-function PracticePage(part) { const p = PRACTICE.parts.find(x => x.id === part) || PRACTICE.parts[0]; return p.make(); }
 const prHead = (root, n, title) => root.append(el('h2', 'pr-h', `<i>Część ${n}</i>${title}`));
 /* a goal checked live against the state of the experiment; reaching it once is remembered */
 function Challenge(id, text) {

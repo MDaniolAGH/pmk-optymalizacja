@@ -9,7 +9,7 @@ function PrRidge() {
   const rows = id => ROWS[id] || (ROWS[id] = PM.rowsOf(id)), all = id => ALL[id] || (ALL[id] = (() => { const P = PM.pairProblem(rows(id)); return { P, w: PM.ridge(P.G, P.b, 0) }; })());
   const draw40 = (id, g) => PM.pairProblem(rows(id), PM.sample(rows(id).length, N, g));
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-ridge';
-  prHead(root, 2, PRACTICE.parts[1].title); prLinks(root, 'regularyzacja');
+  prHead(root, 2, prPart('regularyzacja').title); prLinks(root, 'regularyzacja');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Pobór tlenu jest wzorcową miarą wysiłku: jeden litr tlenu odpowiada około $5$ kcal wydatku energetycznego. Mierzy się go w laboratorium, maską i analizatorem gazów. Poza laboratorium chcemy go szacować z wielkości dostępnych na co dzień: tętna $z_1$ i mocy na pedałach $z_2$ (obie po standaryzacji). Model jest liniowy: $\hat{y}=b+w_1 z_1+w_2 z_2$.
 

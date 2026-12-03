@@ -9,7 +9,7 @@ function PrFit() {
   const sim = () => S.src === 'sim', bad = F => F.p[0] >= 4999 || F.se[0] > F.p[0];
   const fitOf = (id, T) => { const d = PM.recSlice(id, T); return PM.hrFit(d.t, d.y, P0, d.y0); };
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-fit';
-  prHead(root, 1, PRACTICE.parts[0].title); prLinks(root, 'niepewnosc');
+  prHead(root, 1, prPart('niepewnosc').title); prLinks(root, 'niepewnosc');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Po teście wysiłkowym na cykloergometrze sportowiec przestaje pedałować, a aparatura nadal zapisuje jego tętno. Szybkość, z jaką tętno wraca do normy, jest miarą wydolności. We wstępie opisaliśmy ten powrót krzywą $\hat{y}(t)=y_{\infty}+(y_0-y_{\infty})\,e^{-t/\tau}$ i odczytaliśmy stałą czasową $\tau$. Tutaj dopasowujemy tę samą krzywą do prawdziwych zapisów.
 

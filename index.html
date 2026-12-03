@@ -78,9 +78,9 @@ main { max-width: 1400px; margin: auto; padding: 26px 22px 60px; }
 .topic:hover { border-color: var(--green); box-shadow: 0 6px 20px rgba(0, 79, 45, .09); }
 .topic-n { font: 600 44px/1 var(--serif); color: var(--green); font-variant-numeric: lining-nums; text-align: center; }
 .topic svg { width: 112px; height: 66px; }
-.topic h2 { font-size: 22px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-.topic h2 a { color: inherit; text-decoration: none; }
-.topic h2 a:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
+.topic h3 { font-size: 22px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.topic h3 a { color: inherit; text-decoration: none; }
+.topic h3 a:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
 .topic p { font: 15.5px/1.45 var(--sans); color: var(--ink2); margin: 4px 0 0; max-width: 44em; }
 .topic-foot { display: flex; gap: 8px; align-items: center; }
 .tag { font: 600 12.5px/1 var(--sans); padding: 5px 9px; border-radius: 999px; background: var(--grey-t); color: var(--ink2); white-space: nowrap; }
@@ -325,8 +325,8 @@ details.why, details.why > summary { min-width: 0; }
 .extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .xcard { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 20px; display: flex; gap: 18px; align-items: center; justify-content: space-between; }
 .xcard:hover { border-color: var(--green); }
-.xcard h3 { font-size: 20px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-.xcard h3 a { color: inherit; text-decoration: none; } .xcard h3 a:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
+.xcard h4 { font-size: 20px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.xcard h4 a { color: inherit; text-decoration: none; } .xcard h4 a:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
 .xcard p { font: 15.5px/1.45 var(--sans); color: var(--ink2); margin: 4px 0 0; }
 p.clear { font: 14px/1.4 var(--sans); color: var(--ink3); margin-top: 16px; }
 .xhead { margin-bottom: 16px; }
@@ -502,11 +502,6 @@ details.why[open] { flex-basis: 100%; }
 /* ---------- page "Optymalizacja w praktyce" ---------- */
 .pr-h { font: 600 clamp(22px, 2.3vw, 28px)/1.25 var(--serif); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin-bottom: -4px; }
 .pr-h i { font: 600 12.5px var(--sans); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--green-d); }
-.pr-lead { font: 16.5px/1.5 var(--sans); color: var(--ink2); margin: -4px 0 10px; max-width: 60em; }
-@media (min-width: 1180px) { .extras.six { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.tabs.many a small { font-weight: 600; font-size: 12px; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; background: var(--grey-t); color: var(--ink2); }
-.tabs.many a.on small { background: var(--green); color: #fff; }
-@media (max-width: 1100px) { .tabs.many { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } .tabs.many::-webkit-scrollbar { display: none; } .tabs.many a { white-space: nowrap; } }
 .pr-tools td, .pr-tools th { text-align: left; white-space: normal; vertical-align: top; } .pr-tools td:first-child { white-space: nowrap; }
 .pr-res-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; align-items: start; } .pr-res .dm { min-height: 3.4em; }
 .lab-side .card > .btn { justify-self: start; }
@@ -560,6 +555,50 @@ line.tm-e.on { stroke: var(--green); stroke-width: 2.8; }
 .ctl.off, .btns.off { opacity: .4; pointer-events: none; }
 .pr-feats { margin: 0; color: var(--ink2); }
 @media (max-width: 980px) { .pr-links, .tmap-grid { grid-template-columns: minmax(0, 1fr); } .tmap-side { position: static; } }
+
+/* ---------- contents split into laboratories; laboratory switch in the top bar ---------- */
+.labs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.labcard { display: grid; gap: 3px; align-content: start; padding: 14px 20px 15px; background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: var(--r); text-decoration: none; color: var(--ink); font: 15.5px/1.45 var(--sans); transition: border-color .15s, box-shadow .15s; }
+.labcard:nth-child(2) { border-left-color: var(--black); }
+.labcard:hover { border-color: var(--green); box-shadow: 0 6px 20px rgba(0, 79, 45, .09); }
+.labcard b { font: 600 22px/1.25 var(--serif); }
+.labcard > span:last-child { color: var(--ink2); }
+.lab-n { font: 600 12.5px var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--green-d); }
+.labsec { margin-top: 36px; scroll-margin-top: 66px; }
+.lab-h { display: grid; gap: 2px; border-top: 3px solid var(--black); padding-top: 14px; margin-bottom: 14px; }
+.lab-h h2 { font-size: clamp(26px, 2.8vw, 34px); letter-spacing: -.005em; }
+.lab-h p { font: 16.5px/1.5 var(--sans); color: var(--ink2); max-width: 60em; margin: 4px 0 0; }
+.labsec .idea { margin-bottom: 14px; }
+@media (min-width: 1180px) { .extras.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bar-in { gap: 12px; }
+.nav { align-items: center; gap: 3px; } .nav a { padding: 5px 7px; gap: 5px; }
+.labsw { display: flex; flex: none; border: 1px solid var(--line2); border-radius: 7px; overflow: hidden; margin-right: 4px; }
+.nav .labsw a { padding: 4px 7px; border-radius: 0; gap: 0; justify-content: center; font: 600 12.5px/19px var(--sans); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; color: var(--ink2); }
+.nav .labsw a.on { background: var(--black); color: #fff; }
+@media (max-width: 1500px) { .bar .gl-open span { display: none; } }
+@media (max-width: 980px) { .labs { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .labsw { flex-basis: 100%; margin: 0 0 4px; } .nav .labsw a { flex: 1; padding-block: 6px; } .labsec { scroll-margin-top: 8px; } }
+
+/* ---------- introduction to "Optymalizacja w praktyce": the story in five questions ---------- */
+.story { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.st { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 6px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 20px 15px 16px; }
+.st-n { font: 600 42px/1 var(--serif); color: var(--green); text-align: center; font-variant-numeric: lining-nums; }
+.st-b { display: grid; gap: 9px; min-width: 0; }
+.st h3 { font-size: 21px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.st h3 a { color: inherit; text-decoration: none; } .st h3 a:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
+.st-s { margin: 0; max-width: 62em; }
+.st-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; font: 15px/1.45 var(--sans); }
+.st-g > div { background: var(--grey-t); border-radius: 7px; padding: 9px 12px 10px; }
+.st-g > div:nth-child(2) { background: var(--green-t); }
+.st-g dt { font: 600 12px/1.6 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); } .st-g > div:nth-child(2) dt { color: var(--green-d); }
+.st-g dd { margin: 0; }
+.st-next { margin: 0; font: 15.5px/1.45 var(--sans); color: var(--ink2); padding-left: 12px; border-left: 3px solid var(--line2); max-width: 62em; }
+.st-next b { font-weight: 600; color: var(--ink); }
+.pr-wide { max-width: 62em; }
+.pr-kvs { margin: 0; display: grid; gap: 8px; font: 15px/1.45 var(--sans); } .pr-kvs dt { font-weight: 600; } .pr-kvs dd { margin: 0; color: var(--ink2); }
+.pr-ideas td { min-width: 15em; } .pr-ideas td:first-child { white-space: normal; min-width: 12em; }
+@media (max-width: 980px) { .st-g { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .st { grid-template-columns: minmax(0, 1fr); padding-left: 18px; } .st-n { text-align: left; font-size: 30px; } }
 
 </style>
 </head>
@@ -4842,14 +4881,30 @@ const PM = (() => {
     return { n, d, X, y, who: rows.map(r => r.id), wstar, lstar: loss(wstar), loss, grad, names: ['tętno', 'moc', 'czas', 'masa ciała', 'wzrost'] };
   }
 
+  /* ---------- 6. one quadratic valley and what follows from its shape (introduction to the practice page) ----------
+     n measurements of two standardised features with correlation c, noise s, true weights o.w; cost ||Xw - y||^2 + lam ||w||^2.
+     X^T X = n [[1, c], [c, 1]] has the curvatures n(1 - c) along the valley (direction (1, -1)) and n(1 + c) across it. */
+  function valley(c, lam, o = {}) {
+    const n = o.n || 100, s = o.s || 0.5, wt = o.w || [0.7, 0.3], x0 = o.x0 || [-0.3, 0.1], tol = o.tol || 0.01, q = Math.SQRT1_2;
+    const raw = [n * (1 - c), n * (1 + c)], mu = [raw[0] + lam, raw[1] + lam], U = [[q, -q], [q, q]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1], comb = (a, b) => [a * U[0][0] + b * U[1][0], a * U[0][1] + b * U[1][1]];
+    const wmin = comb(dot(wt, U[0]) * raw[0] / mu[0], dot(wt, U[1]) * raw[1] / mu[1]);        // minimum of the penalised cost for noise-free data
+    const sd = [s * Math.sqrt(raw[0]) / mu[0], s * Math.sqrt(raw[1]) / mu[1]];                 // spread of the fitted weights along and across the valley
+    const F = w => { const d = [w[0] - wt[0], w[1] - wt[1]], a = dot(d, U[0]), b = dot(d, U[1]); return raw[0] * a * a + raw[1] * b * b + lam * (w[0] * w[0] + w[1] * w[1]); };
+    // gradient descent with the step 1/L (L: largest curvature): the error along each axis is multiplied by 1 - mu_i / mu_max
+    const e0 = [x0[0] - wmin[0], x0[1] - wmin[1]]; let e = [dot(e0, U[0]), dot(e0, U[1])], steps = 0; const path = [x0.slice()];
+    while (Math.hypot(e[0], e[1]) > tol && steps < 20000) { e = [e[0] * (1 - mu[0] / mu[1]), 0]; steps++; const p = comb(e[0], e[1]); path.push([wmin[0] + p[0], wmin[1] + p[1]]); }
+    return { n, s, raw, mu, kappa: mu[1] / mu[0], wt, wmin, sd, U, F, path, steps, x0, bias: Math.hypot(wmin[0] - wt[0], wmin[1] - wt[1]) };
+  }
+
   return { recSlice, lag1, rowsOf, pairProblem, sample, FEAT12, vo2Split, vo2Sgd, mean, sdev, rmse, eigSym, HR, hrModel, hrData, hrFit, standardiser, ridge, kappa, gram, xty,
-    shuffled, batches, sgdRun, freqProblem, sigmoid, logistic, confusion, roc };
+    shuffled, batches, sgdRun, freqProblem, sigmoid, logistic, confusion, roc, valley };
 })();
 
 
 /* =====================================================================
    Page "Optymalizacja w praktyce" (#praktyka, #praktyka-<part>): what comes after writing one's own optimisers.
-   Five parts, each with a story, an experiment and missions, and a closing set of questions:
+   An introduction (practice_intro.js), five parts, each with a story, an experiment and missions, and a closing set of questions:
      1 niepewnosc     ready-made solvers and the uncertainty of fitted parameters   (practice_fit.js)
      2 regularyzacja  ridge regression: collinear features, conditioning, validation (practice_ridge.js)
      3 porcje         mini-batch SGD by epochs: batch, epoch, shuffling            (practice_sgd.js)
@@ -4871,6 +4926,7 @@ Object.assign(GLOSS_CTX, {
   'pr-sgd': { ndim: 'nsamp', wgt: 'wcoef', bias: 'icept' },
   'pr-multi': { xscal: 'freqx', accel: 'amp', bias: 'amp', time: 'twin', mcurv: 'nstart', prob: 'phit', ndim: 'nmeas' },
   'pr-clf': { sigma: 'sigmoid', zfeat: 'zlin', ymeas: 'ylabel', ndim: 'nsamp', lambda: 'ridgelam', wgt: 'wcoef', bias: 'icept' },
+  'pr-intro': { lambda: 'ridgelam', ndim: 'nsamp', wgt: 'wcoef', mcurv: 'nstart', prob: 'phit', time: 'tsec' },
   'pr-quiz': { lambda: 'ridgelam', mcurv: 'nstart', prob: 'phit', ndim: 'nsamp', zfeat: 'zlin' },
 });
 Object.assign(GLOSS, {
@@ -4976,23 +5032,34 @@ Object.assign(GLOSS, {
     why: R`Wartość $1$ oznacza idealne rozdzielenie klas, a $0.5$ model nie lepszy od rzutu monetą. Nie zależy od wybranego progu ani od proporcji klas, dlatego służy do porównywania modeli i do wyboru hiperparametrów.` },
 });
 
-/* ---------- parts of the page (main.js builds the menu, the tabs and the routes from this list) ---------- */
-const PRACTICE = { id: 'praktyka', title: 'Optymalizacja w praktyce', tag: 'Kolejny krok',
+/* ---------- parts of the page (main.js builds the contents, the top bar and the routes from this list) ----------
+   n: number of the part (the introduction and the questions have none); icon: drawing on the contents page */
+const PR_AX = '<path d="M10 62 H112 M14 66 V8"/>';
+const PRACTICE = { id: 'praktyka', title: 'Optymalizacja w praktyce', tag: 'Laboratorium 8',
   lead: 'Własny optymalizator to dopiero początek. Pięć zagadnień, które decydują o tym, czy dopasowany model nadaje się do użytku, pokazanych na danych zmierzonych: teście wysiłkowym sportowców i sygnale z zegarka.',
   parts: [
-    { id: 'niepewnosc', tab: 'Niepewność', title: 'Na ile można ufać dopasowanym parametrom?', make: () => PrFit(),
-      menu: 'Tętno po teście wysiłkowym, prawdziwe zapisy. Gotowe funkcje dopasowujące i to, czego własny optymalizator nie podaje: niepewność każdego parametru.' },
-    { id: 'regularyzacja', tab: 'Regularyzacja', title: 'Co zrobić, gdy cechy mierzą prawie to samo?', make: () => PrRidge(),
-      menu: 'Pobór tlenu szacowany z tętna i mocy: współliniowe cechy, długa dolina kosztu i wagi bez znaczenia. Kara za duże wagi i wybór jej siły na innych osobach.' },
-    { id: 'porcje', tab: 'Porcje danych', title: 'Jak uczyć model, gdy danych jest dużo?', make: () => PrSgd(),
-      menu: 'Stochastyczny spadek gradientu na 9550 prawdziwych pomiarach: porcja, epoka i tasowanie. Co się dzieje, gdy dane zostają w kolejności badania.' },
-    { id: 'minima', tab: 'Wiele minimów', title: 'Skąd wiadomo, że to najgłębsza dolina?', make: () => PrMulti(),
-      menu: 'Kadencja biegu wyznaczana z prawdziwego sygnału zegarka: funkcja kosztu z kilkunastoma dolinami, optymalizator lokalny i strategia wielu startów.' },
-    { id: 'klasyfikator', tab: 'Klasyfikator', title: 'Jak ocenić klasyfikator?', make: () => PrClf(),
-      menu: 'Próg decyzji, fałszywe alarmy i przeoczenia, macierz pomyłek, krzywa ROC i pole AUC. Do tego funkcja logistyczna odporna na przepełnienie.' },
+    { id: 'wprowadzenie', tab: 'Wprowadzenie', title: 'Model jest dopasowany. Co dalej?', make: () => PrIntro(),
+      menu: 'Jedna historia, która łączy pięć tematów tego laboratorium ze sobą i z metodami z Laboratorium 7. Do tego eksperyment: jedna dolina kosztu i jej trzy skutki.',
+      icon: '<path d="M60 16 L24 54 M60 16 L60 54 M60 16 L96 54"/><path class="a" d="M24 54 H96"/><circle class="p" cx="60" cy="16" r="4.5"/><circle class="p" cx="24" cy="54" r="3.5"/><circle class="p" cx="60" cy="54" r="3.5"/><circle class="p" cx="96" cy="54" r="3.5"/>' },
+    { id: 'niepewnosc', n: 1, tab: 'Niepewność', title: 'Na ile można ufać dopasowanym parametrom?', make: () => PrFit(),
+      menu: 'Tętno po teście wysiłkowym, prawdziwe zapisy. Gotowe funkcje dopasowujące i to, czego własny optymalizator nie podaje: niepewność każdego parametru.',
+      icon: PR_AX + '<ellipse cx="62" cy="34" rx="42" ry="15" transform="rotate(-24 62 34)"/><ellipse class="a" cx="62" cy="34" rx="22" ry="8" transform="rotate(-24 62 34)"/><circle class="p" cx="62" cy="34" r="3.5"/>' },
+    { id: 'regularyzacja', n: 2, tab: 'Regularyzacja', title: 'Co zrobić, gdy cechy mierzą prawie to samo?', make: () => PrRidge(),
+      menu: 'Pobór tlenu szacowany z tętna i mocy: współliniowe cechy, długa dolina kosztu i wagi bez znaczenia. Kara za duże wagi i wybór jej siły na innych osobach.',
+      icon: PR_AX + '<ellipse cx="66" cy="32" rx="46" ry="7" transform="rotate(-38 66 32)"/><ellipse cx="66" cy="32" rx="30" ry="3.5" transform="rotate(-38 66 32)"/><path class="a" d="M88 15 C70 22 52 34 24 54"/><path d="M19 49 L29 59 M29 49 L19 59"/><circle class="p" cx="88" cy="15" r="3.5"/>' },
+    { id: 'porcje', n: 3, tab: 'Porcje danych', title: 'Jak uczyć model, gdy danych jest dużo?', make: () => PrSgd(),
+      menu: 'Stochastyczny spadek gradientu na 9550 prawdziwych pomiarach: porcja, epoka i tasowanie. Co się dzieje, gdy dane zostają w kolejności badania.',
+      icon: PR_AX + '<path d="M18 12 C30 44 58 54 110 56"/><path class="a" d="M18 12 L25 30 L31 24 L38 40 L46 35 L54 47 L62 43 L72 52 L82 49 L94 56 L108 54"/><circle class="p" cx="108" cy="54" r="3.5"/>' },
+    { id: 'minima', n: 4, tab: 'Wiele minimów', title: 'Skąd wiadomo, że to najgłębsza dolina?', make: () => PrMulti(),
+      menu: 'Kadencja biegu wyznaczana z prawdziwego sygnału zegarka: funkcja kosztu o wielu dolinach, optymalizator lokalny i strategia wielu startów.',
+      icon: PR_AX + '<path class="a" d="M16 18 C22 50 28 50 34 30 C39 14 45 40 52 40 C59 40 60 16 68 24 C76 32 78 60 86 60 C94 60 94 26 101 22 C105 20 108 30 111 34"/><circle class="p" cx="86" cy="60" r="3.5"/>' },
+    { id: 'klasyfikator', n: 5, tab: 'Klasyfikator', title: 'Jak ocenić klasyfikator?', make: () => PrClf(),
+      menu: 'Próg decyzji, fałszywe alarmy i przeoczenia, macierz pomyłek, krzywa ROC i pole AUC. Do tego funkcja logistyczna odporna na przepełnienie.',
+      icon: PR_AX + '<path d="M14 62 L110 10"/><path class="a" d="M14 62 C15 26 34 13 110 10"/><circle class="p" cx="31" cy="24" r="3.5"/>' },
     { id: 'pytania', tab: 'Sprawdź się', title: 'Sprawdź się', make: () => { const q = QuizPage('praktyka'); q.el.dataset.ctx = 'pr-quiz'; return q; },
       menu: 'Jedenaście pytań z natychmiastową odpowiedzią, obejmujących wszystkie pięć części.' },
   ] };
+const prPart = id => PRACTICE.parts.find(q => q.id === id);
 
 QUIZ.praktyka = [
   { q: R`Funkcja dopasowująca zwróciła macierz kowariancji $\Sigma=\begin{bmatrix}4&-1\\-1&0.25\end{bmatrix}$. Oblicz niepewność (błąd standardowy) pierwszego parametru.`, num: 2, tol: 1e-3,
@@ -5019,7 +5086,6 @@ QUIZ.praktyka = [
     why: R`Pole $0.5$ odpowiada przekątnej wykresu: wynik modelu nie niesie informacji o klasie. Pole $1$ oznacza, że istnieje próg bezbłędnie rozdzielający klasy.` },
 ];
 
-function PracticePage(part) { const p = PRACTICE.parts.find(x => x.id === part) || PRACTICE.parts[0]; return p.make(); }
 const prHead = (root, n, title) => root.append(el('h2', 'pr-h', `<i>Część ${n}</i>${title}`));
 /* a goal checked live against the state of the experiment; reaching it once is remembered */
 function Challenge(id, text) {
@@ -5072,7 +5138,7 @@ const TREE = {
     ['p-niepewnosc', 'p-regularyzacja', 'płaska dolina', 'Silnie skorelowane oszacowania parametrów i współliniowe cechy to dwa oblicza tej samej płaskiej doliny kosztu.'],
     ['ml', 'p-porcje', 'porcje danych', 'Gradient z porcji, poznany na dwóch parametrach, rozłożony na epoki i sprawdzony na tysiącach pomiarów.'],
     ['p-regularyzacja', 'p-porcje', 'te same dane', 'Współliniowe cechy z poprzedniej części sprawiają, że pełny gradient jest na tych danych bardzo powolny.'],
-    ['newton', 'p-minima', 'funkcja niewypukła', 'Funkcja z dwiema dolinami pokazała, że wynik zależy od punktu startowego; tutaj dolin jest kilkanaście.'],
+    ['newton', 'p-minima', 'funkcja niewypukła', 'Funkcja z dwiema dolinami pokazała, że wynik zależy od punktu startowego; tutaj dolin jest ponad dwadzieścia.'],
     ['p-porcje', 'p-minima', 'szum gradientu', 'Szum porcji wytrąca punkt z płytkich dolin: przy wielu minimach wada staje się zaletą.'],
     ['ml', 'p-klasyfikator', 'ten sam klasyfikator', 'Model ze strony o uczeniu maszynowym, oceniany dokładniej niż samą trafnością.'],
     ['p-regularyzacja', 'p-klasyfikator', 'kara za duże wagi', 'Współliniowe cechy psują wagi klasyfikatora tak samo jak wagi regresji i pomaga na to ta sama kara.'],
@@ -5107,8 +5173,8 @@ function MapPage() {
     ${TREE.links.map((l, i) => { if (l[4]) return ''; const e = edge(l); return `<line class="tm-e" data-i="${i}" x1="${e.x1.toFixed(1)}" y1="${e.y1.toFixed(1)}" x2="${e.x2.toFixed(1)}" y2="${e.y2.toFixed(1)}" marker-end="url(#tm-a)"/>`; }).join('')}
     ${TREE.nodes.map(n => `<g class="tm-n${n.id.startsWith('p-') ? ' pr' : ''}" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.lab.join(': ')}"><rect x="${n.x - W / 2}" y="${n.y - H / 2}" width="${W}" height="${H}" rx="8"/><text class="t1" x="${n.x}" y="${n.y - 4}">${n.lab[0]}</text><text class="t2" x="${n.x}" y="${n.y + 15}">${n.lab[1]}</text>${done(n) ? `<text class="ok" x="${n.x + W / 2 - 13}" y="${n.y - H / 2 + 16}">✓</text>` : ''}</g>`).join('')}
     ${TREE.links.map((l, i) => { if (l[4]) return ''; const e = edge(l); return `<text class="tm-l" data-i="${i}" x="${e.mx.toFixed(1)}" y="${e.my.toFixed(1)}">${l[2]}</text>`; }).join('')}</svg>`;
-  root.innerHTML = `<div class="prose">${md(R`Tematy na tej stronie nie są osobnymi rozdziałami: każdy korzysta z pojęcia wprowadzonego wcześniej. Mapa pokazuje te zależności. Strzałka prowadzi od tematu, który pojęcie wprowadza, do tematu, który je wykorzystuje, a podpis nazywa wspólną ideę. **Kliknij temat**, aby zobaczyć, na czym się opiera i dokąd prowadzi.`)}</div>
-    <div class="tmap-grid"><div class="card tmap-draw"><div class="tmap-scroll">${svg}</div>${legend([['ring', C.line2, 'metody (tematy 1–7 i strony towarzyszące)'], ['sq', C.greenT2, 'optymalizacja w praktyce'], ['sq', C.green, 'wybrany temat'], ['line', C.green, 'jego powiązania, z nazwą wspólnej idei']])}<p class="note">Znak ✓ oznacza temat, który został już rozpoczęty w tej przeglądarce. Powiązanie wstępu z niepewnością parametrów nie jest narysowane, aby nie przecinać rysunku; widać je w opisie obu tematów. Na wąskim ekranie mapę można przesuwać w poziomie.</p></div><aside class="card tmap-side" aria-live="polite"></aside></div>`;
+  root.innerHTML = `<div class="prose">${md(R`Tematy obu laboratoriów nie są osobnymi rozdziałami: każdy korzysta z pojęcia wprowadzonego wcześniej. Mapa pokazuje te zależności. Strzałka prowadzi od tematu, który pojęcie wprowadza, do tematu, który je wykorzystuje, a podpis nazywa wspólną ideę. **Kliknij temat**, aby zobaczyć, na czym się opiera i dokąd prowadzi.`)}</div>
+    <div class="tmap-grid"><div class="card tmap-draw"><div class="tmap-scroll">${svg}</div>${legend([['ring', C.line2, 'Laboratorium 7: metody'], ['sq', C.greenT2, 'Laboratorium 8: optymalizacja w praktyce'], ['sq', C.green, 'wybrany temat'], ['line', C.green, 'jego powiązania, z nazwą wspólnej idei']])}<p class="note">Znak ✓ oznacza temat, który został już rozpoczęty w tej przeglądarce. Powiązanie wstępu z niepewnością parametrów nie jest narysowane, aby nie przecinać rysunku; widać je w opisie obu tematów. Na wąskim ekranie mapę można przesuwać w poziomie.</p></div><aside class="card tmap-side" aria-live="polite"></aside></div>`;
   const side = root.querySelector('.tmap-side'), nodes = [...root.querySelectorAll('.tm-n')], edges = [...root.querySelectorAll('.tm-e, .tm-l')];
   function pick(id) {
     const n = treeNode(id), from = TREE.links.filter(l => l[1] === id), to = TREE.links.filter(l => l[0] === id), near = new Set([id, ...from.map(l => l[0]), ...to.map(l => l[1])]);
@@ -5128,6 +5194,173 @@ function MapPage() {
 
 
 /* =====================================================================
+   Page "Optymalizacja w praktyce", introduction (#praktyka): one story that links the five parts
+   with one another and with the methods of the earlier laboratory.
+   - the story: five questions, each with what is already known, what is new and one number from the measured data,
+   - one experiment: a quadratic valley whose shape decides the number of gradient steps, the uncertainty of the weights
+     and what the penalty changes (numerics: PM.valley),
+   - a table of the ideas that return.
+   Every number quoted from the data is computed here with the same functions and settings as in the parts themselves.
+   ===================================================================== */
+function PrIntro() {
+  const root = el('div', 'intro'); root.dataset.ctx = 'pr-intro';
+  root.append(el('h2', 'pr-h', `<i>Wprowadzenie</i>${prPart('wprowadzenie').title}`));
+  const T = (id, txt) => `<a href="#${id}">${txt}</a>`, Pt = (id, txt) => `<a href="#${PRACTICE.id}-${id}">${txt}</a>`;
+
+  // ---------- numbers from the measured data
+  const d16 = PM.recSlice(16), f16 = PM.hrFit(d16.t, d16.y, [80, 100], d16.y0), d60 = PM.recSlice(16, 60), f60 = PM.hrFit(d60.t, d60.y, [80, 100], d60.y0);
+  const r13 = PM.pairProblem(PM.rowsOf(13)).r;
+  const V12 = PM.vo2Split(6, 60), va0 = V12.at(1e-3).va, vaB = Math.min(...Array.from({ length: 57 }, (_, i) => V12.at(10 ** (-3 + i / 8)).va));
+  const SG = PM.vo2Sgd(), e32 = PM.sgdRun(SG, { batch: 32, lr: 0.05, epochs: 1, seed: 41 }).hist[1] - SG.lstar, eN = PM.sgdRun(SG, { batch: SG.n, lr: 0.05, epochs: 20, seed: 41 }).hist[20] - SG.lstar;
+  const sig = WISDM.demo[0].jog.filter(r => r[0] < 5), FP = PM.freqProblem(sig.map(r => r[0]), sig.map(r => Math.hypot(r[1], r[2], r[3])));
+  const TE = WISDM.test, YT = TE.map(r => r[4]), pr = PM.logistic(WISDM.train, [0, 1, 2, 3], 0).prob(TE), auc = PM.roc(pr, YT).auc, cm = PM.confusion(pr, YT, 0.5), aucL = PM.roc(PM.logistic(WISDM.train, [0, 1, 2, 3], 0.01).prob(TE), YT).auc;
+
+  // ---------- where we come from, and the data
+  const top = el('div', 'intro-top');
+  top.innerHTML = `<div class="prose">${md(R`**Skąd przychodzimy.** W Laboratorium 7 każda metoda robiła to samo: w bieżącym punkcie zastępowała funkcję kosztu prostszym modelem i przechodziła do jego minimum. Model liniowy dał metodę spadku gradientu, model kwadratowy metodę Newtona, a przybliżenie hesjanu macierzą $J^{\top}J$ metodę Gaussa–Newtona. Optymalizator zwracał punkt i na tym kończył pracę.
+
+**Czego tam nie pytaliśmy.** Funkcja kosztu była dana, a znalezione minimum przyjmowaliśmy jako wynik. W praktyce funkcja kosztu powstaje z pomiarów, a pomiary zawierają szum, bywa ich za mało albo bardzo dużo i często kilka z nich mierzy prawie to samo. Znalezienie minimum jest wtedy dopiero początkiem pracy. Zostaje pięć pytań i każde z nich jest jedną częścią tego laboratorium.
+
+**Jedna historia.** Sportowiec wykonuje test na rowerze stacjonarnym: obciążenie rośnie aż do odmowy, a potem następuje odpoczynek. Z zapisu chcemy odczytać, jak szybko tętno wraca do normy, a następnie nauczyć model szacowania poboru tlenu z tętna i mocy. W drugiej scenie zegarek na nadgarstku ma podać kadencję biegu i odróżnić bieg od marszu. Pytania układają się w łańcuch: odpowiedź na każde z nich odsłania następne.`)}</div>
+    <div class="card intro-data"><h3 class="card-h">Dane w tym laboratorium</h3>
+      <dl class="pr-kvs"><div><dt>Części 1–3</dt><dd>Test wysiłkowy 18 młodych sportowców na rowerze stacjonarnym: tętno, moc i pobór tlenu, razem ${SG.n} oddechów.</dd></div><div><dt>Części 4–5</dt><dd>Przyspieszenie nadgarstka w marszu i biegu, zapisane przez zegarek.</dd></div></dl>
+      <p class="note">Wszystkie liczby w tym wprowadzeniu pochodzą z tych danych i są obliczane w przeglądarce tymi samymi funkcjami co w poszczególnych częściach. Źródła i licencje obu zbiorów podano w częściach, które z nich korzystają.</p>
+      <p class="pr-maplink"><a href="#mapa">Mapa powiązań wszystkich tematów →</a></p></div>`;
+
+  // ---------- the story
+  const STORY = [
+    { id: 'niepewnosc',
+      sit: R`Po wysiłku tętno wraca do poziomu spoczynkowego. Do zapisu dopasowujemy krzywą wykładniczą o dwóch parametrach: stałej czasowej $\tau$ i poziomie końcowym $y_{\infty}$. Optymalizator zwraca dwie liczby i nic nie mówi o tym, na ile są pewne.`,
+      known: R`Macierz $J^{\top}J$ z metody Gaussa–Newtona (${T('gauss-newton', 'temat 6')}). Opisuje krzywiznę doliny kosztu i wyznacza krok.`,
+      fresh: R`Ta sama macierz, odwrócona i pomnożona przez wariancję szumu, jest macierzą kowariancji parametrów $\Sigma$. Ostra dolina oznacza małą niepewność, płaska dużą. Gotowa funkcja <code>curve_fit</code> zwraca tę macierz razem z wynikiem.`,
+      data: R`Zawodnik nr 16: $\tau=${tn(f16.p[0], 3)}\pm${tn(f16.se[0], 2)}$ s z całego zapisu, ale $${tn(f60.p[0], 3)}\pm${tn(f60.se[0], 2)}$ s z samej pierwszej minuty.`,
+      next: R`Tutaj dolina była płaska, bo zapis był za krótki, i pomagał dłuższy pomiar. Co zrobić, gdy jest płaska z natury danych?` },
+    { id: 'regularyzacja',
+      sit: R`Pobór tlenu, wzorcową miarę wysiłku, chcemy szacować z tętna i mocy. W teście o rosnącym obciążeniu obie wielkości rosną razem (korelacja $${tn(r13, 3)}$ u zawodnika nr 13), więc dane nie rozstrzygają, której z nich przypisać efekt.`,
+      known: R`Wskaźnik uwarunkowania $\kappa$ i długa dolina, która spowalniała spadek gradientu (${T('spadek', 'temat 2')}). Tłumienie w metodzie Levenberga–Marquardta, czyli $\lambda$ dodane do przekątnej macierzy (${T('gauss-newton', 'temat 6')}).`,
+      fresh: R`Kara za duże wagi to to samo $\lambda$ na przekątnej, tym razem zostawione na stałe. Stabilizuje wagi kosztem ich systematycznego przesunięcia. Siłę kary wybiera się na osobach, których model nie widział: po raz pierwszy o wyborze nie decyduje koszt na danych uczących.`,
+      data: R`Dwanaście cech i $60$ oddechów sześciu osób: błąd u innych osób spada z $${tn(va0, 2)}$ do $${tn(vaB, 2)}$ l/min.`,
+      next: R`Wagi obliczyliśmy wprost z układu równań. Dla modeli nieliniowych i bardzo dużych zbiorów danych takiej drogi nie ma i zostaje spadek gradientu. Jak go prowadzić, gdy jeden gradient wymaga przejścia przez wszystkie pomiary?` },
+    { id: 'porcje',
+      sit: R`Ten sam model uczymy teraz iteracyjnie na wszystkich $${SG.n}$ oddechach. Rozwiązanie dokładne jest znane, więc dla każdego przebiegu widać, jak daleko jest od minimum.`,
+      known: R`Krok spadku gradientu i granica stabilności $2/L$ (${T('spadek', 'temat 2')}). Gradient szacowany z porcji danych (${T('ml', 'strona o uczeniu maszynowym')}).`,
+      fresh: R`Koszt jest średnią po pomiarach, więc jego gradient również. Średnia z porcji $B$ pomiarów kosztuje mniej, a przeciętnie wskazuje ten sam kierunek: w jednej epoce wykonuje się $n/B$ kroków zamiast jednego. Ceną jest szum gradientu, a warunkiem tasowanie danych.`,
+      data: R`Porcje po $32$ oddechy: po jednej epoce nadwyżka kosztu ponad minimum wynosi $${tn(e32, 2)}$. Pełny gradient: po dwudziestu epokach wciąż $${tn(eN, 2)}$. Winna jest długa dolina z części 2.`,
+      next: R`Dotąd dolina była jedna i każda droga w dół prowadziła do tego samego minimum. Co, jeśli dolin jest wiele?` },
+    { id: 'minima',
+      sit: R`Zegarek ma podać kadencję biegu, czyli częstotliwość sinusoidy dopasowanej do sygnału przyspieszenia. Częstotliwość występuje wewnątrz funkcji sinus, dlatego koszt nie ma jednej doliny: w pięciosekundowym zapisie jest ich $${FP.mins.length}$.`,
+      known: R`Funkcja z dwiema dolinami, na której wynik metody Newtona zależał od punktu startowego (${T('newton', 'temat 5')}). Każda metoda z Laboratorium 7 widzi tylko otoczenie bieżącego punktu.`,
+      fresh: R`Optymalizator lokalny schodzi do najbliższej doliny. Strategia wielu startów (multi-start) uruchamia go z $m$ losowych punktów i wybiera najlepszy wynik. Ograniczenia na parametry (bounds) zawężają poszukiwania do wartości fizycznie możliwych.`,
+      data: R`Jeden losowy start trafia do najgłębszej doliny z prawdopodobieństwem $${tn(FP.best.share, 2)}$. Pozostałe starty kończą w minimum lokalnym z gradientem równym zeru, czyli bez żadnego ostrzeżenia.`,
+      next: R`Model jest dopasowany, a jego parametry sprawdzone. Zostaje pytanie o decyzje, które zapadają na jego podstawie.` },
+    { id: 'klasyfikator',
+      sit: R`Zegarek odróżnia bieg od marszu. Regresja logistyczna zwraca prawdopodobieństwo, a użytkownik potrzebuje decyzji: tak albo nie.`,
+      known: R`Klasyfikator uczony metodą spadku gradientu (${T('ml', 'strona o uczeniu maszynowym')}). Kara za duże wagi z ${Pt('regularyzacja', 'części 2')}.`,
+      fresh: R`Optymalizator minimalizuje funkcję kosztu, a w zastosowaniu liczą się błędy dwóch rodzajów: przeoczenia i fałszywe alarmy. O ich proporcji rozstrzyga próg decyzji, który wybiera się po zakończeniu uczenia. Krzywa ROC i pole AUC oceniają model dla wszystkich progów naraz.`,
+      data: R`Model z czterema cechami, sprawdzany na osobach spoza danych uczących: $\text{AUC}=${tn(auc, 3)}$ bez kary i $${tn(aucL, 3)}$ z karą $\lambda=0.01$. Bez kary, przy progu $0.5$:${plN(cm.fn, 'przeoczenie', 'przeoczenia', 'przeoczeń')} i ${plN(cm.fp, 'fałszywy alarm', 'fałszywe alarmy', 'fałszywych alarmów')}.`,
+      next: R`Tu historia się zamyka. Zaczęła się od pytania, na ile ufać dwóm liczbom, a kończy tym samym pytaniem zadanym całemu modelowi: jak sprawdzi się na danych, których nie widział?` },
+  ];
+  const story = el('ol', 'story');
+  story.innerHTML = STORY.map((s, i) => { const p = prPart(s.id); return `<li class="st"><span class="st-n" aria-hidden="true">${p.n}</span><div class="st-b">
+      <h3><a href="#${PRACTICE.id}-${p.id}">${p.title}</a><span class="tag">Część ${p.n} | ${p.tab}</span></h3>
+      <p class="st-s">${mdi(s.sit)}</p>
+      <dl class="st-g"><div><dt>Znasz z Laboratorium 7</dt><dd>${mdi(s.known)}</dd></div><div><dt>Nowe</dt><dd>${mdi(s.fresh)}</dd></div><div><dt>Na danych</dt><dd>${mdi(s.data)}</dd></div></dl>
+      <p class="st-next"><b>${i < STORY.length - 1 ? 'Pytanie, które zostaje.' : 'Zamknięcie.'}</b> ${mdi(s.next)}</p></div></li>`; }).join('');
+
+  // ---------- experiment: one valley, three consequences
+  const VIEW = [-0.6, 1.8, -0.9, 1.5], S = { c: 0.9, lam: 0 }, gz = M.rng(7), Z = Array.from({ length: 160 }, () => [gz.n(), gz.n()]);
+  const lead = el('div', 'prose pr-wide', md(R`Trzy z pięciu pytań mają wspólne źródło: kształt doliny kosztu. Poniższy eksperyment pokazuje go w najprostszym zadaniu, w którym wszystko da się obliczyć dokładnie. Model liniowy ma dwie wagi, a jego dwie cechy są po standaryzacji skorelowane w stopniu, który ustawiasz suwakiem. Koszt z karą to $f(\mathbf{w})=\lVert X\mathbf{w}-\mathbf{y}\rVert^2+\lambda\lVert\mathbf{w}\rVert^2$, a jego krzywizny to wartości własne macierzy $X^{\top}X+\lambda I$. Oba wykresy pokazują tę samą dolinę: lewy tak, jak widzi ją optymalizator, prawy tak, jak widzi ją osoba, która pyta o wiarygodność wyniku.`));
+  const lab = el('div', 'lab'), side = el('aside', 'lab-side'), main = el('div', 'lab-main');
+  const cS = Slider({ label: 'Korelacja dwóch cech', aria: 'korelacja dwóch cech', min: 0, max: 0.99, step: 0.01, value: S.c });
+  const lC = Chips({ label: R`Współczynnik kary $\lambda$`, aria: 'współczynnik kary lambda', value: 0, options: [0, 1, 10, 100].map(v => ({ v, label: String(v) })) });
+  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Kształt doliny</h3>'; c1.append(cS.el, lC.el);
+  c1.append(el('small', 'fix3', 'Korelacja 0 oznacza cechy niezależne, a korelacja bliska 1 cechy, które mierzą prawie to samo. Wartość λ = 0 to zwykła metoda najmniejszych kwadratów.'));
+  const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Założenia</h3><p class="note pr-feats">' + mdi(R`Sto pomiarów, prawdziwe wagi $(0.7,\ 0.3)$, szum pomiaru o odchyleniu standardowym $0.5$. Spadek gradientu rusza z punktu $(-0.3,\ 0.1)$ z krokiem równym odwrotności największej krzywizny i kończy, gdy odległość od minimum spadnie poniżej $0.01$.`) + '</p>';
+  side.append(c1, c2);
+  const status = el('p', 'status'); status.setAttribute('role', 'status');
+  const pG = new Plot({ xlabel: 'w_1', ylabel: 'w_2', equal: true, aria: 'Droga metody spadku gradientu na mapie kosztu' });
+  const pU = new Plot({ xlabel: 'w_1', ylabel: 'w_2', equal: true, aria: 'Rozrzut dopasowanych wag przy powtarzaniu pomiaru' });
+  const gCard = plotCard('Optymalizacja <small>droga metody spadku gradientu</small>', pG, legend([['dot', C.black, 'punkt startowy'], ['line', C.green, 'kolejne kroki'], ['star', C.black, 'minimum kosztu'], ['ring', C.red, 'wagi prawdziwe']]));
+  const uCard = plotCard('Wiarygodność <small>minima dla 160 powtórzeń pomiaru</small>', pU, legend([['dot', C.ink3, 'minimum jednego powtórzenia'], ['line', C.red, 'obszar jednego i dwóch odchyleń'], ['star', C.black, 'minimum bez szumu'], ['ring', C.red, 'wagi prawdziwe']]));
+  const plots = el('div', 'plots'); plots.append(gCard, uCard);
+  const stats = Stats([['k', R`Uwarunkowanie $\kappa$`, 'kappa'], ['gd', 'Kroki spadku gradientu', null], ['nw', 'Kroki metody Newtona', null], ['sa', 'Rozrzut wzdłuż doliny', null], ['sb', 'Rozrzut w poprzek doliny', null], ['bi', 'Przesunięcie minimum', null]]);
+  main.append(status, plots, stats.el); lab.append(side, main);
+  const ring = { fill: null, stroke: C.red, color: C.red, r: 6, lw: 2.2 };
+  function draw() {
+    const V = PM.valley(S.c, S.lam), fmin = V.F(V.wmin), topF = Math.max(...[[VIEW[0], VIEW[2]], [VIEW[1], VIEW[2]], [VIEW[0], VIEW[3]], [VIEW[1], VIEW[3]]].map(V.F));
+    const levels = Array.from({ length: 12 }, (_, j) => fmin + (topF - fmin) * ((j + 1) / 13) ** 2.3), key = `valley|${S.c}|${S.lam}`;
+    const at = (a, b) => [V.wmin[0] + a * V.sd[0] * V.U[0][0] + b * V.sd[1] * V.U[1][0], V.wmin[1] + a * V.sd[0] * V.U[0][1] + b * V.sd[1] * V.U[1][1]];
+    const ell = k => Array.from({ length: 73 }, (_, i) => at(k * Math.cos(i * Math.PI / 36), k * Math.sin(i * Math.PI / 36)));
+    pG.setView(...VIEW);
+    pG.draw = q => { q.contour(key, V.F, levels, { n: 90 }); q.path(V.path, { color: C.green, width: 2.2 }); q.dots(V.path.slice(1, 40), { color: C.green, r: 2.4 }); q.dots([V.x0], { color: C.black, r: 5, stroke: '#fff', lw: 1.5 }); q.dots([V.wt], ring); q.star(V.wmin[0], V.wmin[1]); };
+    pG.render();
+    pU.setView(...VIEW);
+    pU.draw = q => { q.contour(key, V.F, levels, { n: 90 }); q.dots(Z.map(z => at(z[0], z[1])), { color: C.ink3, r: 2, alpha: 0.6 }); q.path(ell(1), { color: C.red, width: 1.8 }); q.path(ell(2), { color: C.red, width: 1.2, dash: [5, 4] }); q.dots([V.wt], ring); q.star(V.wmin[0], V.wmin[1]); };
+    pU.render();
+    stats.set({ k: num(V.kappa, 3), gd: String(V.steps), nw: '1', sa: num(V.sd[0], 2), sb: num(V.sd[1], 2), bi: V.bias < 1e-9 ? '0' : num(V.bias, 2) });
+    status.textContent = V.kappa < 1.005 ? 'Dolina jest okrągła: krzywizna jest jednakowa we wszystkich kierunkach.'
+      : `W poprzek doliny koszt rośnie ${num(V.kappa, 3)} razy szybciej niż wzdłuż niej. Wzdłuż doliny suma wag prawie się nie zmienia, zmienia się ich różnica.`;
+    live = V;
+  }
+  let live = null;
+  cS.oninput = v => { S.c = v; draw(); }; lC.onchange = v => { S.lam = v; draw(); };
+  const set = (c, lam) => { cS.set(c, false); lC.set(lam, false); S.c = c; S.lam = lam; draw(); };
+  root._live = () => ({ kappa: `$\\kappa=${tn(live.kappa, 3)}$`, ridgelam: `$\\lambda=${S.lam}$`, eigval: `$\\mu_{\\min}=${tn(live.mu[0], 3)}$, $\\mu_{\\max}=${tn(live.mu[1], 3)}$`, wvec: `minimum kosztu: $\\mathbf{w}=${tv(live.wmin, 3)}$`, nsamp: '$n=100$ pomiarów' });
+
+  const A = PM.valley(0, 0), B0 = PM.valley(0.98, 0), B1 = PM.valley(0.98, 1), B10 = PM.valley(0.98, 10), B100 = PM.valley(0.98, 100);
+  const missions = Missions('praktyka-wprowadzenie', [
+    { t: 'Okrągła dolina', q: R`Ustaw korelację $0$ i $\lambda=0$. **Zastanów się:** ile kroków potrzebuje metoda spadku gradientu? Jaki kształt ma chmura wyników powtarzanego pomiaru?`,
+      acts: [['Cechy niezależne', () => set(0, 0)]],
+      a: R`Gdy cechy są niezależne, krzywizna doliny jest jednakowa we wszystkich kierunkach i wskaźnik uwarunkowania wynosi $1$. Gradient wskazuje wtedy prosto na minimum, więc krok o długości równej odwrotności krzywizny trafia w nie od razu: wystarcza $${A.steps}$ krok. Chmura wyników jest kołem o promieniu około $${tn(A.sd[0], 2)}$: obie wagi są wyznaczone równie dokładnie i niezależnie od siebie. To przypadek wzorcowy. Dane rzeczywiste, w których cechy pochodzą z tego samego badania, są od niego zwykle daleko.` },
+    { t: 'Jedna przyczyna, trzy skutki', q: R`Zwiększ korelację do $0.98$. **Zastanów się:** co stało się z drogą spadku gradientu? Dlaczego chmura wyników wydłużyła się akurat wzdłuż doliny? Co łączy oba wykresy?`,
+      acts: [['Cechy prawie jednakowe', () => set(0.98, 0)]],
+      a: R`Krzywizna w poprzek doliny wynosi teraz $${tn(B0.mu[1], 3)}$, a wzdłuż niej tylko $${tn(B0.mu[0], 3)}$, więc $\kappa=${tn(B0.kappa, 3)}$. Z tej jednej liczby wynikają trzy rzeczy.
+
+**Spadek gradientu.** Długość kroku ogranicza kierunek stromy. Pierwszy krok przenosi punkt na dno doliny, a potem każdy kolejny usuwa tylko $1/\kappa$ pozostałej odległości: potrzeba $${B0.steps}$ kroków zamiast jednego. To reguła z tematu 2.
+
+**Metoda Newtona i Gaussa–Newtona.** Dzielą gradient przez krzywiznę, więc nadal trafiają w minimum jednym krokiem. Płacą za to rozwiązaniem układu równań, który przy dużym $\kappa$ jest wrażliwy na błędy zaokrągleń (tematy 5 i 6).
+
+**Niepewność.** W płaskim kierunku koszt prawie się nie zmienia, więc szum pomiaru swobodnie przesuwa minimum wzdłuż doliny. Rozrzut wag wynosi tam $${tn(B0.sd[0], 2)}$, a w poprzek doliny $${tn(B0.sd[1], 2)}$. Suma wag jest wyznaczona dokładnie, ich różnica prawie wcale.
+
+Macierz, która wyznacza krok, po odwróceniu opisuje więc niepewność wyniku. Z tego korzysta część 1, a część 2 pokazuje, skąd płaska dolina bierze się w danych.` },
+    { t: 'λ na przekątnej', q: R`Zostaw korelację $0.98$ i włączaj coraz silniejszą karę. **Zastanów się:** co zyskujesz, a co tracisz? Dokąd przesuwa się gwiazdka?`,
+      acts: [[R`$\lambda=1$`, () => set(0.98, 1)], [R`$\lambda=10$`, () => set(0.98, 10)], [R`$\lambda=100$`, () => set(0.98, 100)]],
+      a: R`Kara dodaje $\lambda$ do obu krzywizn. W kierunku stromym zmienia to niewiele, a w płaskim bardzo dużo. Dla $\lambda=10$ wskaźnik uwarunkowania spada z $${tn(B0.kappa, 3)}$ do $${tn(B10.kappa, 3)}$, spadek gradientu potrzebuje $${B10.steps}$ kroków zamiast $${B0.steps}$, a rozrzut wag wzdłuż doliny maleje z $${tn(B0.sd[0], 2)}$ do $${tn(B10.sd[0], 2)}$.
+
+Ceną jest przesunięcie: minimum odsuwa się od wag prawdziwych o $${tn(B10.bias, 2)}$, w stronę wag jednakowych i w stronę zera. Dla $\lambda=1$ przesunięcie wynosi $${tn(B1.bias, 2)}$, a dla $\lambda=100$ już $${tn(B100.bias, 2)}$, czyli więcej niż rozrzut, który kara miała usunąć ($${tn(B0.sd[0], 2)}$). Dobre $\lambda$ leży pomiędzy i nie da się go odczytać z kosztu na danych uczących: trzeba je wybrać na danych, których model nie widział.
+
+W metodzie Levenberga–Marquardta (temat 6) to samo $\lambda$ pojawia się tylko na czas iteracji i maleje, gdy kroki się udają, więc nie przesuwa rozwiązania. W regularyzacji zostaje na stałe i zmienia zadanie. Tym zajmuje się część 2.` },
+  ]);
+
+  // ---------- ideas that return
+  const ideas = el('div', 'tblw');
+  ideas.innerHTML = `<table class="tbl pr-tools pr-ideas"><thead><tr><th>Idea</th><th>W Laboratorium 7</th><th>W Laboratorium 8</th></tr></thead><tbody>${[
+    [R`**Krzywizna doliny kosztu**, czyli macierze $J^{\top}J$ i $X^{\top}X$`,
+      R`Wyznacza krok metody Newtona i Gaussa–Newtona (${T('newton', 'tematy 5')} i ${T('gauss-newton', '6')}). Iloraz największej i najmniejszej krzywizny, $\kappa$, decyduje o liczbie kroków spadku gradientu (${T('spadek', 'temat 2')}).`,
+      R`Po odwróceniu daje niepewność parametrów (${Pt('niepewnosc', 'część 1')}). Współliniowe cechy to krzywizna bliska zeru (${Pt('regularyzacja', 'część 2')}). Duże $\kappa$ spowalnia pełny gradient (${Pt('porcje', 'część 3')}).`],
+    [R`**$\lambda$ dodane do przekątnej macierzy**`,
+      R`Tłumienie w metodzie Levenberga–Marquardta: zabezpiecza krok i maleje, gdy iteracje się udają (${T('gauss-newton', 'temat 6')}).`,
+      R`Kara za duże wagi: zostaje na stałe i zmienia rozwiązanie (${Pt('regularyzacja', 'części 2')} i ${Pt('klasyfikator', '5')}).`],
+    [R`**Metoda widzi tylko otoczenie punktu**`,
+      R`Długość kroku trzeba dobrać (${T('spadek', 'tematy 2')} i ${T('armijo', '4')}). Na funkcji z dwiema dolinami wynik zależy od punktu startowego (${T('newton', 'temat 5')}).`,
+      R`Dopasowanie krzywej wymaga punktu początkowego (${Pt('niepewnosc', 'część 1')}). Gdy dolin jest wiele, potrzeba wielu startów (${Pt('minima', 'część 4')}).`],
+    [R`**Gradient jest średnią po pomiarach**`,
+      R`Klasyfikator z zegarka uczony na porcjach danych (${T('ml', 'strona o uczeniu maszynowym')}).`,
+      R`Porcja, epoka i tasowanie (${Pt('porcje', 'część 3')}). Szum gradientu pomaga opuszczać płytkie doliny (${Pt('minima', 'część 4')}).`],
+    [R`**Mały koszt na danych uczących nie jest jeszcze oceną modelu**`,
+      R`Minimum kosztu było wynikiem. Jeden wyjątek: klasyfikator z zegarka sprawdzany na innych osobach (${T('ml', 'strona o uczeniu maszynowym')}).`,
+      R`Niepewność mówi, co zmieniłby powtórzony pomiar (${Pt('niepewnosc', 'część 1')}). Siłę kary wybiera się na osobach spoza danych uczących (${Pt('regularyzacja', 'część 2')}). Próg decyzji i krzywa ROC oceniają model po zakończeniu uczenia (${Pt('klasyfikator', 'część 5')}).`],
+  ].map(r => `<tr>${r.map(c => `<td>${mdi(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+  const next = el('div', '', box('nb', 'Co zabrać z wprowadzenia', R`Laboratorium 8 nie wprowadza nowych metod minimalizacji. Pokazuje, co zrobić z ich wynikiem: ocenić jego niepewność, ustabilizować go, gdy dane go nie wyznaczają, obliczyć go taniej, gdy danych jest dużo, sprawdzić, czy nie jest tylko lokalny, i ocenić decyzje, które z niego wynikają. Każda z pięciu części zaczyna się od ramki „Na czym to się opiera”, która wskazuje miejsce w Laboratorium 7, do którego warto wrócić.`));
+  root.append(top, el('h3', 'h-sec', 'Jedna historia w pięciu pytaniach'), story, el('h3', 'h-sec', 'Eksperyment: jedna dolina, trzy skutki'), lead, lab,
+    el('h3', 'h-sec', 'Misje: najpierw spróbuj przewidzieć, potem poeksperymentuj'), missions, el('h3', 'h-sec', 'Pięć idei, które wracają'), ideas, next);
+  draw();
+  return { el: root };
+}
+
+
+/* =====================================================================
    Page "Optymalizacja w praktyce", part 1: ready-made solvers and the uncertainty of fitted parameters.
    Measured data: heart rate after a graded exercise test (ACTES, see practice_data.js). A simulated record
    with known parameters is kept as a check of what the reported uncertainty means.
@@ -5138,7 +5371,7 @@ function PrFit() {
   const sim = () => S.src === 'sim', bad = F => F.p[0] >= 4999 || F.se[0] > F.p[0];
   const fitOf = (id, T) => { const d = PM.recSlice(id, T); return PM.hrFit(d.t, d.y, P0, d.y0); };
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-fit';
-  prHead(root, 1, PRACTICE.parts[0].title); prLinks(root, 'niepewnosc');
+  prHead(root, 1, prPart('niepewnosc').title); prLinks(root, 'niepewnosc');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Po teście wysiłkowym na cykloergometrze sportowiec przestaje pedałować, a aparatura nadal zapisuje jego tętno. Szybkość, z jaką tętno wraca do normy, jest miarą wydolności. We wstępie opisaliśmy ten powrót krzywą $\hat{y}(t)=y_{\infty}+(y_0-y_{\infty})\,e^{-t/\tau}$ i odczytaliśmy stałą czasową $\tau$. Tutaj dopasowujemy tę samą krzywą do prawdziwych zapisów.
 
@@ -5290,7 +5523,7 @@ function PrRidge() {
   const rows = id => ROWS[id] || (ROWS[id] = PM.rowsOf(id)), all = id => ALL[id] || (ALL[id] = (() => { const P = PM.pairProblem(rows(id)); return { P, w: PM.ridge(P.G, P.b, 0) }; })());
   const draw40 = (id, g) => PM.pairProblem(rows(id), PM.sample(rows(id).length, N, g));
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-ridge';
-  prHead(root, 2, PRACTICE.parts[1].title); prLinks(root, 'regularyzacja');
+  prHead(root, 2, prPart('regularyzacja').title); prLinks(root, 'regularyzacja');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Pobór tlenu jest wzorcową miarą wysiłku: jeden litr tlenu odpowiada około $5$ kcal wydatku energetycznego. Mierzy się go w laboratorium, maską i analizatorem gazów. Poza laboratorium chcemy go szacować z wielkości dostępnych na co dzień: tętna $z_1$ i mocy na pedałach $z_2$ (obie po standaryzacji). Model jest liniowy: $\hat{y}=b+w_1 z_1+w_2 z_2$.
 
@@ -5441,7 +5674,7 @@ function PrSgd() {
   const S = { B: 256, lr: 0.05, shuffle: true, seed: 1 }, ghosts = [];
   let Q = null;   // the current run
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-sgd';
-  prHead(root, 3, PRACTICE.parts[2].title); prLinks(root, 'porcje');
+  prHead(root, 3, prPart('porcje').title); prLinks(root, 'porcje');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Model poboru tlenu ma teraz pięć cech (tętno, moc, czas od początku testu, masa ciała, wzrost) i wyraz wolny, czyli sześć wag. Uczy się na wszystkich ${N} oddechach z testów osiemnastu sportowców. Koszt to średni kwadrat reszt, $f(\mathbf{w})=\frac{1}{n}\sum_i(\hat{y}_i-y_i)^2$.
 
@@ -5596,7 +5829,7 @@ function PrMulti() {
   const S = { who: 0, act: 'jog', T: 5, m: 1, seed: 1, starts: [1.6], manual: true };
   let P = prob(S.who, S.act, S.T), RES = null;
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-multi';
-  prHead(root, 4, PRACTICE.parts[3].title); prLinks(root, 'minima');
+  prHead(root, 4, prPart('minima').title); prLinks(root, 'minima');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Zegarek ma wyznaczyć rytm biegu: częstotliwość, z jaką powtarza się wstrząs przy każdym kroku. Do kilku sekund sygnału akcelerometru dopasowujemy sinusoidę
 
@@ -5708,7 +5941,7 @@ function PrClf() {
   const S = { mi: 0, lam: 0, thr: 0.5 };
   const NP = YT.filter(Boolean).length, NN = YT.length - NP;
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-clf';
-  prHead(root, 5, PRACTICE.parts[4].title); prLinks(root, 'klasyfikator');
+  prHead(root, 5, prPart('klasyfikator').title); prLinks(root, 'klasyfikator');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Zegarek ma sam włączać zapis treningu, gdy wykryje bieg. Klasyfikator ze strony o uczeniu maszynowym dla każdego 5-sekundowego okna oblicza wynik liniowy $z$ (wyraz wolny plus cechy pomnożone przez wagi) i zamienia go na prawdopodobieństwo biegu $p=\sigma(z)$. Zegarek zgłasza bieg, gdy $p$ osiąga próg decyzji $p_{\text{próg}}$.
 
@@ -5827,7 +6060,8 @@ Równoważny wzór $\sigma(z)=\dfrac{e^{z}}{1+e^{z}}$ ma ten sam kłopot dla du�
 
 
 /* =====================================================================
-   Menu, routing (#topic, #topic-lab, #topic-test, #porownanie, #kod, #bledy, #ml, #praktyka-<part>, #mapa) and page chrome
+   Contents page split into laboratories, routing (#topic, #topic-lab, #topic-test, #porownanie, #kod, #bledy, #ml,
+   #praktyka, #praktyka-<part>, #mapa, #lab7, #lab8) and page chrome
    ===================================================================== */
 (function () {
   const app = document.getElementById('app');
@@ -5847,6 +6081,13 @@ Równoważny wzór $\sigma(z)=\dfrac{e^{z}}{1+e^{z}}$ ma ten sam kłopot dla du�
     menu: 'Skąd bierze się „mapa kosztu” i po co gradient? Przykład z życia: jak szybko tętno wraca do normy po biegu. Dwa parametry modelu to dwie osie mapy, a błąd dopasowania to jej wysokość.',
     icon: '<path d="M10 62 H112 M14 66 V8"/><path class="a" d="M16 14 C30 44 52 50 108 52"/><circle class="p" cx="22" cy="24" r="3.5"/><circle class="p" cx="36" cy="40" r="3.5"/><circle class="p" cx="56" cy="46" r="3.5"/><circle class="p" cx="78" cy="52" r="3.5"/><circle class="p" cx="100" cy="50" r="3.5"/>' };
   const PARTS = { newton: ['newton-a', 'newton-b'] };   // a topic with two walkthroughs and two sets of missions
+  /* the contents are divided into laboratories: 7 holds the introduction, the seven topics and the summary pages, 8 the practice page */
+  const LAB = {
+    7: { title: 'Jak działają metody optymalizacji', lead: 'Każdy algorytm jest najpierw rozpisany na konkretnych liczbach, a potem sprawdzany w eksperymentach: kiedy działa, a kiedy zawodzi.',
+      sum: 'Wstęp, siedem tematów i cztery strony podsumowujące: gradient, spadek gradientu, metoda z momentem, dobór kroku, metoda Newtona, metoda Gaussa–Newtona i studium przypadku.' },
+    8: { title: PRACTICE.title, lead: PRACTICE.lead,
+      sum: 'Wprowadzenie, pięć tematów na danych zmierzonych i pytania kontrolne: niepewność parametrów, regularyzacja, porcje danych, wiele minimów i ocena klasyfikatora.' },
+  };
 
   /* what the student has already done in a topic, read from the browser store */
   function progress(t) {
@@ -5871,10 +6112,13 @@ Równoważny wzór $\sigma(z)=\dfrac{e^{z}}{1+e^{z}}$ ma ten sam kłopot dla du�
     host.append(h);
   }
 
-  function bar(cur) {
-    const b = el('header', 'bar');
+  /* top bar: a switch between the two laboratories and the topics of the current one */
+  function bar(cur, lab) {
+    const b = el('header', 'bar'), item = (href, on, title, n, short) => `<a href="#${href}" class="${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''} title="${title}"><i>${n}</i><span>${short}</span></a>`;
+    const items = lab === 8 ? PRACTICE.parts.map((q, j) => item(j ? `${PRACTICE.id}-${q.id}` : PRACTICE.id, cur === 'p:' + q.id, q.title, q.n || (j ? '?' : 0), q.tab)).join('')
+      : item(INTRO.id, cur === INTRO.id, INTRO.title, 0, INTRO.short) + TOPICS.map(t => item(t.id, cur === t.id, t.title, t.n, t.short)).join('');
     b.innerHTML = `<div class="bar-in"><a class="brand" href="#menu" title="Podstawy Metod Komputerowych w Obliczeniach Inżynierskich"><b>PMK</b> | Optymalizacja</a>
-      <nav class="nav" aria-label="Tematy"><a href="#${INTRO.id}" class="${cur === INTRO.id ? 'on' : ''}" title="${INTRO.title}"><i>0</i><span>${INTRO.short}</span></a>${TOPICS.map(t => `<a href="#${t.id}" class="${cur === t.id ? 'on' : ''}" title="${t.title}"><i>${t.n}</i><span>${t.short}</span></a>`).join('')}</nav><button type="button" class="btn sm gl-open">Słownik symboli</button></div>`;
+      <nav class="nav" aria-label="Tematy laboratorium ${lab}"><span class="labsw" role="group" aria-label="Laboratorium">${[7, 8].map(n => `<a href="#lab${n}" class="${n === lab ? 'on' : ''}"${n === lab ? ' aria-current="true"' : ''} title="Laboratorium ${n}: ${LAB[n].title}">Lab ${n}</a>`).join('')}</span>${items}</nav><button type="button" class="btn sm gl-open">Słownik<span> symboli</span></button></div>`;
     b.querySelector('.gl-open').addEventListener('click', () => Gloss.open('__index', document.body));
     return b;
   }
@@ -5886,7 +6130,7 @@ Równoważny wzór $\sigma(z)=\dfrac{e^{z}}{1+e^{z}}$ ma ten sam kłopot dla du�
         <div>
           <div class="eyebrow">Podstawy Metod Komputerowych w Obliczeniach Inżynierskich | Optymalizacja</div>
           <h1>Jak znaleźć minimum funkcji kosztu?</h1>
-          <p class="lead">Interaktywne środowisko do samodzielnej nauki metod minimalizacji funkcji kosztu (cost function). Najpierw prześledź każdy algorytm na konkretnych liczbach, a potem sprawdź w eksperymentach, kiedy działa, a kiedy zawodzi.</p>
+          <p class="lead">Interaktywne środowisko do samodzielnej nauki metod minimalizacji funkcji kosztu (cost function). Materiał obejmuje dwa laboratoria: w siódmym poznajesz metody od środka, na konkretnych liczbach, a w ósmym sprawdzasz na danych zmierzonych, co decyduje o tym, czy dopasowany model nadaje się do użytku.</p>
         </div>
         <div class="how">
           <h2>Jak pracować z każdym tematem</h2>
@@ -5898,28 +6142,46 @@ Równoważny wzór $\sigma(z)=\dfrac{e^{z}}{1+e^{z}}$ ma ten sam kłopot dla du�
           </ol>
         </div>
       </section>
-      <p class="maplink"><a class="btn sm" href="#mapa">Mapa powiązań</a><span>Zobacz na jednym rysunku, jak tematy budują jeden na drugim i które pojęcie łączy każdą parę.</span></p>
-      <div class="idea"><b>Wspólna idea:</b> lokalnie zastąp funkcję prostszym modelem i przejdź do jego minimum.
-        <span>model liniowy <i>→</i> metoda spadku gradientu</span><span>model kwadratowy <i>→</i> metoda Newtona</span><span>${tex(R`$H\approx J^{\top}J$`)} <i>→</i> metoda Gaussa–Newtona</span></div>
-      <section class="topics"><article class="topic">
-          <span class="topic-n">0</span><svg viewBox="0 0 120 72" aria-hidden="true">${INTRO.icon}</svg>
-          <div><h2><a href="#${INTRO.id}">${INTRO.title}</a><span class="tag">${INTRO.tag}</span></h2><p>${INTRO.menu}</p>${Store.get('m:' + INTRO.id, []).length ? `<div class="tprog"><span class="${Store.get('m:' + INTRO.id, []).length >= (Store.get('mt:' + INTRO.id, 99)) ? 'full' : 'part'}">Misje: ${Store.get('m:' + INTRO.id, []).length} z ${Store.get('mt:' + INTRO.id, 4)}</span></div>` : ''}</div>
-          <div class="topic-foot"><a class="btn pri sm" href="#${INTRO.id}">Zacznij tutaj</a></div>
-        </article>${TOPICS.map(t => `
-        <article class="topic">
-          <span class="topic-n">${t.n}</span><svg viewBox="0 0 120 72" aria-hidden="true">${t.icon}</svg>
-          <div><h2><a href="#${t.id}">${t.title}</a><span class="tag">${t.task}</span></h2><p>${tex(t.menu)}</p>${progress(t)}</div>
-          <div class="topic-foot"><a class="btn pri sm" href="#${t.id}">Krok po kroku</a><a class="btn sm" href="#${t.id}-lab">Eksperymentuj</a><a class="btn sm" href="#${t.id}-test">Sprawdź się</a></div>
-        </article>`).join('')}
+      <nav class="labs" aria-label="Laboratoria">${[7, 8].map(n => `
+        <a class="labcard" href="#lab${n}"><span class="lab-n">Laboratorium ${n}</span><b>${LAB[n].title}</b><span>${LAB[n].sum}</span></a>`).join('')}
+      </nav>
+      <p class="maplink"><a class="btn sm" href="#mapa">Mapa powiązań</a><span>Zobacz na jednym rysunku, jak tematy obu laboratoriów budują jeden na drugim i które pojęcie łączy każdą parę.</span></p>
+      <section class="labsec" id="lab7" aria-labelledby="lab7-h">
+        <header class="lab-h"><span class="lab-n">Laboratorium 7</span><h2 id="lab7-h">${LAB[7].title}</h2><p>${LAB[7].lead}</p></header>
+        <div class="idea"><b>Wspólna idea:</b> lokalnie zastąp funkcję prostszym modelem i przejdź do jego minimum.
+          <span>model liniowy <i>→</i> metoda spadku gradientu</span><span>model kwadratowy <i>→</i> metoda Newtona</span><span>${tex(R`$H\approx J^{\top}J$`)} <i>→</i> metoda Gaussa–Newtona</span></div>
+        <div class="topics"><article class="topic">
+            <span class="topic-n">0</span><svg viewBox="0 0 120 72" aria-hidden="true">${INTRO.icon}</svg>
+            <div><h3><a href="#${INTRO.id}">${INTRO.title}</a><span class="tag">${INTRO.tag}</span></h3><p>${INTRO.menu}</p>${Store.get('m:' + INTRO.id, []).length ? `<div class="tprog"><span class="${Store.get('m:' + INTRO.id, []).length >= (Store.get('mt:' + INTRO.id, 99)) ? 'full' : 'part'}">Misje: ${Store.get('m:' + INTRO.id, []).length} z ${Store.get('mt:' + INTRO.id, 4)}</span></div>` : ''}</div>
+            <div class="topic-foot"><a class="btn pri sm" href="#${INTRO.id}">Zacznij tutaj</a></div>
+          </article>${TOPICS.map(t => `
+          <article class="topic">
+            <span class="topic-n">${t.n}</span><svg viewBox="0 0 120 72" aria-hidden="true">${t.icon}</svg>
+            <div><h3><a href="#${t.id}">${t.title}</a><span class="tag">${t.task}</span></h3><p>${tex(t.menu)}</p>${progress(t)}</div>
+            <div class="topic-foot"><a class="btn pri sm" href="#${t.id}">Krok po kroku</a><a class="btn sm" href="#${t.id}-lab">Eksperymentuj</a><a class="btn sm" href="#${t.id}-test">Sprawdź się</a></div>
+          </article>`).join('')}
+        </div>
+        <h3 class="h-sec extras-h">Po przerobieniu tematów</h3>
+        <div class="extras">${EXTRA.map(x => `
+          <article class="xcard"><div><h4><a href="#${x.id}">${x.title}</a><span class="tag">${x.tag}</span></h4><p>${x.menu}</p>${x.id === 'bledy' && Store.get('bugs', null) ? `<div class="tprog"><span class="part">Rozpoznane: ${Store.get('bugs').s.filter(a => a.ok).length} z ${Store.get('bugs').s.length}</span></div>` : ''}</div><a class="btn sm" href="#${x.id}">Otwórz</a></article>`).join('')}
+        </div>
       </section>
-      <h2 class="h-sec extras-h">Po przerobieniu tematów</h2>
-      <section class="extras">${EXTRA.map(x => `
-        <article class="xcard"><div><h3><a href="#${x.id}">${x.title}</a><span class="tag">${x.tag}</span></h3><p>${x.menu}</p>${x.id === 'bledy' && Store.get('bugs', null) ? `<div class="tprog"><span class="part">Rozpoznane: ${Store.get('bugs').s.filter(a => a.ok).length} z ${Store.get('bugs').s.length}</span></div>` : ''}</div><a class="btn sm" href="#${x.id}">Otwórz</a></article>`).join('')}
-      </section>
-      <h2 class="h-sec extras-h">${PRACTICE.title}</h2>
-      <p class="pr-lead">${PRACTICE.lead}</p>
-      <section class="extras six">${PRACTICE.parts.map((q, j) => `
-        <article class="xcard"><div><h3><a href="#${PRACTICE.id}-${q.id}">${q.title}</a><span class="tag">${j < PRACTICE.parts.length - 1 ? 'Część ' + (j + 1) : 'Pytania'}</span></h3><p>${q.menu}</p>${pprog(q)}</div><a class="btn sm" href="#${PRACTICE.id}-${q.id}">Otwórz</a></article>`).join('')}
+      <section class="labsec" id="lab8" aria-labelledby="lab8-h">
+        <header class="lab-h"><span class="lab-n">Laboratorium 8</span><h2 id="lab8-h">${LAB[8].title}</h2><p>${LAB[8].lead}</p></header>
+        <div class="idea"><b>Wspólna idea:</b> znalezione minimum trzeba jeszcze ocenić.
+          <span>Czy jest pewne?</span><span>Czy dane je wyznaczają?</span><span>Czy jest najgłębsze?</span><span>Jakie decyzje z niego wynikają?</span></div>
+        <div class="topics">${PRACTICE.parts.filter(q => q.icon).map((q, j) => { const href = j ? `#${PRACTICE.id}-${q.id}` : '#' + PRACTICE.id; return `
+          <article class="topic">
+            <span class="topic-n">${q.n || 0}</span><svg viewBox="0 0 120 72" aria-hidden="true">${q.icon}</svg>
+            <div><h3><a href="${href}">${q.title}</a><span class="tag">${q.tab}</span></h3><p>${q.menu}</p>${pprog(q)}</div>
+            <div class="topic-foot"><a class="btn pri sm" href="${href}">${j ? 'Otwórz' : 'Zacznij tutaj'}</a></div>
+          </article>`; }).join('')}
+        </div>
+        <h3 class="h-sec extras-h">Po przerobieniu tematów</h3>
+        <div class="extras duo">
+          <article class="xcard"><div><h4><a href="#${PRACTICE.id}-pytania">Sprawdź się</a><span class="tag">Pytania</span></h4><p>${prPart('pytania').menu}</p>${pprog(prPart('pytania'))}</div><a class="btn sm" href="#${PRACTICE.id}-pytania">Otwórz</a></article>
+          <article class="xcard"><div><h4><a href="#mapa">Mapa powiązań</a><span class="tag">Orientacja</span></h4><p>Wszystkie tematy obu laboratoriów na jednym rysunku. Kliknięcie tematu pokazuje, na czym się opiera i dokąd prowadzi.</p></div><a class="btn sm" href="#mapa">Otwórz</a></article>
+        </div>
       </section>
       <p class="clear">Postęp (ukończone kroki, otwarte odpowiedzi do misji i wyniki pytań) jest zapisywany wyłącznie w tej przeglądarce i nigdzie nie jest wysyłany. <button type="button" class="btn sm link">Wyczyść postęp</button></p>`;
     const clr = m.querySelector('.clear button');
@@ -5935,7 +6197,7 @@ Równoważny wzór $\sigma(z)=\dfrac{e^{z}}{1+e^{z}}$ ma ten sam kłopot dla du�
     const m = el('main'), i = TOPICS.indexOf(t), prev = TOPICS[i - 1], next = TOPICS[i + 1];
     m.dataset.ctx = t.id;
     const head = el('div');
-    head.innerHTML = `<div class="thead"><h1>${t.title}</h1><div class="crumb"><a href="#menu">← Wszystkie tematy</a><span>Temat ${t.n} z ${TOPICS.length}</span><span class="tag">${t.task}</span></div></div>
+    head.innerHTML = `<div class="thead"><h1>${t.title}</h1><div class="crumb"><a href="#lab7">← Spis treści</a><span>Laboratorium 7</span><span>Temat ${t.n} z ${TOPICS.length}</span><span class="tag">${t.task}</span></div></div>
       <nav class="tabs" aria-label="Części tematu">${[['walk', '', 'Krok po kroku'], ['lab', '-lab', 'Eksperymentuj'], ['test', '-test', 'Sprawdź się']].map(([k, suf, label]) => `<a href="#${t.id}${suf}" class="${tab === k ? 'on' : ''}" ${tab === k ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`;
     hint(head);
     const key = t.id + ':' + tab;
@@ -5952,29 +6214,28 @@ Równoważny wzór $\sigma(z)=\dfrac{e^{z}}{1+e^{z}}$ ma ten sam kłopot dla du�
     const m = el('main'), i = EXTRA.indexOf(x), prev = EXTRA[i - 1], next = EXTRA[i + 1], last = TOPICS[TOPICS.length - 1], first = TOPICS[0];
     m.dataset.ctx = x.id;
     const head = el('div');
-    head.innerHTML = `<div class="thead xhead"><h1>${x.title}</h1><div class="crumb"><a href="#menu">← Wszystkie tematy</a><span class="tag">${x.tag}</span></div></div>`;
+    head.innerHTML = `<div class="thead xhead"><h1>${x.title}</h1><div class="crumb"><a href="#lab7">← Spis treści</a><span>Laboratorium 7</span><span class="tag">${x.tag}</span></div></div>`;
     hint(head);
     if (!cache[x.id]) cache[x.id] = x.make();
     const pager = el('nav', 'pager'); pager.setAttribute('aria-label', 'Sąsiednie strony');
-    pager.innerHTML = x === INTRO ? `<a class="btn" href="#menu">← Wszystkie tematy</a><a class="btn pri" href="#${first.id}">Dalej: ${first.n}. ${first.title} →</a>`
+    pager.innerHTML = x === INTRO ? `<a class="btn" href="#lab7">← Spis treści</a><a class="btn pri" href="#${first.id}">Dalej: ${first.n}. ${first.title} →</a>`
       : (prev ? `<a class="btn" href="#${prev.id}">← ${prev.title}</a>` : `<a class="btn" href="#${last.id}">← ${last.n}. ${last.title}</a>`) +
-      (next ? `<a class="btn pri" href="#${next.id}">Dalej: ${next.title} →</a>` : `<a class="btn pri" href="#${PRACTICE.id}">Dalej: ${PRACTICE.title} →</a>`);
+      (next ? `<a class="btn pri" href="#${next.id}">Dalej: ${next.title} →</a>` : `<a class="btn pri" href="#${PRACTICE.id}">Dalej: Laboratorium 8 →</a>`);
     m.append(head, cache[x.id].el, pager);
     return m;
   }
 
-  function practice(pid) {   // one page in several parts, each with its own address
-    const parts = PRACTICE.parts, i = Math.max(0, parts.findIndex(q => q.id === pid)), p = parts[i], prev = parts[i - 1], next = parts[i + 1], lastX = EXTRA[EXTRA.length - 1], quiz = i === parts.length - 1;
+  function practice(pid) {   // one page in several parts, each with its own address; the parts are listed in the top bar
+    const parts = PRACTICE.parts, i = Math.max(0, parts.findIndex(q => q.id === pid)), p = parts[i], prev = parts[i - 1], next = parts[i + 1], count = parts.filter(q => q.n).length;
     const m = el('main'); m.dataset.ctx = PRACTICE.id;
     const head = el('div');
-    head.innerHTML = `<div class="thead"><h1>${PRACTICE.title}</h1><div class="crumb"><a href="#menu">← Wszystkie tematy</a><span>${quiz ? 'Pytania' : `Część ${i + 1} z ${parts.length - 1}`}</span><span class="tag">${PRACTICE.tag}</span></div></div>
-      <nav class="tabs many" aria-label="Części strony">${parts.map((q, j) => `<a href="#${PRACTICE.id}-${q.id}" class="${j === i ? 'on' : ''}" ${j === i ? 'aria-current="page"' : ''}>${j < parts.length - 1 ? `<small>${j + 1}</small>` : ''}${q.tab}</a>`).join('')}</nav>`;
+    head.innerHTML = `<div class="thead"><h1>${PRACTICE.title}</h1><div class="crumb"><a href="#lab8">← Spis treści</a><span>Laboratorium 8</span><span>${p.n ? `Część ${p.n} z ${count}` : p.tab}</span></div></div>`;
     hint(head);
-    const key = PRACTICE.id + ':' + p.id;
+    const key = PRACTICE.id + ':' + p.id, name = q => (q.n ? q.n + '. ' : '') + q.title;
     if (!cache[key]) cache[key] = p.make();
     const pager = el('nav', 'pager'); pager.setAttribute('aria-label', 'Sąsiednie części');
-    pager.innerHTML = (prev ? `<a class="btn" href="#${PRACTICE.id}-${prev.id}">← ${prev.title}</a>` : `<a class="btn" href="#${lastX.id}">← ${lastX.title}</a>`) +
-      (next ? `<a class="btn pri" href="#${PRACTICE.id}-${next.id}">Dalej: ${next.title} →</a>` : `<a class="btn pri" href="#menu">Wróć do spisu tematów</a>`);
+    pager.innerHTML = (prev ? `<a class="btn" href="#${PRACTICE.id}${i > 1 ? '-' + prev.id : ''}">← ${name(prev)}</a>` : `<a class="btn" href="#lab8">← Spis treści</a>`) +
+      (next ? `<a class="btn pri" href="#${PRACTICE.id}-${next.id}">Dalej: ${name(next)} →</a>` : `<a class="btn pri" href="#lab8">Wróć do spisu treści</a>`);
     m.append(head, cache[key].el, pager);
     return { m, p, i };
   }
@@ -5982,9 +6243,9 @@ Równoważny wzór $\sigma(z)=\dfrac{e^{z}}{1+e^{z}}$ ma ten sam kłopot dla du�
   function mapPage() {   // rebuilt on every visit, so that the progress marks are current
     const m = el('main'); m.dataset.ctx = 'mapa';
     const head = el('div');
-    head.innerHTML = `<div class="thead xhead"><h1>Mapa powiązań: jak tematy budują jeden na drugim</h1><div class="crumb"><a href="#menu">← Wszystkie tematy</a><span class="tag">Orientacja</span></div></div>`;
+    head.innerHTML = `<div class="thead xhead"><h1>Mapa powiązań: jak tematy budują jeden na drugim</h1><div class="crumb"><a href="#menu">← Spis treści</a><span>Laboratoria 7 i 8</span><span class="tag">Orientacja</span></div></div>`;
     const pager = el('nav', 'pager'); pager.setAttribute('aria-label', 'Dalej');
-    pager.innerHTML = `<a class="btn" href="#menu">← Wszystkie tematy</a><a class="btn pri" href="#${PRACTICE.id}">${PRACTICE.title} →</a>`;
+    pager.innerHTML = `<a class="btn" href="#menu">← Spis treści</a><a class="btn pri" href="#${PRACTICE.id}">Laboratorium 8: wprowadzenie →</a>`;
     m.append(head, MapPage().el, pager);
     return m;
   }
@@ -5992,12 +6253,15 @@ Równoważny wzór $\sigma(z)=\dfrac{e^{z}}{1+e^{z}}$ ma ten sam kłopot dla du�
   function route() {
     stopAll();
     const h = decodeURIComponent(location.hash.slice(1)), suf = (h.match(/-(lab|test)$/) || [])[1], id = h.replace(/-(lab|test)$/, ''), t = TOPICS.find(x => x.id === id), x = [INTRO, ...EXTRA].find(e => e.id === h);
-    const pr = h === PRACTICE.id || h.startsWith(PRACTICE.id + '-') ? practice(h.slice(PRACTICE.id.length + 1)) : null;
+    const pr = h === PRACTICE.id || h.startsWith(PRACTICE.id + '-') ? practice(h.slice(PRACTICE.id.length + 1)) : null, jump = h === 'lab7' ? 7 : h === 'lab8' ? 8 : 0;
+    const lab = t || x ? 7 : pr ? 8 : jump || Store.get('lab', 7);   // the bar lists the topics of the laboratory being read; other pages keep the last one
+    if (lab !== Store.get('lab', 7)) Store.set('lab', lab);
     const page = t ? topic(t, suf || 'walk') : x ? extra(x) : pr ? pr.m : h === 'mapa' ? mapPage() : menu();
     const foot = el('footer', '', 'Materiały do przedmiotu Podstawy Metod Komputerowych w Obliczeniach Inżynierskich, AGH. Strona działa bez połączenia z internetem. Obliczenia są wykonywane w przeglądarce w arytmetyce podwójnej precyzji; zaokrąglane są wyłącznie wyświetlane liczby.');
-    app.replaceChildren(bar(t ? t.id : x ? x.id : ''), page, foot);
-    document.title = (t ? `${t.n}. ${t.title} | ` : x ? `${x.title} | ` : pr ? `${pr.p.title} | ` : h === 'mapa' ? 'Mapa powiązań | ' : '') + 'PMK | Optymalizacja';
-    window.scrollTo(0, 0);
+    app.replaceChildren(bar(t ? t.id : x ? x.id : pr ? 'p:' + pr.p.id : '', lab), page, foot);
+    document.title = (t ? `${t.n}. ${t.title} | ` : x ? `${x.title} | ` : pr ? `${pr.p.title} | ` : h === 'mapa' ? 'Mapa powiązań | ' : jump ? `Laboratorium ${jump} | ` : '') + 'PMK | Optymalizacja';
+    const sec = jump && document.getElementById('lab' + jump);
+    if (sec) sec.scrollIntoView({ behavior: 'instant', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function boot() {

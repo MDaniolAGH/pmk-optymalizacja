@@ -77,5 +77,18 @@ console.log('OK');
     close(r.auc, 0.9933786150625827, 1e-9, 'auc'); if (c.tp + c.fn !== 153 || c.fp + c.tn !== 153) throw new Error('confusion');
     close(PM.sigmoid(-800), 0, 0, 'sigmoid'); close(PM.sigmoid(800), 1, 0, 'sigmoid'); close(PM.sigmoid(0.3), 1 / (1 + Math.exp(-0.3)), 1e-15, 'sigmoid');
     console.log('classifier: AUC', r.auc.toFixed(4), 'weights', m.w.map(v => v.toFixed(2)).join(' ')); }
+  // introduction: one quadratic valley; closed forms against the normal equations and a plain gradient-descent loop
+  { const c = 0.98, lam = 10, n = 100, wt = [0.7, 0.3], v = PM.valley(c, lam);
+    const A = [[n + lam, n * c], [n * c, n + lam]], b = [n * (wt[0] + c * wt[1]), n * (c * wt[0] + wt[1])], det = A[0][0] * A[1][1] - A[0][1] ** 2;
+    const ws = [(A[1][1] * b[0] - A[0][1] * b[1]) / det, (A[0][0] * b[1] - A[0][1] * b[0]) / det], L = n * (1 + c) + lam;
+    close(v.kappa, 208 / 12, 1e-12, 'valley kappa'); close(v.wmin[0], ws[0], 1e-12, 'valley minimum'); close(v.wmin[1], ws[1], 1e-12, 'valley minimum');
+    let w = [-0.3, 0.1], k = 0; while (Math.hypot(w[0] - ws[0], w[1] - ws[1]) > 0.01 && k < 1e5) { const g = [A[0][0] * w[0] + A[0][1] * w[1] - b[0], A[1][0] * w[0] + A[1][1] * w[1] - b[1]]; w = [w[0] - g[0] / L, w[1] - g[1] / L]; k++; }
+    if (k !== v.steps || v.steps !== 59) throw new Error(`valley steps: ${k} vs ${v.steps}`);
+    close(v.path[v.path.length - 1][0], w[0], 1e-9, 'valley path'); close(v.F(ws) < v.F([ws[0] + 0.01, ws[1]]) && v.F(ws) < v.F([ws[0], ws[1] - 0.01]) ? 1 : 0, 1, 0, 'valley cost');
+    // spread of the ridge estimate: s^2 A^-1 X^T X A^-1, in the eigenbasis s * sqrt(raw) / (raw + lam)
+    close(v.sd[0], 0.5 * Math.sqrt(2) / 12, 1e-12, 'valley sd along'); close(v.sd[1], 0.5 * Math.sqrt(198) / 208, 1e-12, 'valley sd across');
+    const v0 = PM.valley(0, 0), v1 = PM.valley(0.98, 0); if (v0.steps !== 1 || v1.steps !== 398 || v0.bias > 1e-12) throw new Error('valley without penalty');
+    close(v1.sd[0], 0.5 / Math.sqrt(2), 1e-12, 'valley sd, no penalty'); close(PM.valley(0.98, 100).bias, 0.36487, 1e-4, 'valley bias');
+    console.log('valley c=0.98: kappa', v1.kappa.toFixed(1), '->', v.kappa.toFixed(2), '| GD steps', v1.steps, '->', v.steps, '| sd along', v1.sd[0].toFixed(3), '->', v.sd[0].toFixed(3), '| bias', v.bias.toFixed(3)); }
 }
 console.log('OK practice');

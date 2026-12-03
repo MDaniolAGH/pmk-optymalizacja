@@ -7,7 +7,7 @@ function PrSgd() {
   const S = { B: 256, lr: 0.05, shuffle: true, seed: 1 }, ghosts = [];
   let Q = null;   // the current run
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-sgd';
-  prHead(root, 3, PRACTICE.parts[2].title); prLinks(root, 'porcje');
+  prHead(root, 3, prPart('porcje').title); prLinks(root, 'porcje');
   const story = el('div', 'intro-top');
   story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Model poboru tlenu ma teraz pięć cech (tętno, moc, czas od początku testu, masa ciała, wzrost) i wyraz wolny, czyli sześć wag. Uczy się na wszystkich ${N} oddechach z testów osiemnastu sportowców. Koszt to średni kwadrat reszt, $f(\mathbf{w})=\frac{1}{n}\sum_i(\hat{y}_i-y_i)^2$.
 

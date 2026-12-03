@@ -65,9 +65,9 @@ main { max-width: 1400px; margin: auto; padding: 26px 22px 60px; }
 .topic:hover { border-color: var(--green); box-shadow: 0 6px 20px rgba(0, 79, 45, .09); }
 .topic-n { font: 600 44px/1 var(--serif); color: var(--green); font-variant-numeric: lining-nums; text-align: center; }
 .topic svg { width: 112px; height: 66px; }
-.topic h2 { font-size: 22px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-.topic h2 a { color: inherit; text-decoration: none; }
-.topic h2 a:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
+.topic h3 { font-size: 22px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.topic h3 a { color: inherit; text-decoration: none; }
+.topic h3 a:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
 .topic p { font: 15.5px/1.45 var(--sans); color: var(--ink2); margin: 4px 0 0; max-width: 44em; }
 .topic-foot { display: flex; gap: 8px; align-items: center; }
 .tag { font: 600 12.5px/1 var(--sans); padding: 5px 9px; border-radius: 999px; background: var(--grey-t); color: var(--ink2); white-space: nowrap; }
@@ -312,8 +312,8 @@ details.why, details.why > summary { min-width: 0; }
 .extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .xcard { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 20px; display: flex; gap: 18px; align-items: center; justify-content: space-between; }
 .xcard:hover { border-color: var(--green); }
-.xcard h3 { font-size: 20px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
-.xcard h3 a { color: inherit; text-decoration: none; } .xcard h3 a:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
+.xcard h4 { font-size: 20px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.xcard h4 a { color: inherit; text-decoration: none; } .xcard h4 a:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
 .xcard p { font: 15.5px/1.45 var(--sans); color: var(--ink2); margin: 4px 0 0; }
 p.clear { font: 14px/1.4 var(--sans); color: var(--ink3); margin-top: 16px; }
 .xhead { margin-bottom: 16px; }
@@ -489,11 +489,6 @@ details.why[open] { flex-basis: 100%; }
 /* ---------- page "Optymalizacja w praktyce" ---------- */
 .pr-h { font: 600 clamp(22px, 2.3vw, 28px)/1.25 var(--serif); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin-bottom: -4px; }
 .pr-h i { font: 600 12.5px var(--sans); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--green-d); }
-.pr-lead { font: 16.5px/1.5 var(--sans); color: var(--ink2); margin: -4px 0 10px; max-width: 60em; }
-@media (min-width: 1180px) { .extras.six { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.tabs.many a small { font-weight: 600; font-size: 12px; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; background: var(--grey-t); color: var(--ink2); }
-.tabs.many a.on small { background: var(--green); color: #fff; }
-@media (max-width: 1100px) { .tabs.many { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } .tabs.many::-webkit-scrollbar { display: none; } .tabs.many a { white-space: nowrap; } }
 .pr-tools td, .pr-tools th { text-align: left; white-space: normal; vertical-align: top; } .pr-tools td:first-child { white-space: nowrap; }
 .pr-res-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; align-items: start; } .pr-res .dm { min-height: 3.4em; }
 .lab-side .card > .btn { justify-self: start; }
@@ -547,3 +542,47 @@ line.tm-e.on { stroke: var(--green); stroke-width: 2.8; }
 .ctl.off, .btns.off { opacity: .4; pointer-events: none; }
 .pr-feats { margin: 0; color: var(--ink2); }
 @media (max-width: 980px) { .pr-links, .tmap-grid { grid-template-columns: minmax(0, 1fr); } .tmap-side { position: static; } }
+
+/* ---------- contents split into laboratories; laboratory switch in the top bar ---------- */
+.labs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.labcard { display: grid; gap: 3px; align-content: start; padding: 14px 20px 15px; background: var(--paper); border: 1px solid var(--line); border-left: 5px solid var(--green); border-radius: var(--r); text-decoration: none; color: var(--ink); font: 15.5px/1.45 var(--sans); transition: border-color .15s, box-shadow .15s; }
+.labcard:nth-child(2) { border-left-color: var(--black); }
+.labcard:hover { border-color: var(--green); box-shadow: 0 6px 20px rgba(0, 79, 45, .09); }
+.labcard b { font: 600 22px/1.25 var(--serif); }
+.labcard > span:last-child { color: var(--ink2); }
+.lab-n { font: 600 12.5px var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--green-d); }
+.labsec { margin-top: 36px; scroll-margin-top: 66px; }
+.lab-h { display: grid; gap: 2px; border-top: 3px solid var(--black); padding-top: 14px; margin-bottom: 14px; }
+.lab-h h2 { font-size: clamp(26px, 2.8vw, 34px); letter-spacing: -.005em; }
+.lab-h p { font: 16.5px/1.5 var(--sans); color: var(--ink2); max-width: 60em; margin: 4px 0 0; }
+.labsec .idea { margin-bottom: 14px; }
+@media (min-width: 1180px) { .extras.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.bar-in { gap: 12px; }
+.nav { align-items: center; gap: 3px; } .nav a { padding: 5px 7px; gap: 5px; }
+.labsw { display: flex; flex: none; border: 1px solid var(--line2); border-radius: 7px; overflow: hidden; margin-right: 4px; }
+.nav .labsw a { padding: 4px 7px; border-radius: 0; gap: 0; justify-content: center; font: 600 12.5px/19px var(--sans); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; color: var(--ink2); }
+.nav .labsw a.on { background: var(--black); color: #fff; }
+@media (max-width: 1500px) { .bar .gl-open span { display: none; } }
+@media (max-width: 980px) { .labs { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .labsw { flex-basis: 100%; margin: 0 0 4px; } .nav .labsw a { flex: 1; padding-block: 6px; } .labsec { scroll-margin-top: 8px; } }
+
+/* ---------- introduction to "Optymalizacja w praktyce": the story in five questions ---------- */
+.story { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.st { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 6px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 20px 15px 16px; }
+.st-n { font: 600 42px/1 var(--serif); color: var(--green); text-align: center; font-variant-numeric: lining-nums; }
+.st-b { display: grid; gap: 9px; min-width: 0; }
+.st h3 { font-size: 21px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.st h3 a { color: inherit; text-decoration: none; } .st h3 a:hover { color: var(--green-d); text-decoration: underline; text-underline-offset: 4px; }
+.st-s { margin: 0; max-width: 62em; }
+.st-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; font: 15px/1.45 var(--sans); }
+.st-g > div { background: var(--grey-t); border-radius: 7px; padding: 9px 12px 10px; }
+.st-g > div:nth-child(2) { background: var(--green-t); }
+.st-g dt { font: 600 12px/1.6 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); } .st-g > div:nth-child(2) dt { color: var(--green-d); }
+.st-g dd { margin: 0; }
+.st-next { margin: 0; font: 15.5px/1.45 var(--sans); color: var(--ink2); padding-left: 12px; border-left: 3px solid var(--line2); max-width: 62em; }
+.st-next b { font-weight: 600; color: var(--ink); }
+.pr-wide { max-width: 62em; }
+.pr-kvs { margin: 0; display: grid; gap: 8px; font: 15px/1.45 var(--sans); } .pr-kvs dt { font-weight: 600; } .pr-kvs dd { margin: 0; color: var(--ink2); }
+.pr-ideas td { min-width: 15em; } .pr-ideas td:first-child { white-space: normal; min-width: 12em; }
+@media (max-width: 980px) { .st-g { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .st { grid-template-columns: minmax(0, 1fr); padding-left: 18px; } .st-n { text-align: left; font-size: 30px; } }

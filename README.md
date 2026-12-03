@@ -25,7 +25,15 @@ w Pythonie?” (spadek gradientu od opisu do programu, wykonanie wiersz po wiers
 (rozpoznawanie typowych błędów implementacji po kształcie trajektorii) oraz „Jak zegarek uczy się
 odróżniać marsz od biegu?” (regresja logistyczna i stochastyczny spadek gradientu na prawdziwych danych).
 
-Strona „Optymalizacja w praktyce” (`#praktyka`) w pięciu częściach, każda z opisem sytuacji, eksperymentem,
+Spis treści dzieli materiał na dwa laboratoria: Laboratorium 7 (wstęp, tematy 1–7 i cztery strony zamykające)
+oraz Laboratorium 8 (strona „Optymalizacja w praktyce”). Górny pasek ma przełącznik laboratoriów i pokazuje tematy
+tego, które jest aktualnie czytane; adresy `#lab7` i `#lab8` prowadzą do odpowiedniej części spisu treści.
+
+Laboratorium 8 otwiera wprowadzenie (`#praktyka`): jedna historia w pięciu pytaniach, która łączy części ze sobą
+i z metodami z Laboratorium 7, eksperyment „jedna dolina, trzy skutki” (kształt doliny kosztu a liczba kroków spadku
+gradientu, niepewność wag i działanie kary) oraz zestawienie idei, które wracają.
+
+Strona „Optymalizacja w praktyce” (`#praktyka-<część>`) w pięciu częściach, każda z opisem sytuacji, eksperymentem,
 wyzwaniem sprawdzanym na bieżąco i misjami: niepewność dopasowanych parametrów (macierz kowariancji), regularyzacja
 grzbietowa i wybór jej siły na danych walidacyjnych, stochastyczny spadek gradientu na porcjach danych (porcja, epoka,
 tasowanie), minima lokalne i strategia wielu startów oraz ocena klasyfikatora (próg decyzji, macierz pomyłek, krzywa ROC,
@@ -62,6 +70,7 @@ npm run build    # składa index.html
 | `src/practice.js` | strona „Optymalizacja w praktyce”: lista części, pytania, hasła słownika |
 | `src/practice_fit.js`, `src/practice_ridge.js`, `src/practice_sgd.js`, `src/practice2.js` | części 1, 2, 3 oraz 4–5 tej strony |
 | `src/practice_map.js` | powiązania między tematami i strona „Mapa powiązań” |
+| `src/practice_intro.js` | wprowadzenie do Laboratorium 8: historia w pięciu pytaniach i eksperyment z jedną doliną |
 | `src/practice_data.js`, `tools/make_practice_data.py` | dane testu wysiłkowego i skrypt, który je przygotował |
 | `src/extras.js` | pytania „Sprawdź się”, strony „Porównaj metody” i „Znajdź błąd” |
 | `src/main.js` | strona główna i nawigacja |
