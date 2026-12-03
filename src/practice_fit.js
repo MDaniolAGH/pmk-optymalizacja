@@ -5,9 +5,19 @@
    ===================================================================== */
 function PrFit() {
   const SIM = { tau: 70, yinf: 110, y0: 172 }, NREP = 200, P0 = [80, 100], TSIM = 220;
-  const S = { src: '16', T: Infinity, sigma: 3, seed: 1, d: null, F: null, reps: null, cov: null, probe: null, view: null };
+  const S = { src: '16', T: Infinity, sigma: 3, seed: 1, d: null, F: null, reps: null, cov: null, probe: null, view: null, zoom: 'all', fits: [] };
   const sim = () => S.src === 'sim', bad = F => F.p[0] >= 4999 || F.se[0] > F.p[0];
-  const fitOf = (id, T) => { const d = PM.recSlice(id, T); return PM.hrFit(d.t, d.y, P0, d.y0); };
+  const FITS = {}, DURS = [Infinity, 120, 60];
+  const fitOf = (id, T) => FITS[id + '|' + T] || (FITS[id + '|' + T] = (() => { const d = PM.recSlice(id, T); return PM.hrFit(d.t, d.y, P0, d.y0); })());
+  /* fits of the current record for all three lengths: the common axis range covers them, and the other two are drawn for comparison */
+  const fitsAll = () => DURS.map(T => { if (!sim()) return { T, F: fitOf(+S.src, T) }; const d = PM.hrData(M.rng(1000 + S.seed), T === Infinity ? TSIM : T, S.sigma, SIM); return { T, F: PM.hrFit(d.t, d.y, P0, SIM.y0) }; });
+  function commonView(fits) {
+    const ok = fits.map(f => f.F).filter(F => !bad(F)); if (!ok.length) return [0, 800, -260, 200];
+    const pts = sim() ? [[SIM.tau, SIM.yinf, 0, 0]] : []; ok.forEach(F => pts.push([F.p[0], F.p[1], 2.6 * F.se[0], 2.6 * F.se[1]]));
+    let x0 = Math.min(...pts.map(p => p[0] - p[2])), x1 = Math.max(...pts.map(p => p[0] + p[2])), y0 = Math.min(...pts.map(p => p[1] - p[3])), y1 = Math.max(...pts.map(p => p[1] + p[3]));
+    const mx = Math.max(4, 0.06 * (x1 - x0)), my = Math.max(2, 0.06 * (y1 - y0));
+    return [Math.max(0, x0 - mx), x1 + mx, y0 - my, y1 + my];
+  }
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-fit';
   prHead(root, 1, prPart('niepewnosc').title); prLinks(root, 'niepewnosc');
   const story = el('div', 'intro-top');
@@ -34,7 +44,8 @@ Macierz $J$ to dobrze nam znany jakobian wektora reszt w punkcie minimum — dok
   const lab = el('div', 'lab'), side = el('aside', 'lab-side'), main = el('div', 'lab-main');
   const who = Chips({ label: 'Zapis tętna', aria: 'zapis tętna', value: '16', options: [...ACTES.order.map(id => ({ v: String(id), label: 'nr ' + id })), { v: 'sim', label: 'symulacja' }] });
   const dur = Chips({ label: 'Długość analizowanego zapisu', aria: 'długość analizowanego zapisu', value: Infinity, options: [{ v: Infinity, label: 'cały zapis' }, { v: 120, label: '2 minuty' }, { v: 60, label: '1 minuta' }] });
-  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Pomiar</h3>'; c1.append(who.el, dur.el);
+  const zoomC = Chips({ label: 'Zakres osi wykresu parametrów', aria: 'zakres osi wykresu parametrów', value: 'all', options: [{ v: 'all', label: 'wspólny' }, { v: 'fit', label: 'dopasowany do elipsy' }] });
+  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Pomiar</h3>'; c1.append(who.el, dur.el, zoomC.el);
   c1.append(el('small', 'fix3', 'Numery odpowiadają zawodnikom ze zbioru danych, a pełne zapisy trwają od 3 do 5 minut. Symulacja odtwarza warunki pomiaru zawodnika nr 16 przy znanych wartościach rzeczywistych: 70 s i 110 ud./min.'));
   const sS = Slider({ label: R`Szum w symulacji $\sigma$ [ud./min]`, aria: 'odchylenie standardowe szumu w symulacji', min: 1, max: 6, step: 0.5, value: 3 });
   const bNew = Btn('Nowy pomiar', 'pri', () => { S.seed++; measure(); }), bRep = Btn(`Powtórz ${NREP} razy`, '', () => repeat()), bClr = Btn('Usuń powtórzenia', 'link', () => { S.reps = null; S.cov = null; draw(); });
@@ -48,8 +59,8 @@ Macierz $J$ to dobrze nam znany jakobian wektora reszt w punkcie minimum — dok
   const dCard = plotCard('Dane i dopasowana krzywa', pD, legend([['dot', C.black, 'pomiary użyte do dopasowania'], ['dot', C.ghost, 'pomiary pominięte'], ['line', C.green, R`dopasowany model $\hat{y}(t)$`], ['dash', C.red, 'krzywa dla wskazanych parametrów'], ['line', C.ghost, 'krzywe z powtórzeń symulacji']]));
   dCard.append(el('p', 'note', 'Gdy ograniczysz dopasowanie do początkowego fragmentu zapisu, krzywą rysujemy także poza nim — od razu widać, czy model potrafi przewidzieć dalszy spadek tętna.'));
   const pCard = plotCard('Oszacowania parametrów <small>kliknij, aby zobaczyć krzywą dla wskazanej pary</small>', pP,
-    legend([['dot', C.green, 'wynik dopasowania'], ['line', C.green, R`elipsa niepewności $1\sigma$`], ['dash', C.green, R`elipsa $2\sigma$`], ['ring', C.red, 'wskazane parametry'], ['dot', C.ink3, 'powtórzenia symulacji'], ['star', C.black, 'wartości rzeczywiste (symulacja)']]));
-  pCard.append(el('p', 'note', 'Elipsy 1σ i 2σ obliczyliśmy z macierzy kowariancji tego jednego dopasowania (w 2D obejmują one odpowiednio ok. 39% i 86% powtórzeń), a krzyż pokazuje jednowymiarowe przedziały ±1σ dla każdego parametru z osobna — odpowiadają one rzutom elipsy 1σ na osie. Po zmianie zapisu zakres osi dopasowuje się automatycznie.'));
+    legend([['dot', C.green, 'wynik dopasowania'], ['line', C.green, R`elipsa niepewności $1\sigma$`], ['dash', C.green, R`elipsa $2\sigma$`], ['line', C.ink3, R`elipsy $1\sigma$ dla pozostałych długości zapisu`], ['ring', C.red, 'wskazane parametry'], ['dot', C.ink3, 'powtórzenia symulacji'], ['star', C.black, 'wartości rzeczywiste (symulacja)']]));
+  pCard.append(el('p', 'note', 'Elipsy 1σ i 2σ obliczyliśmy z macierzy kowariancji tego jednego dopasowania (w 2D obejmują one odpowiednio ok. 39% i 86% powtórzeń), a krzyż pokazuje jednowymiarowe przedziały ±1σ dla każdego parametru z osobna — odpowiadają one rzutom elipsy 1σ na osie. Przy wspólnym zakresie osie nie zmieniają się, gdy skracasz zapis, więc widać, jak elipsa rośnie i przesuwa się; szare elipsy pokazują wyniki dla pozostałych długości tego samego zapisu. Zakres dopasowany powiększa bieżącą elipsę.'));
   const plots = el('div', 'plots'); plots.append(dCard, pCard);
   const rCard = plotCard(R`Reszty $r_i$ <small>różnica między modelem a pomiarem</small>`, pR);
   rCard.append(el('p', 'note', 'Dla niezależnych błędów pomiarowych reszty rozkładałyby się losowo wokół zera. Długie serie dodatnich lub ujemnych reszt świadczą o korelacji sąsiednich błędów albo niedopasowaniu postaci modelu.'));
@@ -62,10 +73,11 @@ Macierz $J$ to dobrze nam znany jakobian wektora reszt w punkcie minimum — dok
   function measure(fresh) {
     if (sim()) { S.d = Object.assign(PM.hrData(M.rng(1000 + S.seed), tmax(), S.sigma, SIM), { y0: SIM.y0 }); S.all = null; }
     else { S.d = PM.recSlice(+S.src, S.T); S.all = PM.recSlice(+S.src); }
-    S.F = PM.hrFit(S.d.t, S.d.y, P0, S.d.y0); S.probe = null;
+    S.F = PM.hrFit(S.d.t, S.d.y, P0, S.d.y0); S.probe = null; S.fits = fitsAll();
     if (fresh || !S.view) {   // the axes of the parameter plane follow the selected record, not every new simulated measurement
       const F = S.F, c = sim() ? [SIM.tau, SIM.yinf] : F.p, h0 = Math.min(400, Math.max(4, 4.5 * F.se[0])), h1 = Math.min(160, Math.max(2, 4.5 * F.se[1]));
-      S.view = bad(F) ? [0, 800, -260, 200] : [Math.max(0, c[0] - h0), c[0] + h0, c[1] - h1, c[1] + h1];
+      // common range: the same axes for every length of the record, so that shortening it visibly enlarges the ellipse
+      S.view = S.zoom === 'all' ? commonView(S.fits) : bad(F) ? [0, 800, -260, 200] : [Math.max(0, c[0] - h0), c[0] + h0, c[1] - h1, c[1] + h1];
     }
     const F = S.F;
     status.className = 'status' + (bad(F) || F.p[1] < 30 ? ' bad' : '');
@@ -99,6 +111,7 @@ Macierz $J$ to dobrze nam znany jakobian wektora reszt w punkcie minimum — dok
     pP.setView(...S.view);
     pP.draw = q => {
       if (S.reps) q.dots(S.reps.map(r => r.p), { color: C.ink3, r: 2.2, alpha: 0.5 });
+      else S.fits.forEach(f => { if (f.T !== S.T && !bad(f.F)) { q.path(ellipse(f.F, 1), { color: C.ink3, width: 1.4 }); q.dots([f.F.p], { color: C.ink3, r: 2.6 }); } });
       if (!bad(F)) { q.path(ellipse(F, 2), { color: C.green, width: 1.6, dash: [6, 4] }); q.path(ellipse(F, 1), { color: C.green, width: 2.4 });
         q.seg(F.p[0] - F.se[0], F.p[1], F.p[0] + F.se[0], F.p[1], { color: C.green, width: 1.4 }); q.seg(F.p[0], F.p[1] - F.se[1], F.p[0], F.p[1] + F.se[1], { color: C.green, width: 1.4 }); }
       if (sim()) q.star(SIM.tau, SIM.yinf);
@@ -124,17 +137,18 @@ Macierz $J$ to dobrze nam znany jakobian wektora reszt w punkcie minimum — dok
   pP.pickable((x, y) => { S.probe = [Math.max(3, x), y]; draw(); status.className = 'status'; status.textContent = `Wybrano parametry ${num(S.probe[0], 3)} s i ${num(S.probe[1], 4)} ud./min: RMSE tej krzywej wynosi ${num(rmsOf(S.probe), 3)} ud./min wobec ${num(rmsOf(S.F.p), 3)} ud./min dla krzywej najlepiej dopasowanej.`; });
   const select = () => { S.reps = null; S.cov = null; measure(true); };
   who.onchange = v => { S.src = v; select(); }; dur.onchange = v => { S.T = v; select(); }; sS.oninput = v => { S.sigma = v; select(); };
+  zoomC.onchange = v => { S.zoom = v; const reps = S.reps, cov = S.cov; measure(true); if (reps) { S.reps = reps; S.cov = cov; draw(); } };
   root._live = () => { const F = S.F; return { tau: `$\\tau=${tn(F.p[0], 4)}$ s`, yinf: `$y_{\\infty}=${tn(F.p[1], 4)}$ ud./min`, y0: `$y_0=${tn(S.d.y0, 4)}$ ud./min`, nmeas: `$n=${F.n}$`,
     perr: `$\\sigma_{\\tau}=${tn(F.se[0], 3)}$ s, $\\sigma_{y}=${tn(F.se[1], 3)}$ ud./min`, corr: `$\\rho=${tn(F.rho, 3)}$`, sigma: `odchylenie standardowe reszt po dopasowaniu: $${tn(F.s, 3)}$ ud./min` + (sim() ? `; szum dodany w symulacji: $${tn(S.sigma, 2)}$ ud./min` : ''), pcov: `$\\Sigma=${tm_(F.cov)}$` }; };
 
-  const set = (src, T, s) => { who.set(src, false); dur.set(T, false); S.src = src; S.T = T; if (s) { sS.set(s, false); S.sigma = s; } select(); };
+  const set = (src, T, s, z = 'all') => { who.set(src, false); dur.set(T, false); zoomC.set(z, false); S.src = src; S.T = T; S.zoom = z; if (s) { sS.set(s, false); S.sigma = s; } select(); };   // z: axis range of the parameter plot
   const A = fitOf(16, Infinity), A2 = fitOf(16, 120), A1 = fitOf(16, 60), B = fitOf(12, Infinity), B2 = fitOf(12, 120), X1 = fitOf(1, Infinity), X10 = fitOf(10, Infinity), dse = Math.hypot(A.se[0], B.se[0]), t2 = (F, n = 3) => `$${tn(F.p[0], n)}\\pm${tn(F.se[0], 2)}$`;
   const missions = Missions('praktyka-niepewnosc', [
     { t: 'Co oznacza zapis „plus minus”', q: R`Dla zawodnika nr 16 dopasowanie daje $\tau=$ ${t2(A)} s. Pomiaru rzeczywistego nie da się powtórzyć w tych samych warunkach, ale symulację już tak: wybierz wariant „symulacja” i powtórz pomiar ${NREP} razy. **Zastanów się:** w jakiej części powtórzeń przedział $\tau\pm\sigma_{\tau}$ obejmie rzeczywistą wartość $70$ s, a w jakiej przedział dwukrotnie szerszy?`,
-      acts: [['Zawodnik nr 16', () => set('16', Infinity)], [`Symulacja, ${NREP} powtórzeń`, () => { set('sim', Infinity, 3); repeat(); }]],
+      acts: [['Zawodnik nr 16', () => set('16', Infinity, 0, 'fit')], [`Symulacja, ${NREP} powtórzeń`, () => { set('sim', Infinity, 3, 'fit'); repeat(); }]],
       a: R`W przybliżeniu w dwóch trzecich powtórzeń (dokładniej w $68\%$ dla błędów o rozkładzie normalnym), a przedział $\pm 2\sigma_{\tau}$ — w około $95\%$. Niepewność wyznaczona z pojedynczego pomiaru dobrze przewiduje rozrzut wielokrotnych powtórzeń: chmura punktów odpowiada kształtem i rozmiarem elipsom niepewności. Środek elips jest przesunięty względem gwiazdki, ponieważ bieżący pomiar jest jedną z losowych realizacji. Zapis ${t2(A)} s nie oznacza zatem gwarancji, że wartość rzeczywista na pewno leży w tym przedziale.` },
     { t: 'Porównanie tempa regeneracji dwóch zawodników', q: R`Porównaj pełne zapisy zawodników nr 16 i nr 12. **Zastanów się:** czy różnica ich stałych czasowych przewyższa rozrzut wynikający z samego szumu? Jak wyznaczyć niepewność różnicy dwóch niezależnych wyników?`,
-      acts: [['Zawodnik nr 16', () => set('16', Infinity)], ['Zawodnik nr 12', () => set('12', Infinity)]],
+      acts: [['Zawodnik nr 16', () => set('16', Infinity, 0, 'fit')], ['Zawodnik nr 12', () => set('12', Infinity, 0, 'fit')]],
       a: R`Otrzymane wartości to ${t2(A)} s oraz ${t2(B)} s. Różnica wynosi $${tn(B.p[0] - A.p[0], 3)}$ s, a niepewność różnicy dwóch niezależnych oszacowań to $\sqrt{\sigma_1^2+\sigma_2^2}=\sqrt{${tn(A.se[0], 2)}^2+${tn(B.se[0], 2)}^2}\approx${tn(dse, 2)}$ s. Ponieważ różnica jest około $${tn((B.p[0] - A.p[0]) / dse, 2)}$ razy większa od swojej niepewności, nie można jej przypisać samemu szumowi pomiarowemu. Gdyby jednak oba oszacowania miały niepewność rzędu kilkunastu sekund, taka sama różnica nie pozwalałaby na wyciągnięcie żadnego wniosku.` },
     { t: 'Wpływ skrócenia zapisu', q: R`Dla zawodnika nr 16 ogranicz analizowany zapis do 2 minut, a następnie do 1 minuty. Kliknij kilka punktów wzdłuż dłuższej i krótszej osi elipsy. **Zastanów się:** dlaczego niepewność rośnie znacznie szybciej, niż wynikałoby ze zmniejszenia liczby próbek? Skąd bierze się wydłużony, ukośny kształt elipsy?`,
       acts: [['Cały zapis', () => set('16', Infinity)], ['2 minuty', () => set('16', 120)], ['1 minuta', () => set('16', 60)]],
