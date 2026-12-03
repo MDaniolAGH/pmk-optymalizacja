@@ -5709,8 +5709,8 @@ Co więcej, dla każdego $\lambda>0$ macierz $A^{\mathsf{T}}A+\lambda I$ jest za
   const pM = new Plot({ xlabel: 'x_1', ylabel: 'x_2', equal: true, aria: 'Mapa funkcji kosztu z karą w funkcji dwóch współczynników' });
   const pK = new Plot({ xlabel: R`\lambda`, ylabel: R`\kappa`, xlog: true, ylog: true, aria: 'Współczynnik uwarunkowania w funkcji parametru regularyzacji' });
   const mCard = plotCard(R`Mapa funkcji kosztu $J(x)$ <small>każdy punkt odpowiada jednej parze współczynników</small>`, pM,
-    legend([['star', C.black, 'minimum dla bieżącego λ'], ['line', C.green, 'ścieżka minimum ze wzrostem λ'], ['ring', C.red, 'współczynniki z całego testu'], ['dot', C.ink3, 'powtórzenia bez kary'], ['dot', C.green, 'powtórzenia z karą']]));
-  mCard.append(el('p', 'note', 'Oś pozioma odpowiada współczynnikowi tętna, a pionowa — współczynnikowi mocy. Krzyżyk oznacza początek układu współrzędnych (0, 0), ku któremu kara przesuwa rozwiązanie. Czerwony pierścień to współczynniki wyznaczone z całego testu zawodnika (najlepsze dostępne oszacowanie). Poziomice odpowiadają bieżącej kalibracji i aktualnej wartości λ.'));
+    legend([['star', C.black, 'minimum dla bieżącego λ'], ['line', C.green, 'ścieżka minimum ze wzrostem λ'], ['ring', C.red, 'współczynniki z całego testu'], ['dash', C.ink3, 'poziomica kosztu bez kary'], ['line', C.black, 'ta sama wysokość nad minimum, z karą'], ['dot', C.ink3, 'powtórzenia bez kary'], ['dot', C.green, 'powtórzenia z karą']]));
+  mCard.append(el('p', 'note', 'Oś pozioma odpowiada współczynnikowi tętna, a pionowa — współczynnikowi mocy. Krzyżyk oznacza początek układu współrzędnych (0, 0), ku któremu kara przesuwa rozwiązanie. Czerwony pierścień to współczynniki wyznaczone z całego testu zawodnika (najlepsze dostępne oszacowanie). Poziomice odpowiadają bieżącej kalibracji i aktualnej wartości λ; narysowano je na stałych wysokościach nad minimum, więc ich zagęszczenie oznacza, że dolina stała się bardziej stroma. Pogrubiona poziomica leży na tej samej wysokości co przerywana poziomica kosztu bez kary: im większe λ, tym jest krótsza i bardziej okrągła.'));
   const kCard = plotCard(R`Współczynnik uwarunkowania macierzy $A^{\mathsf{T}}A+\lambda I$ <small>kliknij wykres, aby ustawić λ</small>`, pK, legend([['line', C.green, R`$\kappa$ w funkcji $\lambda$`], ['dot', C.black, 'bieżące λ']]));
   kCard.append(el('p', 'note', 'Obie osie mają skalę logarytmiczną. Wraz ze wzrostem λ współczynnik uwarunkowania dąży do 1, a poziomice zbliżają się do okręgów.'));
   const plotsA = el('div', 'plots'); plotsA.append(mCard, kCard);
@@ -5720,14 +5720,24 @@ Co więcej, dla każdego $\lambda>0$ macierz $A^{\mathsf{T}}A+\lambda I$ jest za
   const sol = (D, lam) => PM.ridge(D.G, D.b, lam);
   function calib() { S.D = draw40(S.id, M.rng(100 * S.id + S.seed)); story.querySelector('.pr-r').textContent = `${num(all(S.id).P.r, 3)} (zawodnik nr ${S.id})`; statusA.textContent = `Kalibracja na ${N} losowych oddechach zawodnika nr ${S.id}. Zmieniaj wartość λ suwakiem i obserwuj zmianę kształtu doliny oraz położenia minimum.`; drawA(); }
   function repeat() { const g = M.rng(500 + S.seed); S.reps = Array.from({ length: NREP }, () => draw40(S.id, g)); statusA.textContent = `Kalibrację powtórzono ${NREP} razy na niezależnych podzbiorach po ${N} oddechów. Szare punkty przedstawiają rozwiązania bez kary, a zielone — z karą dla bieżącej wartości λ.`; drawA(); }
+  /* the contour (p - c)^T A (p - c) = h of a quadratic form, as a closed path */
+  const ellipseOf = (A, c, h) => { const a = A[0][0], b = A[0][1], d = A[1][1], df = Math.hypot(a - d, 2 * b), m1 = Math.max(1e-12, (a + d - df) / 2), m2 = (a + d + df) / 2, th = 0.5 * Math.atan2(2 * b, a - d);
+    const u2 = [Math.cos(th), Math.sin(th)], u1 = [-u2[1], u2[0]], r1 = Math.sqrt(h / m1), r2 = Math.sqrt(h / m2);
+    return Array.from({ length: 121 }, (_, i) => { const t = i * Math.PI / 60; return [c[0] + r1 * Math.cos(t) * u1[0] + r2 * Math.sin(t) * u2[0], c[1] + r1 * Math.cos(t) * u1[1] + r2 * Math.sin(t) * u2[1]]; }); };
   function drawA() {
     const D = S.D, lam = S.lam, w = sol(D, lam);
     const F = p => (D.G[0][0] + lam) * p[0] * p[0] + 2 * D.G[0][1] * p[0] * p[1] + (D.G[1][1] + lam) * p[1] * p[1] - 2 * (D.b[0] * p[0] + D.b[1] * p[1]) + D.yy;
-    const fmin = F(w), top = Math.max(...[[VIEW[0], VIEW[2]], [VIEW[1], VIEW[2]], [VIEW[0], VIEW[3]], [VIEW[1], VIEW[3]]].map(F)), levels = Array.from({ length: 12 }, (_, j) => fmin + (top - fmin) * ((j + 1) / 13) ** 2.3);
+    const corners = [[VIEW[0], VIEW[2]], [VIEW[1], VIEW[2]], [VIEW[0], VIEW[3]], [VIEW[1], VIEW[3]]], fmin = F(w), top = Math.max(...corners.map(F));
+    // Contours at fixed heights above the minimum, the same for every lambda: a steeper, rounder bowl is then seen as such.
+    // (Heights rescaled to the current map would make every lambda look alike.) Above the fixed set the height doubles from line to line.
+    if (!D.c0) { const w0 = sol(D, LMIN), F0 = p => D.G[0][0] * p[0] * p[0] + 2 * D.G[0][1] * p[0] * p[1] + D.G[1][1] * p[1] * p[1] - 2 * (D.b[0] * p[0] + D.b[1] * p[1]) + D.yy; D.c0 = Math.max(...corners.map(F0)) - F0(w0); }
+    const levels = Array.from({ length: 12 }, (_, j) => fmin + D.c0 * ((j + 1) / 13) ** 2.3); for (let c = 2 * D.c0; c < top - fmin && levels.length < 24; c *= 2) levels.push(fmin + c);
     const path = Array.from({ length: 141 }, (_, i) => sol(D, 10 ** (-3 + 7 * i / 140)));
     pM.setView(...VIEW);
     pM.draw = q => {
       q.contour(`ridge|${S.id}|${S.seed}|${lam}`, F, levels, { n: 90 });
+      if (!S.reps) { const h = D.c0 * (1 / 13) ** 2.3;   // one height, two maps: without the penalty (dashed) and with it (bold)
+        q.path(ellipseOf(D.G, sol(D, 0), h), { color: C.ink3, width: 1.6, dash: [6, 4] }); q.path(ellipseOf([[D.G[0][0] + lam, D.G[0][1]], [D.G[0][1], D.G[1][1] + lam]], w, h), { color: C.black, width: 2.2 }); }
       if (S.reps) { q.dots(S.reps.map(R_ => sol(R_, LMIN)), { color: C.ink3, r: 2, alpha: 0.5 }); q.dots(S.reps.map(R_ => sol(R_, lam)), { color: C.green, r: 2, alpha: 0.55 }); }
       q.path(path, { color: C.green, width: 2.2 }); q.dots([[0, 0]], { shape: 'x', color: C.ink2, r: 5 });
       q.dots([all(S.id).w], { fill: null, stroke: C.red, color: C.red, r: 6, lw: 2.2 }); q.star(w[0], w[1]);
