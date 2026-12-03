@@ -25,7 +25,7 @@
     7: { title: 'Jak działają metody optymalizacji', lead: 'Każdy algorytm jest najpierw rozpisany na konkretnych liczbach, a potem sprawdzany w eksperymentach: kiedy działa, a kiedy zawodzi.',
       sum: 'Wstęp, siedem tematów i cztery strony podsumowujące: gradient, spadek gradientu, metoda z momentem, dobór kroku, metoda Newtona, metoda Gaussa–Newtona i studium przypadku.' },
     8: { title: PRACTICE.title, lead: PRACTICE.lead,
-      sum: 'Wprowadzenie, pięć części na danych rzeczywistych i pytania kontrolne: niepewność parametrów, regularyzacja, mini-paczki, wiele minimów i ocena klasyfikatora.' },
+      sum: 'Zaczniemy od wprowadzenia i przejdziemy przez pięć części na danych rzeczywistych — od niepewności parametrów i regularyzacji, przez mini-paczki i wiele minimów, aż po ocenę klasyfikatora — a całość zakończymy pytaniami kontrolnymi.' },
   };
 
   /* what the student has already done in a topic, read from the browser store */
@@ -74,7 +74,7 @@
         <div>
           <div class="eyebrow">Podstawy Metod Komputerowych w Obliczeniach Inżynierskich | Optymalizacja</div>
           <h1>Jak znaleźć minimum funkcji kosztu?</h1>
-          <p class="lead">Interaktywne środowisko do samodzielnej nauki metod minimalizacji funkcji kosztu. Materiał obejmuje dwa laboratoria: w siódmym poznajesz działanie metod na konkretnych przykładach liczbowych, a w ósmym sprawdzasz na danych pomiarowych, co decyduje o jakości i przydatności dopasowanego modelu.</p>
+          <p class="lead">To interaktywne środowisko pomoże Ci samodzielnie opanować metody minimalizacji funkcji kosztu. W Laboratorium 7 poznasz działanie samych algorytmów na konkretnych przykładach liczbowych, a w Laboratorium 8 sprawdzisz na danych pomiarowych, co decyduje o jakości i przydatności dopasowanego modelu.</p>
         </div>
         <div class="how">
           <h2>Jak pracować z każdym tematem</h2>
@@ -89,7 +89,7 @@
       <nav class="labs" aria-label="Laboratoria">${[7, 8].map(n => `
         <a class="labcard" href="#lab${n}"><span class="lab-n">Laboratorium ${n}</span><b>${LAB[n].title}</b><span>${LAB[n].sum}</span></a>`).join('')}
       </nav>
-      <p class="maplink"><a class="btn sm" href="#mapa">Mapa powiązań</a><span>Zobacz na jednym rysunku, jak kolejne tematy obu laboratoriów opierają się na poprzednich i które pojęcie łączy każdą parę.</span></p>
+      <p class="maplink"><a class="btn sm" href="#mapa">Mapa powiązań</a><span>Zobacz na jednym schemacie, jak kolejne tematy obu laboratoriów wynikają z poprzednich i jakie pojęcie je ze sobą łączy.</span></p>
       <section class="labsec" id="lab7" aria-labelledby="lab7-h">
         <header class="lab-h"><span class="lab-n">Laboratorium 7</span><h2 id="lab7-h">${LAB[7].title}</h2><p>${LAB[7].lead}</p></header>
         <div class="idea"><b>Wspólna idea:</b> lokalnie zastąp funkcję prostszym modelem i przejdź do jego minimum.
@@ -112,8 +112,8 @@
       </section>
       <section class="labsec" id="lab8" aria-labelledby="lab8-h">
         <header class="lab-h"><span class="lab-n">Laboratorium 8</span><h2 id="lab8-h">${LAB[8].title}</h2><p>${LAB[8].lead}</p></header>
-        <div class="idea"><b>Wspólna idea:</b> samo znalezienie minimum nie wystarcza — trzeba je jeszcze ocenić.
-          <span>Jak duża jest niepewność?</span><span>Czy dane je wyznaczają?</span><span>Czy to minimum globalne?</span><span>Jak ocenić decyzje modelu?</span></div>
+        <div class="idea"><b>Wspólna myśl:</b> samo znalezienie minimum nie kończy jeszcze zadania, bo wynik trzeba rzetelnie ocenić.
+          <span>Jak duża jest niepewność?</span><span>Czy dane wyznaczają parametry?</span><span>Czy to minimum globalne?</span><span>Jak ocenić decyzje modelu?</span></div>
         <div class="topics">${PRACTICE.parts.filter(q => q.icon).map((q, j) => { const href = j ? `#${PRACTICE.id}-${q.id}` : '#' + PRACTICE.id; return `
           <article class="topic">
             <span class="topic-n">${q.n || 0}</span><svg viewBox="0 0 120 72" aria-hidden="true">${q.icon}</svg>
@@ -124,7 +124,7 @@
         <h3 class="h-sec extras-h">Na zakończenie</h3>
         <div class="extras duo">
           <article class="xcard"><div><h4><a href="#${PRACTICE.id}-pytania">Sprawdź się</a><span class="tag">Pytania</span></h4><p>${prPart('pytania').menu}</p>${pprog(prPart('pytania'))}</div><a class="btn sm" href="#${PRACTICE.id}-pytania">Otwórz</a></article>
-          <article class="xcard"><div><h4><a href="#mapa">Mapa powiązań</a><span class="tag">Orientacja</span></h4><p>Wszystkie tematy obu laboratoriów na jednym schemacie. Po kliknięciu tematu zobaczysz, z jakich zagadnień korzysta i do których prowadzi.</p></div><a class="btn sm" href="#mapa">Otwórz</a></article>
+          <article class="xcard"><div><h4><a href="#mapa">Mapa powiązań</a><span class="tag">Orientacja</span></h4><p>Wszystkie tematy obu laboratoriów zebraliśmy na jednym schemacie. Gdy klikniesz wybrany temat, zobaczysz, na jakich zagadnieniach się opiera i do których prowadzi dalej.</p></div><a class="btn sm" href="#mapa">Otwórz</a></article>
         </div>
       </section>
       <p class="clear">Postęp (ukończone kroki, otwarte odpowiedzi do misji i wyniki pytań) jest zapisywany wyłącznie w tej przeglądarce i nigdzie nie jest wysyłany. <button type="button" class="btn sm link">Wyczyść postęp</button></p>`;

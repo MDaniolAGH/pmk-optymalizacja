@@ -15,11 +15,11 @@ const TREE = {
     { id: 'newton', x: 480, y: 290, lab: ['5. Metoda Newtona', 'krzywizna i hesjan'], what: 'Krok oparty na modelu kwadratowym: zbieżność kwadratowa blisko minimum i pułapki funkcji niewypukłych.' },
     { id: 'gauss-newton', x: 770, y: 290, lab: ['6. Gauss–Newton', 'reszty i jakobian'], what: 'Dopasowanie modelu nieliniowego: hesjan przybliżony macierzą zbudowaną z jakobianu reszt.' },
     { id: 'pk', x: 1040, y: 290, lab: ['7. Farmakokinetyka', 'studium przypadku'], what: 'Trzy metody na danych klinicznych: stężenie leku, trzy parametry, okres półtrwania.' },
-    { id: 'p-klasyfikator', x: 150, y: 420, lab: ['Ocena klasyfikatora', 'próg, ROC, AUC'], what: 'Dwa rodzaje błędów, macierz pomyłek i ocena modelu niezależna od progu decyzji.' },
-    { id: 'p-regularyzacja', x: 560, y: 420, lab: ['Regularyzacja', 'regresja grzbietowa'], what: 'Współliniowe cechy, regularyzacja grzbietowa i wybór siły kary na danych walidacyjnych.' },
-    { id: 'p-niepewnosc', x: 960, y: 420, lab: ['Niepewność', 'parametrów dopasowania'], what: 'Gotowe funkcje dopasowujące i odpowiedź na pytanie, na ile można ufać wynikowi.' },
-    { id: 'p-minima', x: 130, y: 540, lab: ['Wiele minimów', 'strategia wielu startów'], what: 'Minima lokalne i globalne, losowe punkty startowe i ograniczenia pudełkowe.' },
-    { id: 'p-paczki', x: 430, y: 540, lab: ['Mini-paczki', 'epoka i tasowanie'], what: 'Stochastyczny spadek gradientu na mini-paczkach: paczka, epoka, tasowanie i szum gradientu.' },
+    { id: 'p-klasyfikator', x: 150, y: 420, lab: ['Ocena klasyfikatora', 'próg, ROC, AUC'], what: 'Poznajemy dwa rodzaje błędów klasyfikacji, macierz pomyłek, krzywą ROC oraz pole AUC, które pozwala ocenić model niezależnie od progu decyzji.' },
+    { id: 'p-regularyzacja', x: 560, y: 420, lab: ['Regularyzacja', 'regresja grzbietowa'], what: 'Omawiamy problem współliniowych cech, wprowadzamy regularyzację grzbietową i pokazujemy, jak dobrać siłę kary na danych walidacyjnych.' },
+    { id: 'p-niepewnosc', x: 960, y: 420, lab: ['Niepewność', 'parametrów dopasowania'], what: 'Korzystamy z gotowych solverów z scipy.optimize i uczymy się wyznaczać oraz interpretować niepewność dopasowanych parametrów.' },
+    { id: 'p-minima', x: 130, y: 540, lab: ['Wiele minimów', 'strategia wielu startów'], what: 'Analizujemy funkcje z wieloma minimami lokalnymi, a także stosujemy strategię wielu startów i ograniczenia pudełkowe.' },
+    { id: 'p-paczki', x: 430, y: 540, lab: ['Mini-paczki', 'epoka i tasowanie'], what: 'Poznajemy stochastyczny spadek gradientu na mini-paczkach oraz rolę rozmiaru paczki, epok, tasowania i szumu gradientu.' },
   ],
   links: [   // [from, to, shared idea in two or three words, one sentence]
     ['wstep', 'gradient', 'mapa kosztu', 'Skoro koszt jest powierzchnią nad płaszczyzną parametrów, potrzebny jest sposób, by zmierzyć jej nachylenie.'],
@@ -30,18 +30,18 @@ const TREE = {
     ['newton', 'gauss-newton', 'przybliżenie hesjanu', 'W zadaniu najmniejszych kwadratów hesjan można przybliżyć iloczynem transponowanego jakobianu reszt i samego jakobianu.'],
     ['gauss-newton', 'pk', 'dopasowanie modelu', 'Ta sama metoda na danych klinicznych, z trzema parametrami zamiast dwóch.'],
     ['spadek', 'ml', 'ten sam krok', 'Uczenie modelu to minimalizacja kosztu tym samym krokiem; gradient szacuje się z paczki danych.'],
-    ['gauss-newton', 'p-niepewnosc', 'ta sama macierz', 'Macierz, która wyznaczała krok metody Gaussa–Newtona, po odwróceniu daje niepewność parametrów. W gotowych funkcjach dopasowujących działa ta sama metoda, uzupełniona o tłumienie.'],
-    ['wstep', 'p-niepewnosc', 'ta sama krzywa', 'Krzywa powrotu tętna ze wstępu, tym razem na zmierzonych danych i z pytaniem o wiarygodność wyniku.', true],
-    ['pk', 'p-niepewnosc', 'parametr z niepewnością', 'Okres półtrwania leku też jest dopasowanym parametrem: bez niepewności nie da się porównywać pacjentów.'],
-    ['spadek', 'p-regularyzacja', 'współczynnik uwarunkowania', 'Długa dolina kosztu, która spowalniała spadek gradientu, powstaje tu ze współliniowych cech; kara ją zaokrągla.'],
-    ['gauss-newton', 'p-regularyzacja', 'λ na przekątnej', 'Tłumienie Levenberga–Marquardta i regularyzacja grzbietowa to ten sam zabieg: dodanie λ do przekątnej macierzy układu.'],
-    ['p-niepewnosc', 'p-regularyzacja', 'płaska dolina', 'Silnie skorelowane oszacowania parametrów i współliniowe cechy to dwa oblicza tej samej płaskiej doliny kosztu.'],
-    ['ml', 'p-paczki', 'mini-paczki', 'Gradient z paczki danych, poznany na modelu o dwóch parametrach, tutaj rozłożony na epoki i sprawdzony na tysiącach pomiarów.'],
-    ['p-regularyzacja', 'p-paczki', 'te same dane', 'Współliniowe cechy z poprzedniej części sprawiają, że spadek z pełnym gradientem jest na tych danych bardzo powolny.'],
-    ['newton', 'p-minima', 'funkcja niewypukła', 'Funkcja z dwiema dolinami pokazała, że wynik zależy od punktu startowego; tutaj dolin jest ponad dwadzieścia.'],
-    ['p-paczki', 'p-minima', 'szum gradientu', 'Szum paczek wytrąca punkt z płytkich dolin: przy wielu minimach wada staje się zaletą.'],
-    ['ml', 'p-klasyfikator', 'ten sam klasyfikator', 'Model ze strony o uczeniu maszynowym, oceniany wnikliwiej: nie tylko na podstawie dokładności.'],
-    ['p-regularyzacja', 'p-klasyfikator', 'kara L2', 'Współliniowe cechy destabilizują wagi klasyfikatora tak samo jak współczynniki regresji; zaradza temu ta sama kara.'],
+    ['gauss-newton', 'p-niepewnosc', 'macierz JᵀJ', 'Odwrotność macierzy JᵀJ, która w metodzie Gaussa–Newtona wyznaczała krok optymalizacji, daje tu macierz kowariancji i niepewność parametrów. Z tłumionej wersji tej samej metody korzystają wewnętrznie gotowe solvery, np. curve_fit.'],
+    ['wstep', 'p-niepewnosc', 'krzywa powrotu tętna', 'Wracamy do wykładniczej krzywej powrotu tętna ze wstępu, ale tym razem dopasowujemy ją do rzeczywistych pomiarów i oceniamy niepewność wyznaczonych parametrów.', true],
+    ['pk', 'p-niepewnosc', 'niepewność parametrów', 'Okres półtrwania leku z tematu 7 również jest dopasowywanym parametrem — bez podania jego niepewności nie możemy rzetelnie porównywać wyników różnych pacjentów.'],
+    ['spadek', 'p-regularyzacja', 'współczynnik uwarunkowania', 'Wydłużona dolina funkcji kosztu, która spowalniała spadek gradientu, powstaje tutaj wskutek współliniowości cech, a regularyzacja poprawia jej uwarunkowanie.'],
+    ['gauss-newton', 'p-regularyzacja', 'λ na przekątnej', 'Tłumienie Levenberga–Marquardta i regularyzacja grzbietowa opierają się na tym samym zabiegu: dodaniu λ na główną przekątną macierzy układu.'],
+    ['p-niepewnosc', 'p-regularyzacja', 'złe uwarunkowanie', 'Silna korelacja błędów parametrów i współliniowość cech mają tę samą przyczynę: bardzo małą krzywiznę funkcji kosztu w jednym z kierunków (złe uwarunkowanie).'],
+    ['ml', 'p-paczki', 'mini-paczki', 'Gradient szacowany na paczkach danych, który poznaliśmy wcześniej na modelu o dwóch parametrach, tutaj rozkładamy na epoki i sprawdzamy na tysiącach pomiarów.'],
+    ['p-regularyzacja', 'p-paczki', 'współliniowe cechy', 'Współliniowość cech na tym samym zbiorze oddechów z części 2 powoduje, że klasyczny spadek z pełnym gradientem zbiega tutaj bardzo powoli.'],
+    ['newton', 'p-minima', 'funkcja niewypukła', 'W temacie 5 funkcja z dwoma minimami lokalnymi pokazała zależność wyniku od punktu startowego — tutaj minimów lokalnych jest ponad dwadzieścia.'],
+    ['p-paczki', 'p-minima', 'szum gradientu', 'Losowy szum gradientu wynikający z mini-paczek pomaga opuścić płytkie minima lokalne, dzięki czemu w zadaniach z wieloma minimami lokalnymi staje się zaletą.'],
+    ['ml', 'p-klasyfikator', 'regresja logistyczna', 'Wracamy do klasyfikatora regresji logistycznej ze strony o uczeniu maszynowym i oceniamy jego decyzje dokładniej niż samą wartością dokładności (accuracy).'],
+    ['p-regularyzacja', 'p-klasyfikator', 'kara L2', 'Współliniowe cechy destabilizują wagi klasyfikatora tak samo jak współczynniki regresji, a zapobiega temu ta sama regularyzacja L2.'],
   ],
 };
 const treeNode = id => TREE.nodes.find(n => n.id === id);
@@ -50,11 +50,11 @@ const treeName = n => n.lab[0].replace(/^\d\. /, '') + (n.id.startsWith('p-') ? 
 
 /* box at the top of a part: what it builds on and where it leads */
 function prLinks(root, part) {
-  const id = 'p-' + part, item = (l, other) => `<li><a href="${treeHref(treeNode(other))}">${treeName(treeNode(other))}</a><b>${l[2]}</b><span>${l[3]}</span></li>`;
+  const id = 'p-' + part, item = (l, other) => `<li><div class="pr-lhead"><a href="${treeHref(treeNode(other))}">${treeName(treeNode(other))}</a><b>${l[2]}</b></div><span>${l[3]}</span></li>`;
   const from = TREE.links.filter(l => l[1] === id), to = TREE.links.filter(l => l[0] === id);
   const c = el('section', 'card pr-links');
   c.innerHTML = `<div><h3 class="card-h">Na czym to się opiera</h3><ul>${from.map(l => item(l, l[0])).join('')}</ul></div>
-    <div><h3 class="card-h">Dokąd to prowadzi</h3>${to.length ? `<ul>${to.map(l => item(l, l[1])).join('')}</ul>` : '<p class="note">To ostatni etap tej ścieżki. Następnym krokiem są modele o wielu parametrach, takie jak sieci neuronowe, uczone i oceniane dokładnie tymi samymi metodami.</p>'}
+    <div><h3 class="card-h">Dokąd to prowadzi</h3>${to.length ? `<ul>${to.map(l => item(l, l[1])).join('')}</ul>` : '<p class="note">To ostatni etap tej ścieżki. Kolejnym krokiem są bardziej złożone modele (np. sieci neuronowe), uczone i oceniane według tych samych zasad.</p>'}
       <p class="pr-maplink"><a href="#mapa">Mapa powiązań wszystkich tematów →</a></p></div>`;
   root.append(c);
 }
@@ -73,17 +73,17 @@ function MapPage() {
     ${TREE.links.map((l, i) => { if (l[4]) return ''; const e = edge(l); return `<line class="tm-e" data-i="${i}" x1="${e.x1.toFixed(1)}" y1="${e.y1.toFixed(1)}" x2="${e.x2.toFixed(1)}" y2="${e.y2.toFixed(1)}" marker-end="url(#tm-a)"/>`; }).join('')}
     ${TREE.nodes.map(n => `<g class="tm-n${n.id.startsWith('p-') ? ' pr' : ''}" data-id="${n.id}" tabindex="0" role="button" aria-label="${n.lab.join(': ')}"><rect x="${n.x - W / 2}" y="${n.y - H / 2}" width="${W}" height="${H}" rx="8"/><text class="t1" x="${n.x}" y="${n.y - 4}">${n.lab[0]}</text><text class="t2" x="${n.x}" y="${n.y + 15}">${n.lab[1]}</text>${done(n) ? `<text class="ok" x="${n.x + W / 2 - 13}" y="${n.y - H / 2 + 16}">✓</text>` : ''}</g>`).join('')}
     ${TREE.links.map((l, i) => { if (l[4]) return ''; const e = edge(l); return `<text class="tm-l" data-i="${i}" x="${e.mx.toFixed(1)}" y="${e.my.toFixed(1)}">${l[2]}</text>`; }).join('')}</svg>`;
-  root.innerHTML = `<div class="prose">${md(R`Tematy obu laboratoriów nie są osobnymi rozdziałami: każdy korzysta z pojęć wprowadzonych wcześniej. Mapa pokazuje te zależności. Strzałka prowadzi od tematu, który pojęcie wprowadza, do tematu, który je wykorzystuje, a podpis nazywa wspólną ideę. **Kliknij temat**, aby zobaczyć, na czym się opiera i dokąd prowadzi.`)}</div>
-    <div class="tmap-grid"><div class="card tmap-draw"><div class="tmap-scroll">${svg}</div>${legend([['ring', C.line2, 'Laboratorium 7: metody'], ['sq', C.greenT2, 'Laboratorium 8: optymalizacja w praktyce'], ['sq', C.green, 'wybrany temat'], ['line', C.green, 'jego powiązania, z nazwą wspólnej idei']])}<p class="note">Znak ✓ oznacza temat, który został już rozpoczęty w tej przeglądarce. Powiązanie wstępu z niepewnością parametrów nie jest narysowane, aby nie przecinać rysunku; widać je w opisie obu tematów. Na wąskim ekranie mapę można przesuwać w poziomie.</p></div><aside class="card tmap-side" aria-live="polite"></aside></div>`;
+  root.innerHTML = `<div class="prose">${md(R`Tematy obu laboratoriów nie są osobnymi, oderwanymi rozdziałami — każde kolejne zagadnienie korzysta z pojęć wprowadzonych wcześniej. Poniższy schemat pokazuje te zależności: strzałka prowadzi od tematu, w którym dane pojęcie się pojawia, do tematu, który z niego korzysta, a podpis nazywa wspólną ideę. **Kliknij wybrany temat**, aby zobaczyć, na czym się opiera i dokąd prowadzi dalej.`)}</div>
+    <div class="tmap-grid"><div class="card tmap-draw"><div class="tmap-scroll">${svg}</div>${legend([['ring', C.line2, 'Laboratorium 7: metody'], ['sq', C.greenT2, 'Laboratorium 8: optymalizacja w praktyce'], ['sq', C.green, 'wybrany temat'], ['line', C.green, 'powiązania wybranego tematu']])}<p class="note">Znak ✓ oznacza temat rozpoczęty już w tej przeglądarce. Powiązanie wstępu z częścią o niepewności parametrów pominięto na rysunku dla zachowania czytelności; jest ono widoczne w opisie obu tematów. Na wąskim ekranie schemat można przewijać w poziomie.</p></div><aside class="card tmap-side" aria-live="polite"></aside></div>`;
   const side = root.querySelector('.tmap-side'), nodes = [...root.querySelectorAll('.tm-n')], edges = [...root.querySelectorAll('.tm-e, .tm-l')];
   function pick(id) {
     const n = treeNode(id), from = TREE.links.filter(l => l[1] === id), to = TREE.links.filter(l => l[0] === id), near = new Set([id, ...from.map(l => l[0]), ...to.map(l => l[1])]);
     nodes.forEach(g => { g.classList.toggle('on', g.dataset.id === id); g.classList.toggle('near', near.has(g.dataset.id) && g.dataset.id !== id); g.classList.toggle('far', !near.has(g.dataset.id)); });
     edges.forEach(g => { const l = TREE.links[+g.dataset.i]; g.classList.toggle('on', l[0] === id || l[1] === id); });
-    const li = (l, other) => `<li><button type="button" class="btn sm link" data-go="${other}">${treeName(treeNode(other))}</button><b>${l[2]}</b><span>${l[3]}</span></li>`;
+    const li = (l, other) => `<li><div class="pr-lhead"><button type="button" class="btn sm link" data-go="${other}">${treeName(treeNode(other))}</button><b>${l[2]}</b></div><span>${l[3]}</span></li>`;
     side.innerHTML = `<h3 class="tmap-t">${n.lab[0]}</h3><p>${n.what}</p><a class="btn pri sm" href="${treeHref(n)}">Otwórz ten temat</a>
-      <h4 class="card-h">Na czym się opiera</h4>${from.length ? `<ul>${from.map(l => li(l, l[0])).join('')}</ul>` : '<p class="note">To punkt wyjścia: nie wymaga wcześniejszych tematów.</p>'}
-      <h4 class="card-h">Dokąd prowadzi</h4>${to.length ? `<ul>${to.map(l => li(l, l[1])).join('')}</ul>` : '<p class="note">To końcowe ogniwo ścieżki na tej stronie.</p>'}`;
+      <h4 class="card-h">Na czym się opiera</h4>${from.length ? `<ul>${from.map(l => li(l, l[0])).join('')}</ul>` : '<p class="note">To punkt wyjścia — nie wymaga wcześniejszych tematów.</p>'}
+      <h4 class="card-h">Dokąd prowadzi</h4>${to.length ? `<ul>${to.map(l => li(l, l[1])).join('')}</ul>` : '<p class="note">To końcowy etap tej ścieżki.</p>'}`;
     side.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => pick(b.dataset.go)));
     Store.set('map-node', id);
   }

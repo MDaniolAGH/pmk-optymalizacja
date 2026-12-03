@@ -10,23 +10,23 @@ function PrSgd() {
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-sgd';
   prHead(root, 3, prPart('paczki').title); prLinks(root, 'paczki');
   const story = el('div', 'intro-top');
-  story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Model poboru tlenu ma teraz pięć cech (tętno, moc, czas od początku testu, masa ciała, wzrost) i wyraz wolny, czyli sześć wag. Uczy się na wszystkich ${N} oddechach z testów osiemnastu sportowców.
+  story.innerHTML = `<div class="prose">${md(R`**Sytuacja.** Wracamy do naszego modelu szacowania poboru tlenu, ale tym razem rozszerzamy go do pięciu cech (tętno, moc, czas od początku testu, masa ciała i wzrost) oraz wyrazu wolnego, co daje łącznie sześć wag. Będziemy go uczyć iteracyjnie na wszystkich ${N} oddechach zarejestrowanych u osiemnastu sportowców.
 
-**Zapis.** W części 2 model liniowy miał postać $Ax\approx b$. W uczeniu maszynowym te same wielkości nazywa się inaczej: macierz cech to $X$, wektor wag to $w$, a wartości zmierzone to $y$. Funkcję kosztu nazywa się stratą (loss) i oznacza $\mathcal{L}$. Tutaj jest nią średni kwadrat reszt:
+**Zapis.** W części 2 ten sam model liniowy zapisywaliśmy jako $Ax\approx b$. W uczeniu maszynowym przyjęła się jednak nieco inna notacja: macierz cech oznaczamy literą $X$, wektor wag literą $w$, a wartości docelowe literą $y$. Funkcję kosztu nazywamy funkcją straty (loss) i oznaczamy symbolem $\mathcal{L}$ — w naszym zadaniu będzie to błąd średniokwadratowy:
 
 $$\mathcal{L}(w)=\frac{1}{n}\sum_{i=1}^{n}\ell_i(w),\qquad \ell_i(w)=(\hat{y}_i-y_i)^2$$
 
-**Po co mini-paczki.** Zwykła metoda spadku gradientu oblicza gradient ze wszystkich próbek i dopiero wtedy wykonuje jeden krok: $w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}(w_k)$. Dla milionów próbek jeden krok trwałby bardzo długo. Stochastyczny spadek gradientu na mini-paczkach (mini-batch SGD) w każdym kroku oblicza gradient tylko z losowej podpróbki, czyli paczki (batch) $\mathcal{B}$:
+**Po co nam mini-paczki.** Klasyczna metoda spadku gradientu oblicza gradient ze wszystkich próbek i dopiero wtedy wykonuje pojedynczy krok: $w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}(w_k)$. Gdy danych są miliony, jeden taki krok staje się bardzo wolny i kosztowny obliczeniowo. Dlatego w praktyce stosujemy stochastyczny spadek gradientu na mini-paczkach (mini-batch SGD), który w każdym kroku wyznacza gradient tylko z niewielkiej losowej podpróbki, czyli paczki (batch) $\mathcal{B}$:
 
 $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\mathcal{B}}(w)=\frac{1}{|\mathcal{B}|}\sum_{i\in\mathcal{B}}\ell_i(w)$$
 
-**Trzy pojęcia.** [[batchset|Paczka]] (batch) to podzbiór próbek użyty w jednym kroku, a liczba jej elementów $|\mathcal{B}|$ to [[bsize|rozmiar paczki]] (batch size). [[epoch|Epoka]] (epoch) to jedno pełne przejście przez wszystkie dane, czyli $n/|\mathcal{B}|$ kroków. Tasowanie (shuffle) to losowa zmiana kolejności próbek na początku każdej epoki, dzięki której paczki są za każdym razem inne.
+**Trzy podstawowe pojęcia.** [[batchset|Paczka]] (batch) to podzbiór próbek wykorzystywany w jednym kroku, a liczba jej elementów $|\mathcal{B}|$ to [[bsize|rozmiar paczki]] (batch size). [[epoch|Epoka]] (epoch) oznacza jedno pełne przejście przez cały zbiór treningowy, co przy paczkach o rozmiarze $|\mathcal{B}|$ daje $\lceil n/|\mathcal{B}|\rceil$ kroków (zaokrąglając w górę, gdy ostatnia paczka jest niepełna). Z kolei tasowanie (shuffle) to losowa zmiana kolejności próbek przed każdą epoką, dzięki której w kolejnych epokach układamy inne paczki.
 
-**Punkt odniesienia.** Dla modelu liniowego minimum straty można obliczyć wprost z równań normalnych. Wykres pokazuje więc nadwyżkę straty nad tym minimum, $\mathcal{L}-\mathcal{L}^{*}$. Dla sieci neuronowej takiego wzoru nie ma i pozostaje wyłącznie metoda iteracyjna.`)}</div>
+**Punkt odniesienia.** Ponieważ nasz model jest liniowy, dokładne minimum straty potrafimy policzyć bezpośrednio z równań normalnych. Na wykresie możemy więc śledzić nadwyżkę straty ponad to minimum, czyli $\mathcal{L}-\mathcal{L}^{*}$. W przypadku sieci neuronowych takiego gotowego wzoru nie ma i musimy polegać wyłącznie na uczeniu iteracyjnym.`)}</div>
     <div class="card intro-data"><h3 class="card-h">Jedna epoka</h3>
-      <ol class="algo pr-algo"><li><span>Potasuj kolejność próbek.</span></li><li><span>Podziel próbki na paczki o rozmiarze ${K(R`|\mathcal{B}|`)}.</span></li><li><span><b>Dla każdej paczki:</b></span></li><li class="in1"><span>oblicz stratę na paczce i jej gradient,</span></li><li class="in1"><span>zaktualizuj wagi: ${K(R`w\leftarrow w-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w)`)}.</span></li><li><span>Zapisz stratę na całym zbiorze danych.</span></li></ol>
-      <p class="note">Gradient straty na paczce oblicza w programie mechanizm automatycznego różniczkowania (autograd). Dane są zapisane tak, jak powstały: zawodnik po zawodniku, a u każdego od najmniejszego obciążenia do największego.</p>
-      ${prSource(`Faza obciążenia testów wszystkich 18 sportowców: ${N} oddechów.`, 'Dane przeliczono na jeden wiersz na oddech; pominięto uderzenia serca o błędnym odstępie.')}</div>`;
+      <ol class="algo pr-algo"><li><span>Potasuj kolejność próbek.</span></li><li><span>Podziel zbiór na paczki o rozmiarze ${K(R`|\mathcal{B}|`)}.</span></li><li><span><b>Dla każdej paczki:</b></span></li><li class="in1"><span>oblicz stratę na paczce oraz jej gradient,</span></li><li class="in1"><span>zaktualizuj wagi: ${K(R`w\leftarrow w-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w)`)}.</span></li><li><span>Zapisz wartość straty na całym zbiorze danych.</span></li></ol>
+      <p class="note">W bibliotekach uczenia maszynowego gradient straty na paczce wyznacza mechanizm automatycznego różniczkowania (autograd). Zbiór jest zapisany w kolejności rejestracji: zawodnik po zawodniku, a dla każdego z nich od najmniejszego obciążenia do największego.</p>
+      ${prSource(`Faza obciążenia testów wszystkich 18 sportowców: ${N} oddechów.`, 'Dane zagregowano do jednego wiersza na oddech; odrzucono pojedyncze błędne pomiary odstępu między uderzeniami.')}</div>`;
   const algo = [...story.querySelectorAll('.pr-algo li')];
 
   const lab = el('div', 'lab'), side = el('aside', 'lab-side'), main = el('div', 'lab-main');
@@ -38,14 +38,14 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
   const bRun = Btn('▶ Uruchom', 'pri', () => { if (over()) reset(); runner.toggle(); }), bReset = Btn('Od nowa', '', () => reset());
   const bCmp = Btn('Porównaj trzy rozmiary paczki', 'sm', () => compare());
   const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Przebieg</h3>'; const row = el('div', 'btns'); row.append(bStep, bEp, bRun, bReset); c2.append(row, bCmp);
-  c2.append(el('small', 'fix3', `Uczenie trwa najwyżej ${MAXE} epok. Po każdej zmianie ustawień zaczyna się od zerowych wag, a poprzedni przebieg zostaje na wykresie straty jako szara linia.`));
+  c2.append(el('small', 'fix3', `Uczenie trwa maksymalnie ${MAXE} epok. Każda zmiana ustawień zeruje wagi i rozpoczyna przebieg od nowa, a poprzedni przebieg pozostaje na wykresie jako szara linia.`));
   side.append(c1, c2);
 
   const status = el('p', 'status'); status.setAttribute('role', 'status');
   const tapeCard = el('section', 'card');
-  tapeCard.innerHTML = `<div class="plot-t">Dane treningowe w kolejności użycia <small>jeden punkt to jeden oddech, kolor to pobór tlenu</small></div><div class="tapec"><canvas role="img" aria-label="Wszystkie oddechy w kolejności, w jakiej trafiają do kolejnych paczek"></canvas></div>
+  tapeCard.innerHTML = `<div class="plot-t">Dane treningowe w kolejności przetwarzania <small>jeden punkt to jeden oddech, kolor oznacza pobór tlenu</small></div><div class="tapec"><canvas role="img" aria-label="Wszystkie oddechy w kolejności, w jakiej trafiają do kolejnych paczek"></canvas></div>
     ${legend([['sq', 'rgba(0,105,60,.15)', 'mały pobór tlenu'], ['sq', C.green, 'duży pobór tlenu'], ['sq', C.black, 'paczka użyta w ostatnim kroku'], ['sq', C.line2, 'próbki już użyte w tej epoce']])}
-    <p class="note">Próbki czyta się wierszami, od lewej do prawej. Bez tasowania widać kolejne testy: każdy zaczyna się jasno (małe obciążenie) i kończy ciemno (wysiłek maksymalny).</p>`;
+    <p class="note">Próbki przetwarzane są wierszami, od lewej do prawej. Bez tasowania wyraźnie widać kolejne testy: każdy zaczyna się jasno (małe obciążenie) i kończy ciemno (wysiłek maksymalny).</p>`;
   const tw = tapeCard.querySelector('.tapec'), tcv = tw.querySelector('canvas');
   const YMAX = Math.max(...P.y), SHADE = Array.from({ length: 24 }, (_, k) => `rgb(${Math.round(232 - 232 * k / 23)},${Math.round(242 - 137 * k / 23)},${Math.round(236 - 176 * k / 23)})`), LEVEL = P.y.map(v => Math.min(23, Math.floor(24 * v / YMAX)));
   function tape() {
@@ -60,14 +60,14 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
       else for (let r = Math.floor(from / COLS); r <= Math.floor((to - 1) / COLS); r++) { const a = Math.max(from, r * COLS), b = Math.min(to, (r + 1) * COLS); c.globalAlpha = 0.85; c.fillRect((a % COLS) * cw, r * cw, (b - a) * cw, Math.max(sz, 2)); } c.globalAlpha = 1; }
   }
   new ResizeObserver(() => { if (Q) tape(); }).observe(tw);
-  const pL = new Plot({ xlabel: R`\text{epoka}`, ylabel: R`\mathcal{L}-\mathcal{L}^{*}`, ylog: true, aria: 'Nadwyżka straty nad minimum w funkcji numeru epoki' });
-  const pY = new Plot({ xlabel: R`y\ \text{zmierzone [l/min]}`, ylabel: R`\hat{y}`, aria: 'Przewidywania modelu w funkcji wartości zmierzonych' });
+  const pL = new Plot({ xlabel: R`\text{epoka}`, ylabel: R`\mathcal{L}-\mathcal{L}^{*}`, ylog: true, aria: 'Nadwyżka straty ponad minimum w funkcji numeru epoki' });
+  const pY = new Plot({ xlabel: R`y\ \text{zmierzone [l/min]}`, ylabel: R`\hat{y}\ [\text{l/min}]`, aria: 'Predykcje modelu w funkcji wartości zmierzonych' });
   const lCard = plotCard('Strata na całym zbiorze <small>skala logarytmiczna</small>', pL, legend([['line', C.green, 'bieżący przebieg'], ['dot', C.green, 'po każdej epoce'], ['dash', C.ink3, 'poprzednie przebiegi']]));
-  const yCard = plotCard('Przewidywania modelu <small>co ósmy oddech</small>', pY, legend([['dot', C.ink3, 'oddechy'], ['line', C.green, 'przewidywanie równe pomiarowi'], ['ring', C.black, 'paczka użyta w ostatnim kroku']]));
-  yCard.append(el('p', 'note', 'Uczenie zaczyna się od zerowych wag, więc na początku wszystkie przewidywania są równe zeru. Dobrze nauczony model układa punkty wzdłuż zielonej linii.'));
+  const yCard = plotCard('Predykcje modelu <small>co ósmy oddech</small>', pY, legend([['dot', C.ink3, 'oddechy'], ['line', C.green, 'predykcja równa pomiarowi'], ['ring', C.black, 'paczka użyta w ostatnim kroku']]));
+  yCard.append(el('p', 'note', 'Uczenie zaczyna się od wag zerowych, więc początkowo wszystkie predykcje wynoszą zero. Dobrze dopasowany model skupia punkty wzdłuż zielonej prostej.'));
   const plots = el('div', 'plots'); plots.append(lCard, yCard);
-  const stats = Stats([['e', 'Ukończone epoki', 'epoch'], ['k', 'Krok w bieżącej epoce', 'bsize'], ['s', 'Przetworzone próbki', null], ['f', R`Strata $\mathcal{L}(w)$`, 'loss'], ['x', R`Nadwyżka $\mathcal{L}-\mathcal{L}^{*}$`, 'loss'], ['d', 'Typowy błąd przewidywania', 'rmsev']]);
-  const chal = Challenge('praktyka-paczki', R`Dobierz rozmiar paczki, współczynnik uczenia i tasowanie tak, aby już po dwóch epokach nadwyżka straty $\mathcal{L}-\mathcal{L}^{*}$ była mniejsza niż $0.001$. Ustawienia domyślne tego nie osiągają.`);
+  const stats = Stats([['e', 'Ukończone epoki', 'epoch'], ['k', 'Krok w bieżącej epoce', 'bsize'], ['s', 'Przetworzone próbki', null], ['f', R`Strata $\mathcal{L}(w)$`, 'loss'], ['x', R`Nadwyżka $\mathcal{L}-\mathcal{L}^{*}$`, 'loss'], ['d', 'RMSE na zbiorze treningowym', 'rmsev']]);
+  const chal = Challenge('praktyka-paczki', R`Dobierz rozmiar paczki, współczynnik uczenia i tasowanie tak, aby już po dwóch epokach nadwyżka straty $\mathcal{L}-\mathcal{L}^{*}$ spadła poniżej $0.001$. Domyślne ustawienia nie spełniają tego warunku.`);
   main.append(status, tapeCard, plots, stats.el, chal.el); lab.append(side, main);
 
   const over = () => Q.dead || Q.epoch >= MAXE;
@@ -78,7 +78,7 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
     if (keep && Q && Q.ep.length > 1) { ghosts.push({ pts: Q.ep, label: tag(Q.B, Q.lr, Q.sh) }); while (ghosts.length > 3) ghosts.shift(); }
     Q = { w: new Array(P.d + 1).fill(0), epoch: 0, g: M.rng(40 + S.seed), hist: [], ep: [], seen: 0, last: null, dead: false, B: S.B, lr: S.lr, sh: S.shuffle, done: false, ident: Array.from({ length: N }, (_, i) => i), every: Math.max(1, Math.ceil(N / S.B / 60)) };
     Q.L = P.loss(Q.w); Q.hist.push([0, Q.L - P.lstar]); Q.ep.push([0, Q.L - P.lstar]); newEpoch();
-    status.className = 'status'; status.textContent = `Wagi wyzerowano. ${S.B === N ? `Jedna epoka to jeden krok, który korzysta ze wszystkich ${N} próbek` : `Jedna epoka to ${plN(Q.bat, 'krok', 'kroki', 'kroków')} po ${S.B === 1 ? '1 próbce' : plN(S.B, 'próbka', 'próbki', 'próbek')}`}. Wykonaj krok, całą epokę albo uruchom uczenie.`;
+    status.className = 'status'; status.textContent = `Wagi wyzerowano. ${S.B === N ? `Jedna epoka to jeden krok wykorzystujący wszystkie ${N} próbek` : `Jedna epoka składa się z ${plN(Q.bat, 'kroku', 'kroków', 'kroków')} po ${plN(S.B, 'próbce', 'próbki', 'próbek')}`}. Wykonaj pojedynczy krok, całą epokę lub uruchom uczenie.`;
     draw();
   }
   function step() {
@@ -86,18 +86,18 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
     if (Q.bi >= Q.bat) newEpoch();
     const a = Q.bi * S.B, idx = Q.order.slice(a, Math.min(N, a + S.B)), gr = P.grad(Q.w, idx); Q.w = Q.w.map((v, j) => v - S.lr * gr[j]); Q.bi++; Q.seen += idx.length; Q.last = idx; Q.fresh = false;
     Q.done = Q.bi >= Q.bat;
-    if (!Q.w.every(Number.isFinite) || Math.abs(Q.w[0]) > 1e6) { Q.dead = true; Q.L = Infinity; status.className = 'status bad'; status.textContent = 'Strata rośnie bez ograniczeń: współczynnik uczenia jest za duży dla tych danych i tego rozmiaru paczki. Zmniejsz go albo włącz tasowanie.'; return false; }
+    if (!Q.w.every(Number.isFinite) || Math.abs(Q.w[0]) > 1e6) { Q.dead = true; Q.L = Infinity; status.className = 'status bad'; status.textContent = 'Uczenie jest rozbieżne (wartość straty rośnie nieograniczenie): współczynnik uczenia jest zbyt duży dla tych danych i wybranego rozmiaru paczki. Zmniejsz α albo włącz tasowanie.'; return false; }
     if (Q.done || Q.bi % Q.every === 0) { Q.L = P.loss(Q.w); Q.hist.push([Q.epoch + Q.bi / Q.bat, Q.L - P.lstar]); }   // the full-data loss is computed about 60 times per epoch
     if (Q.done) { Q.epoch++; Q.ep.push([Q.epoch, Q.L - P.lstar]); }
     status.className = 'status';
-    status.textContent = Q.epoch >= MAXE ? `Wykonano ${MAXE} epok. Nadwyżka straty nad minimum: ${num(Q.L - P.lstar, 3)}.` : Q.done ? `Koniec epoki ${Q.epoch}: każda próbka została użyta dokładnie raz. Na początku następnej epoki próbki ${S.shuffle ? 'zostaną potasowane na nowo' : 'pozostaną w tej samej kolejności'}.`
-      : S.B === N ? 'Gradient ze wszystkich próbek: jeden krok to cała epoka.' : `Krok ${Q.bi} z ${Q.bat} w epoce ${Q.epoch + 1}: gradient obliczono tylko z zaznaczonej paczki.`;
+    status.textContent = Q.epoch >= MAXE ? `Zakończono ${MAXE} epok. Nadwyżka straty ponad minimum wynosi ${num(Q.L - P.lstar, 3)}.` : Q.done ? `Zakończono epokę ${Q.epoch}: każda próbka została użyta dokładnie raz. Przed kolejną epoką próbki ${S.shuffle ? 'zostaną ponownie potasowane' : 'pozostaną w tej samej kolejności'}.`
+      : S.B === N ? 'Pełny gradient ze wszystkich próbek: jeden krok odpowiada całej epoce.' : `Krok ${Q.bi} z ${Q.bat} w epoce ${Q.epoch + 1}: gradient obliczono wyłącznie na zaznaczonej paczce.`;
     return !over();
   }
   function compare() {
     runner.stop(); ghosts.length = 0;
     for (const B of [32, 256, N]) { const r = PM.sgdRun(P, { batch: B, lr: S.lr, epochs: MAXE, shuffle: S.shuffle, seed: 40 + S.seed }); ghosts.push({ pts: r.hist.map((v, k) => [k, v - P.lstar]), label: tag(B, S.lr, S.shuffle) }); }
-    reset(false); status.textContent = `Narysowano trzy pełne przebiegi po ${MAXE} epok dla paczek o rozmiarze 32, 256 i ${N}, z bieżącym współczynnikiem uczenia.`;
+    reset(false); status.textContent = `Wyznaczono trzy pełne przebiegi po ${MAXE} epok dla paczek o rozmiarze 32, 256 oraz ${N} przy bieżącej wartości α.`;
   }
   const SUB = Array.from({ length: Math.floor(N / 8) }, (_, i) => 8 * i), cap = v => (Number.isFinite(v) ? Math.min(Math.max(v, LO), 1e3) : 1e3);
   function draw() {
@@ -116,7 +116,12 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
     pY.render();
     stats.set({ e: `${Q.epoch} z ${MAXE}`, k: `${Q.done ? Q.bat : Q.bi} z ${Q.bat}`, s: `${Q.seen}`, f: Number.isFinite(Q.L) ? num(Q.L, 4) : '∞', x: Q.dead ? { t: 'rozbieżność', c: 'bad' } : num(Q.L - P.lstar, 3), d: Number.isFinite(Q.L) ? num(Math.sqrt(Q.L), 3) + ' l/min' : '∞' });
     bStep.disabled = bEp.disabled = over();
-    const e2 = Q.ep[2]; chal.set(!!e2 && e2[1] < 1e-3 && !Q.dead, `rozmiar paczki ${Q.B}, współczynnik uczenia ${num(Q.lr, 3)}, tasowanie: ${Q.sh ? 'tak' : 'nie'}, ${e2 ? 'nadwyżka po dwóch epokach ' + num(e2[1], 2) : 'ukończone epoki: ' + Q.epoch + ' z 2'}.`);
+    const e2 = Q.ep[2], cfg = `Przy paczce o rozmiarze ${Q.B}, α = ${num(Q.lr, 3)} i ${Q.sh ? 'włączonym' : 'wyłączonym'} tasowaniu`;
+    const cMsg = Q.dead ? `${cfg} uczenie stało się rozbieżne — zmniejsz α lub włącz tasowanie.`
+      : !e2 ? `${cfg} ukończono dotąd ${Q.epoch} z 2 wymaganych epok — uruchom uczenie co najmniej na dwie epoki.`
+      : e2[1] < 1e-3 ? `${cfg} nadwyżka straty po dwóch epokach spadła do ${num(e2[1], 2)} (poniżej wymaganego progu 0.001).`
+      : `${cfg} nadwyżka straty po dwóch epokach wynosi ${num(e2[1], 2)}, czyli nadal przekracza próg 0.001.`;
+    chal.set(!!e2 && e2[1] < 1e-3 && !Q.dead, cMsg);
   }
   const runner = Runner(step, () => SPEED[S.B] || 3, on => { bRun.textContent = on ? '❚❚ Pauza' : '▶ Uruchom'; });
   runner.onframe = draw;
@@ -129,23 +134,23 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
   const h32 = run(32, 0.05), hN = run(N, 0.05), hN2 = run(N, 0.2), h1 = run(1, 0.05), h1s = run(1, 0.005), h32n = run(32, 0.05, false), h256b = run(256, 0.2);
   const ev = PM.eigSym(PM.gram(P.X)).map(v => v / N), kap = ev[ev.length - 1] / ev[0];
   const missions = Missions('praktyka-paczki', [
-    { t: 'Jedna epoka krok po kroku', q: R`Ustaw rozmiar paczki $256$ i kilka razy naciśnij „Krok”, a potem „Epoka”. Obserwuj pasek danych. **Zastanów się:** ile kroków składa się na jedną epokę? Co zmienia się na pasku po jej zakończeniu?`,
+    { t: 'Jedna epoka krok po kroku', q: R`Ustaw rozmiar paczki $256$, kliknij kilkukrotnie „Krok”, a następnie „Epoka”, obserwując pasek danych. **Zastanów się:** ile kroków przypada na jedną epokę i co zmienia się na pasku po jej zakończeniu?`,
       acts: [['Paczka 256, od nowa', () => set(256, 0.05, true)]],
-      a: R`Na epokę przypada $${N}/256\approx 37.3$, czyli po zaokrągleniu w górę $38$ kroków: każdy korzysta z kolejnych $256$ oddechów, a ostatni z tych, które zostały. Wszystkie próbki są użyte dokładnie raz. Na początku następnej epoki próbki są tasowane, więc te same dane trafiają do innych paczek. Już po kilku pierwszych krokach przewidywania przesuwają się w stronę zielonej linii, choć model widział dopiero niewielką część danych.` },
-    { t: 'Ta sama praca, inna liczba kroków', q: R`Uruchom uczenie dla paczki obejmującej wszystkie dane, a potem dla paczki o rozmiarze $32$, z tym samym współczynnikiem uczenia $\alpha=0.05$. **Zastanów się:** po ilu epokach każdy z przebiegów zbliża się do minimum? Przecież jedna epoka wymaga w obu przypadkach tyle samo obliczeń.`,
+      a: R`Na jedną epokę przypada $${N}/256\approx 37.3$, czyli po zaokrągleniu w górę $38$ kroków: każdy przetwarza kolejne $256$ oddechów, a ostatni — pozostałe próbki. Wszystkie dane zostają wykorzystane dokładnie raz. Na początku kolejnej epoki próbki są ponownie tasowane, więc trafiają do innych paczek. Już po kilku krokach predykcje zbliżają się do zielonej prostej, mimo że model przetworzył dopiero ułamek zbioru.` },
+    { t: 'Ten sam nakład obliczeń, inna liczba kroków', q: R`Uruchom uczenie dla paczki obejmującej cały zbiór, a następnie dla paczki o rozmiarze $32$, zachowując ten sam współczynnik uczenia $\alpha=0.05$. **Zastanów się:** po ilu epokach oba przebiegi zbliżają się do minimum, mimo że każda epoka wiąże się z takim samym nakładem obliczeń?`,
       acts: [[`Paczka ${N}`, () => set(N, 0.05, true, true)], ['Paczka 32', () => set(32, 0.05, true, true)]],
-      a: R`Gdy paczka obejmuje cały zbiór, jedna epoka to jeden krok: po $${MAXE}$ epokach nadwyżka straty wynosi jeszcze $${ex(hN[MAXE])}$. Przy paczce o rozmiarze $32$ jedna epoka to $299$ kroków i już po pierwszej nadwyżka spada do $${ex(h32[1])}$. Gradient z $32$ próbek jest mniej dokładny, ale wystarcza, by wskazać dobry kierunek, a kroków jest trzysta razy więcej. Spadek z pełnym gradientem jest tu szczególnie powolny z powodu, który znasz z tematu 2 i z części 2: cechy są współliniowe, więc dolina funkcji straty jest długa (współczynnik uwarunkowania około $${tn(kap, 2)}$), a każdy krok przesuwa punkt wzdłuż niej tylko odrobinę.` },
-    { t: 'Szum paczek', q: R`Porównaj końcowe fragmenty krzywych dla różnych rozmiarów paczki, a potem ucz model na pojedynczych próbkach dla dwóch wartości współczynnika uczenia. **Zastanów się:** dlaczego przy małej paczce strata przestaje maleć i „drga”? Jak wpływa na to współczynnik uczenia?`,
+      a: R`Gdy paczka obejmuje cały zbiór, jedna epoka to tylko jeden krok: po $${MAXE}$ epokach nadwyżka straty nadal wynosi $${ex(hN[MAXE])}$. Dla paczki o rozmiarze $32$ na jedną epokę przypada $299$ kroków i już po pierwszej epoce nadwyżka spada do $${ex(h32[1])}$. Gradient oszacowany z $32$ próbek jest zaszumiony, ale wystarczająco dokładny, by kierować wagi w stronę minimum, a aktualizacji wag jest blisko trzysta razy więcej. Pełny spadek gradientu jest tu tak powolny z przyczyny znanej z tematu 2 i części 2: współliniowe cechy tworzą wydłużoną dolinę funkcji straty (współczynnik uwarunkowania około $${tn(kap, 2)}$), wzdłuż której pojedynczy krok daje niewielki postęp.` },
+    { t: 'Szum gradientu przy małych paczkach', q: R`Porównaj końcowe fragmenty krzywych dla trzech rozmiarów paczki, a następnie uruchom uczenie na pojedynczych próbkach ($|\mathcal{B}|=1$) dla dwóch wartości współczynnika uczenia. **Zastanów się:** dlaczego dla małej paczki strata przestaje gładko maleć i zaczyna drgać, oraz jak wpływa na to wartość $\alpha$?`,
       acts: [['Porównaj trzy rozmiary paczki', () => { set(256, 0.05, true); compare(); }], [R`Paczka 1, $\alpha=0.05$`, () => set(1, 0.05, true, true)], [R`Paczka 1, $\alpha=0.005$`, () => set(1, 0.005, true, true)]],
-      a: R`W minimum gradient straty na całym zbiorze jest równy zeru, ale gradient pojedynczej paczki nie: każda paczka „ciągnie” wagi w swoją stronę. Punkt nie zatrzymuje się, lecz krąży wokół minimum. Dla paczki o rozmiarze $1$ i $\alpha=0.05$ średnia nadwyżka straty w ostatnich epokach wynosi około $${ex(tail(h1))}$, a po zmniejszeniu współczynnika uczenia do $0.005$ około $${ex(tail(h1s))}$. Mniejszy krok zmniejsza promień tego krążenia, ale spowalnia dojście do minimum. W praktyce zaczyna się więc od większego współczynnika uczenia i zmniejsza się go w trakcie uczenia.` },
-    { t: 'Za długi krok', q: R`Dla paczki obejmującej wszystkie dane zwiększaj współczynnik uczenia: $0.2$, a potem $0.4$. **Zastanów się:** przy której wartości uczenie przestaje być zbieżne? Od czego zależy ta granica?`,
+      a: R`W minimum globalnym gradient straty obliczony na całym zbiorze jest równy zeru, ale gradient pojedynczej paczki pozostaje niezerowy i w każdym kroku odchyla wektor wag w innym kierunku. Trajektoria nie zatrzymuje się więc dokładnie w minimum, lecz oscyluje w jego otoczeniu. Dla $|\mathcal{B}|=1$ i $\alpha=0.05$ średnia nadwyżka straty w ostatnich epokach wynosi około $${ex(tail(h1))}$, a po zmniejszeniu $\alpha$ do $0.005$ spada do około $${ex(tail(h1s))}$. Mniejszy współczynnik uczenia ogranicza amplitudę tych drgań, lecz wydłuża dochodzenie do minimum. W praktyce stosuje się zatem harmonogram zmian współczynnika uczenia (learning rate schedule): rozpoczyna się od większego $\alpha$ i stopniowo się je zmniejsza.` },
+    { t: 'Zbyt duży współczynnik uczenia', q: R`Dla paczki obejmującej cały zbiór zwiększaj współczynnik uczenia: najpierw do $0.2$, a potem do $0.4$. **Zastanów się:** powyżej jakiej wartości algorytm traci zbieżność i co wyznacza tę granicę?`,
       acts: [[`Paczka ${N}, $\\alpha=0.2$`, () => set(N, 0.2, true, true)], [`Paczka ${N}, $\\alpha=0.4$`, () => set(N, 0.4, true, true)]],
-      a: R`Dla $\alpha=0.2$ metoda z pełnym gradientem zbiega wyraźnie szybciej niż dla $0.05$: po $${MAXE}$ epokach nadwyżka straty wynosi $${ex(hN2[MAXE])}$ zamiast $${ex(hN[MAXE])}$. Dla $\alpha=0.4$ strata rośnie bez ograniczeń. Granica stabilności to $2/L$, gdzie $L$ oznacza, jak w temacie 2, największą krzywiznę funkcji straty (nie należy mylić tej litery z symbolem straty $\mathcal{L}$). Tutaj $L\approx${tn(2 * ev[ev.length - 1], 3)}$, więc granica wynosi $\alpha\approx${tn(1 / ev[ev.length - 1], 2)}$. To dokładnie ta sama reguła co w temacie 2. Dla małych paczek granica jest jeszcze niższa, bo strata na pojedynczej paczce bywa bardziej stroma niż strata uśredniona po całym zbiorze.` },
-    { t: 'Dane bez tasowania', q: R`Wyłącz tasowanie i uruchom uczenie z paczką o rozmiarze $32$. Obserwuj pasek danych i wykres przewidywań w trakcie epoki. **Zastanów się:** co łączy próbki w jednej paczce i dlaczego szkodzi to uczeniu?`,
+      a: R`Dla $\alpha=0.2$ pełny spadek gradientu zbiega znacznie szybciej niż dla $0.05$: po $${MAXE}$ epokach nadwyżka straty wynosi $${ex(hN2[MAXE])}$ wobec $${ex(hN[MAXE])}$. Natomiast dla $\alpha=0.4$ proces rozbiega się i strata rośnie nieograniczenie. Granicę stabilności wyznacza warunek $2/L$, gdzie $L$ oznacza największą krzywiznę funkcji straty (jak w temacie 2; nie należy mylić tej wielkości z symbolem straty $\mathcal{L}$). Tutaj $L\approx${tn(2 * ev[ev.length - 1], 3)}$, co daje granicę $\alpha\approx${tn(1 / ev[ev.length - 1], 2)}$. Dla małych paczek dopuszczalna wartość $\alpha$ bywa jeszcze niższa, ponieważ strata na pojedynczej paczce może mieć lokalnie większą krzywiznę niż strata uśredniona po całym zbiorze.` },
+    { t: 'Skutki braku tasowania danych', q: R`Wyłącz tasowanie i uruchom uczenie z paczką o rozmiarze $32$, obserwując pasek danych oraz wykres predykcji w trakcie epoki. **Zastanów się:** co łączy próbki trafiające do jednej paczki i dlaczego pogarsza to uczenie?`,
       acts: [['Paczka 32, bez tasowania', () => set(32, 0.05, false, true)], ['Paczka 32, z tasowaniem', () => set(32, 0.05, true, true)], [R`Paczka 256, $\alpha=0.2$, bez tasowania`, () => set(256, 0.2, false, true)]],
-      a: R`Bez tasowania każda paczka zawiera kolejne oddechy jednego zawodnika przy prawie tym samym obciążeniu. Taka paczka nie mówi nic o tym, jak pobór tlenu zależy od cech, więc model dopasowuje się po kolei do każdego wąskiego fragmentu i zapomina poprzednie. Chmura przewidywań kołysze się przez całą epokę, a nadwyżka straty zatrzymuje się na poziomie około $${ex(h32n[MAXE])}$ zamiast $${ex(tail(h32))}$. Przy paczce o rozmiarze $256$ i $\alpha=0.2$ jest jeszcze gorzej: z tasowaniem uczenie przebiega poprawnie (nadwyżka po dwóch epokach $${ex(h256b[2])}$), a bez niego strata rośnie bez ograniczeń. Tasowanie sprawia, że każda paczka jest małym, losowym obrazem całego zbioru. To jeden wiersz programu, o którym najłatwiej zapomnieć, a dane medyczne prawie zawsze są zapisane w kolejności badania.` },
+      a: R`Bez tasowania każda paczka zawiera kolejne oddechy jednego zawodnika przy niemal stałym obciążeniu. Taka jednorodna paczka daje silnie obciążony estymator gradientu, przez co wagi dopasowują się kolejno do wąskich fragmentów zapisu kosztem poprzednich. Chmura predykcji waha się przez całą epokę, a nadwyżka straty zatrzymuje się na poziomie około $${ex(h32n[MAXE])}$ zamiast $${ex(tail(h32))}$. Dla paczki o rozmiarze $256$ i $\alpha=0.2$ różnica jest jeszcze ostrzejsza: z tasowaniem uczenie zbiega poprawnie (nadwyżka po dwóch epokach wynosi $${ex(h256b[2])}$), podczas gdy bez tasowania staje się rozbieżne. Tasowanie sprawia, że każda paczka stanowi losową reprezentację całego zbioru — jest to szczególnie istotne w danych biomedycznych, które niemal zawsze są uporządkowane według czasu pomiaru lub kolejności pacjentów.` },
   ]);
-  const next = el('div', '', box('nb', 'Co warto zapamiętać', R`Stochastyczny spadek gradientu na mini-paczkach to ta sama reguła kroku co w temacie 2, tylko z gradientem oszacowanym z paczki danych. Wszystko, co wiesz o współczynniku uczenia i o współczynniku uwarunkowania, nadal obowiązuje. Dochodzą trzy decyzje: rozmiar paczki, liczba epok i tasowanie. Tak samo uczy się klasyfikator ze strony o uczeniu maszynowym i każda sieć neuronowa; różnią się tylko model i funkcja straty.`));
+  const next = el('div', '', box('nb', 'Co warto zapamiętać', R`Stochastyczny spadek gradientu na mini-paczkach korzysta dokładnie z tej samej reguły kroku co klasyczny spadek gradientu z tematu 2 — różnica polega na tym, że pełny gradient zastępujemy jego estymatorem z jednej paczki danych. Wszystkie wnioski o współczynniku uczenia i uwarunkowaniu pozostają więc aktualne, a dochodzą do nich trzy ważne decyzje: rozmiar paczki, liczba epok oraz tasowanie danych. Dokładnie według tego samego schematu uczymy regresję logistyczną i głębokie sieci neuronowe — zmienia się wyłącznie postać modelu oraz funkcja straty.`));
   root.append(story, lab, el('h3', 'h-sec', 'Misje: najpierw spróbuj przewidzieć, potem poeksperymentuj'), missions, next);
   reset(false);
   return { el: root };
