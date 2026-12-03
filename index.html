@@ -623,6 +623,9 @@ p.hint { margin-bottom: 18px !important; }
 .pr-cmp .btn.link { margin-top: 6px; }
 .tape-n { min-height: 1.4em; color: var(--ink2); }
 .tape-zt { margin-top: 10px; } .tapez { position: relative; width: 100%; height: 46px; margin: 2px 0 6px; } .tapez canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pr-abox { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; } .pr-abox .ctl-l { font: 600 15px/1.3 var(--sans); } .pr-abox .ctl-l small { display: block; font: 400 13.5px/1.3 var(--sans); color: var(--ink3); }
+.lab-side .card > * { min-width: 0; }
+.pr-astat { margin: 0; min-height: 6.9em; font: 14px/1.38 var(--sans); color: var(--ink2); } .pr-astat.bad { color: var(--red); }
 
 </style>
 </head>
@@ -5843,6 +5846,8 @@ function PrSgd() {
   const S = { B: 256, lr: 0.05, shuffle: true, seed: 1 }, runs = [];   // runs: earlier runs kept for comparison, each with its own colour
   const PAL = [[C.black, []], [C.red, []], [C.ink3, []], [C.black, [6, 4]], [C.red, [6, 4]]];
   let Q = null;   // the current run
+  /* curvatures of the full loss (mean squared residual): the Hessian is 2 X^T X / n; LC is the largest one, LF the smallest */
+  const EV = PM.eigSym(PM.gram(P.X)).map(v => v / N), LC = 2 * EV[EV.length - 1], LF = 2 * EV[0];
   const root = el('div', 'intro'); root.dataset.ctx = 'pr-sgd';
   prHead(root, 3, prPart('paczki').title); prLinks(root, 'paczki');
   const story = el('div', 'intro-top');
@@ -5870,12 +5875,33 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
   const bC = Chips({ label: 'Typowe rozmiary', aria: 'typowe rozmiary paczki', value: 256, options: [{ v: 1, label: '1' }, { v: 32, label: '32' }, { v: 256, label: '256' }, { v: N, label: 'cały zbiór' }] });
   const aS = Slider({ label: R`Współczynnik uczenia $\alpha$`, aria: 'współczynnik uczenia alfa', min: 0.005, max: 0.5, step: 0.005, value: 0.05 });
   const shC = Chips({ label: 'Tasowanie na początku każdej epoki', aria: 'tasowanie', value: true, options: [{ v: true, label: 'tak' }, { v: false, label: 'nie' }] });
-  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Ustawienia uczenia</h3>'; c1.append(bS.el, bC.el, aS.el, shC.el);
+  const c1 = el('section', 'card'); c1.innerHTML = '<h3 class="card-h">Uczenie: przebieg i ustawienia</h3>'; c1.append(bS.el, bC.el, aS.el, shC.el);
   const bStep = Btn('Krok', '', () => { runner.stop(); step(); draw(); }), bEp = Btn('Epoka', '', () => { runner.stop(); const e = Q.epoch; let g = 0; while (Q.epoch === e && step() && g++ < N); draw(); });
   const bRun = Btn('▶ Uruchom', 'pri', () => { if (over()) reset(); runner.toggle(); }), bReset = Btn('Od nowa', '', () => reset());
   const bCmp = Btn('Porównaj trzy rozmiary paczki', 'sm', () => compare());
-  const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Przebieg</h3>'; const row = el('div', 'btns'); row.append(bStep, bEp, bRun, bReset); c2.append(row, bCmp);
+  const c2 = el('section', 'card'); c2.innerHTML = '<h3 class="card-h">Porównanie</h3>'; const row = el('div', 'btns'); row.append(bStep, bEp, bRun, bReset); c1.querySelector('h3').after(row); c2.append(bCmp);   // the run buttons stay at the top of the panel, always in view
   c2.append(el('small', 'fix3', `Uczenie trwa maksymalnie ${MAXE} epok. Każda zmiana ustawień zeruje wagi i rozpoczyna przebieg od nowa, a poprzednie przebiegi (najwyżej pięć) pozostają na wykresie i w tabeli porównania, każdy z podpisem.`));
+  // what one step does for the current learning rate: the loss along its steepest direction and the successive iterates
+  const pA = new Plot({ ratio: '1 / 0.5', ml: 30, mr: 8, mt: 8, mb: 22, aria: 'Kolejne kroki spadku gradientu w najbardziej stromym kierunku funkcji straty dla bieżącego współczynnika uczenia' });
+  const aStat = el('p', 'pr-astat'); aStat.setAttribute('role', 'status');
+  const aBox = el('div', 'pr-abox'); aBox.innerHTML = `<span class="ctl-l">Co robi jeden krok <small>przekrój straty w najbardziej stromym kierunku</small></span>`; aBox.append(pA.el, aStat); aS.el.after(aBox);   // directly under the slider of the learning rate
+  function drawAlpha() {
+    const a = S.lr, f = 1 - a * LC, lam = LC / 2, pts = [[1, lam]]; let x = 1;
+    for (let k = 0; k < 8 && Math.abs(x) < 6; k++) { x *= f; pts.push([x, lam * x * x]); }
+    pA.setView(-1.75, 1.75, 0, lam * 1.75 * 1.75);
+    pA.draw = q => {
+      q.fn(v => lam * v * v, { color: C.ink3, width: 2, n: 120 });
+      for (let k = 0; k + 1 < pts.length; k++) q.arrow(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], { color: a * LC > 2 ? C.red : C.green, width: 1.8, head: 8 });
+      q.dots(pts.slice(1), { color: a * LC > 2 ? C.red : C.green, r: 3 }); q.dots([pts[0]], { color: C.black, r: 4.5, stroke: '#fff', lw: 1.2 }); q.star(0, 0);
+    };
+    pA.render();
+    const aL = a * LC, keep = Math.abs(f), flat = 1 - a * LF;
+    aStat.className = 'pr-astat' + (aL > 2 ? ' bad' : '');
+    const lim = R` Granica stabilności pełnego gradientu: $\alpha L=2$, czyli $\alpha\approx${tn(2 / LC, 2)}$.`;
+    aStat.innerHTML = mdi(aL > 2 ? R`$\alpha L=${tn(aL, 3)}>2$: każdy krok oddala punkt od minimum, uczenie jest rozbieżne.` + lim
+      : (aL > 1 ? R`$\alpha L=${tn(aL, 3)}$: krok przeskakuje minimum.` : R`$\alpha L=${tn(aL, 3)}$: punkt schodzi jedną stroną doliny.`)
+        + R` Po kroku zostaje ${pct(keep)} odległości w kierunku stromym i ${(100 * flat).toFixed(2)}% w najbardziej płaskim.` + lim);
+  }
   side.append(c1, c2);
 
   const status = el('p', 'status'); status.setAttribute('role', 'status');
@@ -6006,11 +6032,11 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
     on => { bRun.textContent = on ? '❚❚ Pauza' : '▶ Uruchom'; });
   runner.onframe = draw;
   const setB = v => { const B = Math.max(1, Math.min(N, Math.round(v))); bS.set(B, false); bC.set(B, false); S.B = B; reset(); };   // whole numbers only
-  bS.oninput = setB; bC.onchange = setB; aS.oninput = v => { S.lr = v; reset(); }; shC.onchange = v => { S.shuffle = v; reset(); };
+  bS.oninput = setB; bC.onchange = setB; aS.oninput = v => { S.lr = v; drawAlpha(); reset(); }; shC.onchange = v => { S.shuffle = v; reset(); };
   root._live = () => ({ bsize: `$|\\mathcal{B}|=${S.B}$, czyli ${plN(Q.bat, 'krok', 'kroki', 'kroków')} w epoce`, alpha: `$\\alpha=${tn(S.lr, 3)}$`, nsamp: `$n=${N}$ oddechów`, epoch: `ukończono ${Q.epoch} z ${MAXE}`,
     loss: `teraz $\\mathcal{L}(w)=${tn(Q.L, 4)}$; minimum $\\mathcal{L}^{*}=${tn(P.lstar, 4)}$; nadwyżka $${tn(Q.L - P.lstar, 3)}$`, wvec: `$w=${tv(Q.w, 3)}$; rozwiązanie dokładne: $${tv(P.wstar, 3)}$`, rmsev: `teraz $${tn(Math.sqrt(Q.L), 3)}$ l/min; w minimum $${tn(Math.sqrt(P.lstar), 3)}$ l/min` });
 
-  const set = (B, lr, sh, go) => { runner.stop(); bS.set(B, false); bC.set(B, false); aS.set(lr, false); shC.set(sh, false); S.B = B; S.lr = lr; S.shuffle = sh; reset(); if (go) runner.start(); };
+  const set = (B, lr, sh, go) => { runner.stop(); bS.set(B, false); bC.set(B, false); aS.set(lr, false); shC.set(sh, false); S.B = B; S.lr = lr; S.shuffle = sh; drawAlpha(); reset(); if (go) runner.start(); };
   const run = (B, lr, sh = true) => PM.sgdRun(P, { batch: B, lr, epochs: MAXE, shuffle: sh, seed: 41 }).hist.map(v => v - P.lstar), tail = h => h.slice(-8).reduce((a, b) => a + b, 0) / 8, ex = v => (Number.isFinite(v) && v < 1e6 ? tn(v, 2) : R`\infty`);
   const h32 = run(32, 0.05), hN = run(N, 0.05), hN2 = run(N, 0.2), h1 = run(1, 0.05), h1s = run(1, 0.005), h32n = run(32, 0.05, false), h256b = run(256, 0.2);
   const ev = PM.eigSym(PM.gram(P.X)).map(v => v / N), kap = ev[ev.length - 1] / ev[0];
@@ -6033,7 +6059,7 @@ $$w_{k+1}=w_k-\alpha\,\nabla\mathcal{L}_{\mathcal{B}}(w_k),\qquad \mathcal{L}_{\
   ]);
   const next = el('div', '', box('nb', 'Co warto zapamiętać', R`Stochastyczny spadek gradientu na mini-paczkach korzysta dokładnie z tej samej reguły kroku co klasyczny spadek gradientu z tematu 2 — różnica polega na tym, że pełny gradient zastępujemy jego estymatorem z jednej paczki danych. Wszystkie wnioski o współczynniku uczenia i uwarunkowaniu pozostają więc aktualne, a dochodzą do nich trzy ważne decyzje: rozmiar paczki, liczba epok oraz tasowanie danych. Dokładnie według tego samego schematu uczymy regresję logistyczną i głębokie sieci neuronowe — zmienia się wyłącznie postać modelu oraz funkcja straty.`));
   root.append(story, lab, el('h3', 'h-sec', 'Misje: najpierw spróbuj przewidzieć, potem poeksperymentuj'), missions, next);
-  reset(false);
+  drawAlpha(); reset(false);
   return { el: root };
 }
 

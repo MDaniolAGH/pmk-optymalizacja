@@ -610,3 +610,6 @@ p.hint { margin-bottom: 18px !important; }
 .pr-cmp .btn.link { margin-top: 6px; }
 .tape-n { min-height: 1.4em; color: var(--ink2); }
 .tape-zt { margin-top: 10px; } .tapez { position: relative; width: 100%; height: 46px; margin: 2px 0 6px; } .tapez canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pr-abox { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; } .pr-abox .ctl-l { font: 600 15px/1.3 var(--sans); } .pr-abox .ctl-l small { display: block; font: 400 13.5px/1.3 var(--sans); color: var(--ink3); }
+.lab-side .card > * { min-width: 0; }
+.pr-astat { margin: 0; min-height: 6.9em; font: 14px/1.38 var(--sans); color: var(--ink2); } .pr-astat.bad { color: var(--red); }
